@@ -197,11 +197,11 @@ body.mob .sbar{display:none}
 #fabBg b{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(233,233,233,0) 0,rgba(233,233,233,0) 20%,#E9E9E9 100%)}
 .grab{position:absolute;left:50%;top:20px;width:32px;height:6px;margin-left:-16px;border-radius:999px;background:var(--border-terra-2);opacity:1}
 #selL{position:absolute;left:0;right:0;top:0;overflow:hidden;border-radius:40px 40px 0 0}
-.lh{position:absolute;right:20px;left:20px;top:34px;display:flex;align-items:center;gap:8px;opacity:0;pointer-events:none}
+.lh{position:absolute;right:20px;left:20px;top:53px;transform-origin:100% 50%;display:flex;align-items:center;gap:8px;opacity:0;pointer-events:none}
 .lh h2{font-weight:700;font-size:19px;line-height:30px}
 .lh .cnt{height:24px;min-width:24px;padding:0 8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border-1);font-weight:700;font-size:13px;line-height:22px;text-align:center}
 .lh .hint2{margin-right:auto;font-size:13px;color:var(--c3)}
-#pb{position:absolute;left:12px;right:12px;top:42px;height:52px;display:flex;align-items:center;gap:4px;padding:0 4px;border-radius:999px;background:#F5F5F5;border:1px solid #D6D6D6;cursor:text}
+#pb{position:absolute;left:12px;right:12px;top:42px;transform-origin:50% 50%;height:52px;display:flex;align-items:center;gap:4px;padding:0 4px;border-radius:999px;background:#F5F5F5;border:1px solid #D6D6D6;cursor:text}
 #pb .pic{display:none!important}
 #pb::after{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:var(--inner-light);pointer-events:none}
 #pb .sb{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--c4)}
@@ -786,7 +786,7 @@ const locBtn = $('#locBtn'), hintEl = $('#hint'), toastEl = $('#toast'), formL =
 
 /* ---------------- geometry ---------------- */
 let W = 390, H = 844, SC = 1;
-const DOCK = 90, NAVB = 116, CH_TOP = 110, CARD_H = 32, ROW_TOP = 78, ROW_H = 76, ROW_P = 76, Z0 = .7, ZMIN = .5, ZMAX = 2.4;
+const DOCK = 90, NAVB = 116, CH_TOP = 110, CARD_H = 32, ROW_TOP = 104, ROW_H = 76, ROW_P = 76, Z0 = .7, ZMIN = .5, ZMAX = 2.4;
 let YCOL = 590, YEXP = 124, YFORM = 284, BAR_TOP = 772, CW = 374;
 function fit() {
   const mob = innerWidth <= 600;
@@ -892,13 +892,28 @@ const chipAcc = i => { let acc = 0; for (let j = 0; j < i; j++) acc += ITEMS[j].
 const chipsTotal = () => ITEMS.length ? chipAcc(ITEMS.length - 1) + ITEMS[ITEMS.length - 1].w : 0;
 const maxCS = () => Math.max(0, chipsTotal() - (CW - 24));
 const addRowY = () => ROW_TOP + ITEMS.length * ROW_P;
-// chips ⇄ list: a calm cross-fade instead of every chip travelling to its row.
-// First half: the chips fade out in place (drifting up a touch); second half: the list rises in.
-function rectFor(i, p) {
-  const it = ITEMS[i], row = p >= .5, e = row ? 1 : 0;
-  if (!row) { const c = sstep(.04, .45, p); return { x: CW - 12 - chipAcc(i) + csS.x - it.w, y: CH_TOP - c * 8, w: it.w, h: CARD_H, q: 0, e, f: 1 - c }; }
-  const f = sstep(.5, .92, p);
-  return { x: 12, y: ROW_TOP + i * ROW_P - ls + (1 - f) * 18, w: CW - 24, h: ROW_H, q: 1, e, f };
+// chips ⇄ list is a state swap with choreographed pops (S.lm flips at a drag threshold, S.lmT = when):
+//   → list:  the search pops out and the title pops in; the chips pop out right→left, then the rows rise in from below, top first.
+//   → chips: the rows drop out bottom-up, the title pops out, the search and the chips pop back in.
+const cl01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const eOut = t => 1 - Math.pow(1 - t, 3);                                       // cubic out
+const eExpo = t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);                        // expo out — the rows' rise
+const eBack = (t, c = 1.45) => 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2);   // gentle overshoot — the pops
+const lmT = () => performance.now() - (S && S.lmT != null ? S.lmT : -1e9);
+function chipRect(i) { const it = ITEMS[i]; return { x: CW - 12 - chipAcc(i) + csS.x - it.w, y: CH_TOP, w: it.w, h: CARD_H }; }
+function rowRect(i) { return { x: 12, y: ROW_TOP + i * ROW_P - ls, w: CW - 24, h: ROW_H }; }
+function rectFor(i) {
+  const n = ITEMS.length, T = lmT();
+  if (S && S.lm) {
+    const a = cl01((T - i * 18) / 150);                                          // chip pops out
+    if (a < 1 && T < 600) { const r = chipRect(i); return { ...r, q: 0, e: 0, f: 1 - eOut(a), s: 1 - .3 * eOut(a), dy: 0 }; }
+    const b = cl01((T - 130 - i * 42) / 520), k = eExpo(b);                     // row rises from below
+    return { ...rowRect(i), q: 1, e: 1, f: cl01(b * 1.8), s: 1, dy: (1 - k) * 64 };
+  }
+  const a = cl01((T - (n - 1 - i) * 12) / 140);                                  // row drops out
+  if (a < 1) { const r = rowRect(i); return { ...r, q: 1, e: 1, f: 1 - eOut(a), s: 1, dy: eOut(a) * 16 }; }
+  const b = cl01((T - 110 - i * 30) / 440);                                      // chip pops in
+  return { ...chipRect(i), q: 0, e: 0, f: cl01(b * 2.2), s: .7 + .3 * eBack(b), dy: 0 };
 }
 function curP() { if (!S) return 0; if (S.mode === 'form') return S.pHold || 0; if (S.mode !== 'select' || S.fromForm) return 0; return clamp((YCOL - sy.x) / (YCOL - YEXP), 0, 1); }
 
@@ -1545,22 +1560,31 @@ function frame(now) {
   formL.style.opacity = clamp(fp * 1.4 - .25, 0, 1); formL.style.height = inner + 'px';
   fxEls.forEach((el, k) => { const q = clamp(fp * 1.5 - k * .12, 0, 1); el.style.opacity = q; el.style.transform = `translateY(${((1 - EO(q)) * 18).toFixed(2)}px)`; });
   const entK = i => S.entT0 ? EO(clamp((now - S.entT0 - i * 48) / 440, 0, 1)) : 1;
-  pb.style.opacity = 1 - sstep(0, .4, p); pb.style.transform = `translateY(${(-p * 14).toFixed(2)}px)`; pb.style.pointerEvents = p > .3 ? 'none' : '';
-  lh.style.opacity = sstep(.35, 1, p); lh.style.transform = `translateY(${((1 - p) * 10).toFixed(2)}px)`;
-  { const lm = S.mode === 'select' && !S.fromForm && p > .5; if (lm !== !!S.list) { S.list = lm; ctaState(); } }
+  { const want = S.mode === 'select' && !S.fromForm && (S.lm ? p > .2 : p > .3);   /* hysteresis */
+    if (want !== !!S.lm) { S.lm = want; S.lmT = now; S.list = want; ctaState(); closeRowMenu(); } }
+  { const T = lmT();
+    if (S.lm) {
+      const a = eOut(cl01(T / 140)), b = cl01((T - 90) / 420);                   /* search pops out, title pops in */
+      pb.style.opacity = (1 - a).toFixed(3); pb.style.transform = `scale(${(1 - .06 * a).toFixed(4)})`; pb.style.pointerEvents = 'none';
+      lh.style.opacity = cl01(b * 2).toFixed(3); lh.style.transform = `scale(${(.9 + .1 * eBack(b)).toFixed(4)})`;
+    } else {
+      const a = eOut(cl01(T / 120)), b = cl01((T - 100) / 420);                  /* title pops out, search pops back */
+      lh.style.opacity = (1 - a).toFixed(3); lh.style.transform = `scale(${(1 - .06 * a).toFixed(4)})`;
+      pb.style.opacity = cl01(b * 2).toFixed(3); pb.style.transform = `scale(${(.94 + .06 * eBack(b)).toFixed(4)})`; pb.style.pointerEvents = b > .5 ? '' : 'none';
+    } }
   const n = ITEMS.length;
   addRow.style.top = (addRowY() - ls) + 'px';
-  const mcs = maxCS(); { const fa_ = clamp(p * 3, 0, 1); const mk = fa_ >= 1 ? 'none' : `linear-gradient(to right, rgba(0,0,0,${(.12 + .88 * fa_).toFixed(2)}) 0, #000 64px)`; if (itemsL._mk !== mk) { itemsL._mk = mk; itemsL.style.webkitMaskImage = itemsL.style.maskImage = mk; } }
+  const mcs = maxCS(); { const fa_ = S.lm ? 1 : 0; const mk = fa_ >= 1 ? 'none' : `linear-gradient(to right, rgba(0,0,0,${(.12 + .88 * fa_).toFixed(2)}) 0, #000 64px)`; if (itemsL._mk !== mk) { itemsL._mk = mk; itemsL.style.webkitMaskImage = itemsL.style.maskImage = mk; } }
   if (!sg && (csS.t < 0 || csS.t > mcs)) csS.set(clamp(csS.t, 0, mcs), 260, 30);
   ITEMS.forEach((it, i) => {
-    const r = rectFor(i, p), e = r.e;
-    const x = r.x + it.ox.x, y = r.y + it.oy.x;
+    const r = rectFor(i), e = r.e;
+    const x = r.x + it.ox.x, y = r.y + it.oy.x + r.dy;
     it.last = { x, y, w: r.w, h: r.h };
     const st = it.el.style;
     st.left = x.toFixed(2) + 'px'; st.top = y.toFixed(2) + 'px'; st.width = r.w.toFixed(2) + 'px'; st.height = r.h.toFixed(2) + 'px';
     st.borderRadius = lerp(16, 20, e).toFixed(2) + 'px';
     const en_ = entK(i + 1), s = it.sc.x * it.pr.x;
-    st.transform = `translateY(${((1 - en_) * 18).toFixed(2)}px) scale(${s.toFixed(4)})`;
+    st.transform = `translateY(${((1 - en_) * 18).toFixed(2)}px) scale(${(s * r.s).toFixed(4)})`;
     st.opacity = (en_ * clamp(it.sc.x * 1.4 - .3, 0, 1) * r.f).toFixed(3); st.pointerEvents = r.f < .3 ? 'none' : '';
     const k1 = (1 - e).toFixed(3), on = S.sel === i;            // chip (card) → plain divided row
     it.bg.style.background = `rgba(245,245,245,${k1})`; it.bg.style.borderColor = on ? `rgba(0,0,0,${k1})` : `rgba(214,214,214,${k1})`;
