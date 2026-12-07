@@ -1252,7 +1252,13 @@ function pageMorph(r, opening, done) {
     modal.animate(kf({ transform: down }, { transform: up }), { duration: dur, easing, fill: 'both' }),
     homeDim.animate(kf({ opacity: 0 }, { opacity: .28 }), { duration: dur, easing, fill: 'both' })
   ];
-  morphA[0].onfinish = () => { if (opening) { morphA[0].cancel(); } if (done) done(); };
+  /* rounded top while it travels (a sheet), squared off only as it settles. A separate animation, so the slide itself stays on
+     the compositor; the corners only change in the last stretch, when the sheet is already at rest. Removed when the open
+     finishes — a rounded clip left on the picker breaks Safari's blur masks. */
+  const R = IS_MOB ? 40 : 48, round = `${R}px ${R}px 0 0`, rest = IS_MOB ? '0px 0px 0 0' : round;
+  morphA.push(modal.animate(opening ? [{ borderRadius: round }, { borderRadius: round, offset: .8 }, { borderRadius: rest }]
+                                    : [{ borderRadius: rest }, { borderRadius: round, offset: .15 }, { borderRadius: round }], { duration: dur, easing: 'linear', fill: 'both' }));
+  morphA[0].onfinish = () => { if (opening) { morphA[0].cancel(); morphA[2].cancel(); } if (done) done(); };
 }
 function morphEnd() { morphA.forEach(a => a.cancel()); morphA = []; modal.style.opacity = ''; }
 function confirmSel() {
