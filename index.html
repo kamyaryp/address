@@ -375,8 +375,7 @@ body.mob .replay:not(.gpsT){left:12px;transform:none}
 #search .s-dim{position:absolute;inset:0;background:#1b1a19;opacity:0;transition:opacity .45s ease}
 #search.on .s-dim{opacity:.32}
 #search.closing .s-dim{opacity:0;transition:opacity .4s ease}
-#sSheet{position:absolute;left:0;right:0;top:0;bottom:0;border-radius:40px;background:#fff;overflow:hidden;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-#sSheet .s-nav,#sSheet #sRes{will-change:transform}
+#sSheet{position:absolute;left:0;right:0;top:0;bottom:0;border-radius:40px;background:#fff;overflow:hidden;isolation:isolate}
 #sSheet .s-head{position:absolute;left:0;right:0;top:0;height:104px;background:linear-gradient(#fff 88%,rgba(255,255,255,0));z-index:2;pointer-events:none}
 #search .s-nav{position:absolute;top:42px;left:12px;right:12px;height:52px;z-index:3;display:flex;align-items:center;gap:0}
 #sBack{flex:none;width:0;min-width:0;padding:0;height:52px;margin-right:0;opacity:0;transform:scale(.6);overflow:hidden;transition:width .5s cubic-bezier(.32,.72,0,1),margin .5s cubic-bezier(.32,.72,0,1),opacity .25s,transform .45s var(--spring)}
@@ -1196,7 +1195,7 @@ function confirmSel() {
 }
 function closeModal(a) {
   if (S.mode === 'closed') return;
-  S.busy = true; S.pHold = 0; sEl.classList.remove('on'); hintEl.classList.remove('on'); document.activeElement && document.activeElement.blur && document.activeElement.blur();
+  S.busy = true; S.pHold = 0; resetSearch(); hintEl.classList.remove('on'); document.activeElement && document.activeElement.blur && document.activeElement.blur();
   const r = rel(addrBtn);
   sy.set(H + 40, 200, 26); bs.set(0, 500, 40);
   tween(460, e => clip(r, 1 - e, -1), EIO, () => {
@@ -1276,7 +1275,7 @@ function openForm(kind, i) {
   if (S.busy) return;
   const a = kind === 'edit' ? ALL()[i] : null;
   S.pHold = curP(); S.fromForm = false; S.mode = 'form'; S.formKind = kind; S.editI = i; modal.classList.add('form');
-  sEl.classList.remove('on'); hintEl.classList.remove('on');
+  resetSearch(); hintEl.classList.remove('on');
   fillForm(a);
   $('#fSub').textContent = fSubFor(a ? geocode(a.x, a.y) : S.geo);
   formL.scrollTop = 0; YFORM = formY();
@@ -1463,7 +1462,7 @@ const fullBox = { top: '0px', left: '0px', right: '0px', bottom: '0px', backgrou
 function sheetGeo() { sEl.style.setProperty('--kbB0', '0px'); sEl.style.setProperty('--kbB', KB_H + 'px'); }
 function sKill() { sAnims.forEach(a => a.cancel()); sAnims = []; }
 function curBox() { const c = getComputedStyle(sSheet); return { top: c.top, left: c.left, right: c.right, bottom: c.bottom, backgroundColor: c.backgroundColor }; }
-function curY(el) { return new DOMMatrixReadOnly(getComputedStyle(el).transform).m42; }
+function curY(el) { const t = getComputedStyle(el).transform; return !t || t === 'none' ? 0 : new DOMMatrixReadOnly(t).m42; }
 function sheetTo(from, to, dropFrom, dropTo, grabFrom, grabTo, dur, ease) {
   const o = { duration: dur, easing: ease, fill: 'forwards' };
   sKill();
@@ -1481,14 +1480,20 @@ function openSearch() {
   toastEl.classList.remove('on'); hintEl.classList.remove('on'); renderResults('');
   const chips = sRes.querySelector('.s-addr'); if (chips) chips.scrollLeft = -csS.x;   // same scroll as the card
   sEl.classList.add('on'); modal.classList.add('searching');
-  const oa = sheetTo(cardBox(), fullBox, 0, NAV_DROP, 1, 0, 560, OPEN_EASE); oa.onfinish = () => softFocus();
+  const oa = sheetTo(cardBox(), fullBox, 0, NAV_DROP, 1, 0, 560, OPEN_EASE); oa.onfinish = () => { kbAllow(); softFocus(); };
   requestAnimationFrame(() => requestAnimationFrame(() => sEl.classList.add('ready')));
-  openSearch.t = setTimeout(() => sEl.classList.remove('opening'), 300 * TS());   // keyboard follows the sheet
+  openSearch.t = setTimeout(kbAllow, 320 * TS());   // keyboard follows the sheet — but only if the sheet is really up
+}
+function sheetIsOpen() { const t = parseFloat(getComputedStyle(sSheet).top); return sEl.classList.contains('on') && !sEl.classList.contains('closing') && t < 90; }
+function kbAllow() { if (sheetIsOpen()) sEl.classList.remove('opening'); }
+function resetSearch() {                        // hard reset: no half-open state can survive (replay, modal close, form)
+  clearTimeout(openSearch.t); sKill(); sBusy = false;
+  sEl.classList.remove('on', 'closing', 'nokb', 'ready', 'opening'); modal.classList.remove('searching', 'sclose');
 }
 function closeSearch() {
   if (!sEl.classList.contains('on') || sBusy) return;
   sBusy = true; sIn.blur(); clearTimeout(openSearch.t);
-  const from = curBox(), drop = curY(sNav), g = +getComputedStyle(sGrab).opacity;
+  let from, drop = 0, g = 1; try { from = curBox(); drop = curY(sNav) || 0; g = +getComputedStyle(sGrab).opacity; } catch (e) { from = fullBox; }
   sIn.value = ''; sClr.classList.add('off'); sIn.placeholder = ptEl.textContent || SPH;
   const chips = sRes.querySelector('.s-addr'); if (chips) chips.scrollTo({ left: -csS.x, behavior: 'smooth' });
   sRes.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1625,7 +1630,7 @@ function reset() {
   ADDR = INIT().map(prepAddr); HIST = INIT_HIST().map(prepAddr);
   S = { mode: 'closed', sel: -1, homeId: 2, geo: null, moving: false, geoPending: false, busy: false, entT0: 0, hinted: false };
   modal.style.visibility = 'hidden'; modal.style.clipPath = ''; modal.classList.remove('form', 'listing'); home.style.transform = ''; homeDim.style.opacity = 0;
-  sEl.classList.remove('on'); toastEl.classList.remove('on'); formS.snap(0); hintEl.classList.remove('on'); cta.classList.remove('done');
+  resetSearch(); toastEl.classList.remove('on'); formS.snap(0); hintEl.classList.remove('on'); cta.classList.remove('done');
   const el = $('#homeAddr'); el.innerHTML = '<span>محل کار</span>';
   buildItems(false); buildPins();
   ctaCur = ''; ctaL.textContent = 'ارسال به این آدرس';
