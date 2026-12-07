@@ -33,6 +33,12 @@ i[data-ic] svg{width:100%;height:100%}
 /* ---------- frame (board-presentation stage, like the other prototypes) ---------- */
 #phone{position:absolute;left:50%;top:50%;width:390px;height:844px;border-radius:48px;overflow:hidden;background:var(--ground);transform-origin:50% 50%;isolation:isolate;box-shadow:0 30px 80px rgba(60,50,40,.16)}
 body.mob{background:#000}
+html,body{overscroll-behavior:none}
+body.mob{position:fixed;inset:0}
+body.mob #fabBg i{-webkit-backdrop-filter:none;backdrop-filter:none}      /* phones: the progressive blur stack costs every frame */
+body.mob #sheetBg{-webkit-backdrop-filter:none;backdrop-filter:none}
+/* phones: the ✕ sits on the screen corner's arc — equal 22px insets from top and side (below the notch/island when there is one) */
+body.mob #navClose{position:relative;left:6px;top:calc(max(22px, env(safe-area-inset-top, 0px) + 6px) - 52px)}
 body.mob #phone{left:0;top:0;width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none}
 .replay{position:fixed;left:24px;top:24px;z-index:10;display:flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);color:#fff;font:500 14px/1 -apple-system,system-ui,sans-serif;direction:ltr}
 .replay svg{width:18px;height:18px;transition:transform .5s var(--ease-out)}
@@ -72,7 +78,7 @@ body.mob .sbar{display:none}
 .chip.on::after{display:none}
 
 /* ---------- HOME ---------- */
-#home{position:absolute;inset:0;background:#fff;transform-origin:50% 30%;will-change:transform}
+#home{position:absolute;inset:0;background:#fff;transform-origin:50% 30%}
 #homeFrame{position:absolute;left:0;top:44px;width:100%;height:calc(100% - 44px);border:0;display:block;background:#fff}
 body.mob #homeFrame{top:env(safe-area-inset-top,0px);height:calc(100% - env(safe-area-inset-top,0px))}
 #addrBtn{position:absolute;left:0;top:0;width:0;height:0;opacity:0;pointer-events:none;border:0;padding:0}
@@ -780,16 +786,17 @@ const locBtn = $('#locBtn'), hintEl = $('#hint'), toastEl = $('#toast'), formL =
 let W = 390, H = 844, SC = 1;
 const DOCK = 90, NAVB = 116, CH_TOP = 110, CARD_H = 32, ROW_TOP = 104, ROW_H = 76, ROW_P = 76, Z0 = .7, ZMIN = .5, ZMAX = 2.4;
 let YCOL = 590, YEXP = 124, YFORM = 284, BAR_TOP = 772, CW = 374;
-let SB = 0, PHONE_R = 48;   // home-indicator inset on phones; the frame's corner radius (concentric with the 40px card at 8px)
+let SB = 0, PHONE_R = 48, IS_MOB = false;   // home-indicator inset on phones; the frame's corner radius (concentric with the 40px card at 8px)
 function safeBottom() { const d = document.createElement('div'); d.style.cssText = 'position:fixed;bottom:0;height:0;padding-bottom:env(safe-area-inset-bottom)'; document.body.appendChild(d); const v = parseFloat(getComputedStyle(d).paddingBottom) || 0; d.remove(); return v; }
 function fit() {
-  const mob = innerWidth <= 600;
+  fit.wasExp = !!(S && sy.t === YEXP);
+  const mob = innerWidth <= 600; IS_MOB = mob;
   document.body.classList.toggle('mob', mob);
   if (mob) { SC = 1; phone.style.transform = 'none'; phone.style.height = ''; W = phone.clientWidth; H = phone.clientHeight; }
   else { W = 390; H = Math.round(Math.max(560, Math.min(932, innerHeight - 48))); SC = 1; phone.style.height = H + 'px'; phone.style.transform = 'translate(-50%,-50%)'; }
   SB = mob ? safeBottom() : 0; phone.style.setProperty('--sb', SB + 'px'); PHONE_R = mob ? 0 : 48;
   BAR_TOP = H - 72 - SB; YCOL = H - 72 - (CH_TOP + CARD_H + 16); YEXP = 124; YFORM = formY(); CW = W - 16;
-  if (S && S.mode === 'select' && !S.anim) sy.snap(sy.t === YEXP_prev ? YEXP : YCOL);
+  if (S && S.mode === 'select' && !S.anim && !sg) sy.snap(fit.wasExp ? YEXP : YCOL);
   if (S && S.mode === 'form') sy.snap(YFORM);
 }
 let YEXP_prev = 112;
@@ -813,11 +820,12 @@ const spr = (x, k, c) => { const s = new Spring(x, k, c); SPRINGS.push(s); retur
 const sy = spr(900, 380, 36);       // sheet top
 const lift = spr(0, 520, 34);       // center pin lift (1 = 16px)
 const jamS = spr(0, 260, 24);
+const lsS = spr(0, 240, 30);        // list scroll spring: momentum after a flick, soft return from the ends
 const kbL = spr(0, 300, 30);         // details form: how far the CTA/sheet ride up above the in-app keyboard       // GPS banner behind the card top (0 hidden → 1 out)
 const bs = spr(0, 420, 30);         // bubble presence
 const csS = spr(0, 260, 30);        // chip row scroll (RTL, + reveals items to the left)
 const formS = spr(0, 210, 27);      // form presence
-let ls = 0;                         // list scroll when expanded
+let ls = 0;                         // list scroll when expanded (follows lsS unless a finger holds it)
 const TW = [];
 const tween = (dur, fn, ease = EO, done, delay = 0) => { const t = { t0: performance.now() + delay, dur, fn, ease, done }; TW.push(t); return t; };
 const killTween = t => { const i = TW.indexOf(t); if (i >= 0) TW.splice(i, 1); };
@@ -1030,7 +1038,7 @@ function selectSaved(i) {
   if (i < 0 || S.mode !== 'select' || S.busy) return;
   const a = ALL()[i]; const p = curP();
   S.sel = i; setPinIcon(iconOf(a)); ensureChipVisible(i);
-  if (p > .3) { sy.set(YCOL, 300, 32); ls = 0; }
+  if (p > .3) { sy.set(YCOL, 300, 32); lsS.set(0, 260, 32); }
   const z = Math.max(cam.z, zBase());
   if (Math.hypot(a.x - cam.x, a.y - cam.y) < .5) { land(i); return; }
   flyTo(a.x, a.y, z, null, () => land(i), true);
@@ -1108,6 +1116,7 @@ function sMove(e) {
     const want = sg.ls0 - dy, lm = listMax();
     if (want >= 0) { ls = want > lm ? lm + rub(want - lm, 60) : want; t = YEXP; }
     else { ls = 0; t = YEXP - want; }
+    lsS.snap(ls);
   }
   if (t < YEXP) t = YEXP - rub(YEXP - t, 90);
   if (t > YCOL) t = YCOL + rub(t - YCOL, 90);
@@ -1121,11 +1130,11 @@ function sUp() {
   if (!g.axis) return;
   if (g.axis === 'x') { const m = maxCS(); const proj = clamp(csS.x + g.vx * 260, 0, m); csS.set(proj, 120, 22); return; }
   const v = g.vy, lm = listMax();
-  if (ls > lm) ls = lm;
   const proj = sy.x + v * 200;
   let target = proj < (YCOL + YEXP) / 2 ? YEXP : YCOL;
   if (v < -.35) target = YEXP; if (v > .35 && ls <= 0) target = YCOL;
-  if (target === YCOL) ls = 0;
+  if (target === YCOL) lsS.set(0, 260, 32);
+  else lsS.set(clamp(ls - v * 320, 0, lm), 170, 26);   /* momentum, then rest inside the list */
   sy.set(target, 380, 36, v * 1000);
 }
 sheet.addEventListener('click', e => { if (S && S.dragged) { e.stopPropagation(); e.preventDefault(); } }, true);
@@ -1134,10 +1143,10 @@ sheet.addEventListener('wheel', e => {
   if (!S || S.mode !== 'select') return; e.preventDefault();
   if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { csS.snap(clamp(csS.x - e.deltaX, 0, maxCS())); return; }
   const lm = listMax();
-  if (sy.t === YEXP && Math.abs(sy.x - YEXP) < 2 && (e.deltaY > 0 ? ls < lm : ls > 0)) { ls = clamp(ls + e.deltaY, 0, lm); return; }
+  if (sy.t === YEXP && Math.abs(sy.x - YEXP) < 2 && (e.deltaY > 0 ? lsS.t < lm : lsS.t > 0)) { lsS.set(clamp(lsS.t + e.deltaY, 0, lm), 300, 34); return; }
   wAcc += e.deltaY;
   sy.snap(clamp(sy.x - e.deltaY * .6, YEXP - 30, YCOL + 30));
-  clearTimeout(sheet.wt); sheet.wt = setTimeout(() => { const t = Math.abs(wAcc) > 20 ? (wAcc > 0 ? YEXP : YCOL) : (sy.x < (YCOL + YEXP) / 2 ? YEXP : YCOL); if (t === YCOL) ls = 0; sy.set(t, 380, 34); wAcc = 0; }, 90);
+  clearTimeout(sheet.wt); sheet.wt = setTimeout(() => { const t = Math.abs(wAcc) > 20 ? (wAcc > 0 ? YEXP : YCOL) : (sy.x < (YCOL + YEXP) / 2 ? YEXP : YCOL); if (t === YCOL) lsS.set(0, 260, 32); sy.set(t, 380, 34); wAcc = 0; }, 90);
 }, { passive: false });
 
 /* ---------------- buttons ---------------- */
@@ -1151,7 +1160,7 @@ cta.addEventListener('click', () => {
 $('#navClose').addEventListener('click', () => { if (!S || S.busy) return; closeModal(null); });
 $('#navBack').addEventListener('click', () => { if (S && S.mode === 'form' && !S.busy) closeForm(); });
 locBtn.addEventListener('click', () => { if (!S || S.mode === 'closed') return; if (JAM) { gpsCard.classList.remove('pulse'); void gpsCard.offsetWidth; gpsCard.classList.add('pulse'); hint('تا رفع اختلال، محل را روی نقشه یا با جستجو انتخاب کنید', 3000); return; } flyTo(USER.x, USER.y, Math.max(cam.z, 1.3), null, () => settle()); });
-function addNew() { sy.set(YCOL, 300, 32); ls = 0; S.list = false; ctaState(); if (!JAM) flyTo(USER.x, USER.y, Math.max(cam.z, 1.2), null, () => settle()); setTimeout(() => hint('پین را روی محل دقیق قرار دهید'), 380); }
+function addNew() { sy.set(YCOL, 300, 32); lsS.set(0, 260, 32); S.list = false; ctaState(); if (!JAM) flyTo(USER.x, USER.y, Math.max(cam.z, 1.2), null, () => settle()); setTimeout(() => hint('پین را روی محل دقیق قرار دهید'), 380); }
 addRow.addEventListener('click', addNew);
 
 /* ---------------- open / close ---------------- */
@@ -1191,7 +1200,7 @@ function openModal() {
   S.sel = ai; S.moving = false; S.geo = geocode(tx, ty); setPinIcon(a ? iconOf(a) : ''); updatePB(); setBubble(); ctaState();
   pb.classList.add('loading'); bs.snap(0); lift.snap(6);
   csS.snap(0); if (ai >= 0) { ensureChipVisible(ai); csS.snap(csS.t); }
-  sy.snap(H + 40); ls = 0; formS.snap(0);
+  sy.snap(H + 40); ls = 0; lsS.snap(0); formS.snap(0);
   S.entT0 = performance.now() + 260;
   setTimeout(() => sy.set(YCOL, 260, 27), 130);
   setTimeout(() => { lift.set(0, 560, 20); }, 330);
@@ -1199,12 +1208,13 @@ function openModal() {
   setTimeout(() => { S.geoPending = false; pb.classList.remove('loading'); bs.set(1, 380, 17); updatePB(); ctaState(); S.busy = false; }, 760);
   gpsCard.classList.remove('on'); if (JAM) setTimeout(() => { if (JAM && S.mode !== 'closed') gpsCard.classList.add('on'); }, 820);
   if (!S.hinted) { S.hinted = true; S.panHint = true; setTimeout(() => { if (S.panHint && S.mode === 'select' && !S.moving) hint(PAN_HINT, Infinity); }, 1500); }
-  tween(640, e => clip(r, e, 1), ECLIP, () => { modal.style.clipPath = 'none'; });
+  home.style.willChange = 'transform';
+  tween(640, e => clip(r, e, 1), ECLIP, () => { modal.style.clipPath = 'none'; home.style.visibility = 'hidden'; home.style.willChange = ''; });
 }
 function clip(r, e, dir) {
   const t = lerp(r.t, 0, e), rt = lerp(W - r.r, 0, e), b = lerp(H - r.b, 0, e), l = lerp(r.l, 0, e), rad = lerp(22, 40, e);
-  modal.style.clipPath = `inset(${t}px ${rt}px ${b}px ${l}px round ${rad}px)`;
-  home.style.transform = `scale(${lerp(1, .94, e)})`; homeDim.style.opacity = lerp(0, .28, e);
+  modal.style.clipPath = `inset(${t.toFixed(1)}px ${rt.toFixed(1)}px ${b.toFixed(1)}px ${l.toFixed(1)}px round ${rad.toFixed(1)}px)`;
+  home.style.transform = `scale(${lerp(1, .94, e).toFixed(4)})`; homeDim.style.opacity = lerp(0, .28, e);
   modal.style.opacity = dir < 0 ? clamp(e * 3, 0, 1) : 1;
 }
 function confirmSel() {
@@ -1214,10 +1224,11 @@ function confirmSel() {
 function closeModal(a) {
   if (S.mode === 'closed') return;
   S.busy = true; S.pHold = 0; resetSearch(); hintEl.classList.remove('on'); document.activeElement && document.activeElement.blur && document.activeElement.blur();
+  home.style.visibility = ''; home.style.willChange = 'transform';
   const r = locRect();
   sy.set(H + 40, 200, 26); bs.set(0, 500, 40);
   tween(460, e => clip(r, 1 - e, -1), EIO, () => {
-    modal.style.visibility = 'hidden'; modal.style.clipPath = ''; home.style.transform = ''; homeDim.style.opacity = 0;
+    modal.style.visibility = 'hidden'; modal.style.clipPath = ''; home.style.transform = ''; home.style.willChange = ''; homeDim.style.opacity = 0;
     modal.classList.remove('form'); formS.snap(0);
     S.mode = 'closed'; S.busy = false; S.fromForm = false; cta.classList.remove('done');
     if (a) { S.homeId = a.id; rollHome(a.title); }
@@ -1302,7 +1313,7 @@ function openForm(kind, i) {
   fillForm(a);
   $('#fSub').textContent = fSubFor(a ? geocode(a.x, a.y) : S.geo);
   formL.scrollTop = 0; YFORM = formY();
-  sy.set(YFORM, 240, 29); ls = 0; formS.set(1, 200, 26);
+  sy.set(YFORM, 240, 29); lsS.set(0, 240, 29); formS.set(1, 200, 26);
   if (a) { S.sel = i; flyTo(a.x, a.y, 1.45, null, () => land(i), true); }
   else zoomTo(Math.max(cam.z, 1.45), 520);
   bs.set(0, 500, 40);
@@ -1566,7 +1577,7 @@ sRes.addEventListener('scroll', () => { if (sRes.scrollTop > 6) kbHide(); }, { p
 sBoxEl.addEventListener('pointerdown', e => { if (!e.target.closest('#sClr')) kbShow(); });
 sheetGeo();
 pb.addEventListener('click', () => { if (curP() < .3) openSearch(); });
-$('#lhClose').addEventListener('click', () => { if (!S || S.busy) return; ls = 0; sy.set(YCOL, 300, 32); });
+$('#lhClose').addEventListener('click', () => { if (!S || S.busy) return; lsS.set(0, 260, 32); sy.set(YCOL, 300, 32); });
 $('#sBack').addEventListener('click', closeSearch);
 sRes.addEventListener('click', e => {
   const c = e.target.closest('.s-chip'); if (c && c.dataset.q != null) { sIn.value = c.dataset.q; sRes.style.setProperty('--d0', '0ms'); renderResults(sIn.value); return; }
@@ -1583,6 +1594,8 @@ sRes.addEventListener('click', e => {
 /* ---------------- render loop ---------------- */
 let lastT = performance.now(), lastMapT = '', liveUntil = 0, wasLive = false;
 const fxEls = [...document.querySelectorAll('.fx-a')];
+// write a style only when it changed — the loop runs every frame and unchanged writes still cost style/layer work
+const ss = (st, k, v) => { const c = st.__c || (st.__c = {}); if (c[k] !== v) { c[k] = v; st[k] = v; } };
 function frame(now) {
   const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
   for (let i = TW.length - 1; i >= 0; i--) { const t = TW[i]; const k = (now - t.t0) / t.dur; if (k < 0) continue; const e = t.ease(clamp(k, 0, 1)); t.fn(e); if (k >= 1) { TW.splice(i, 1); t.done && t.done(); } }
@@ -1597,83 +1610,84 @@ function frame(now) {
   if (S.fromForm && S.mode === 'select' && Math.abs(sy.x - YCOL) < 1) S.fromForm = false;
   const ay = anchorY(), z = cam.z;
   const mt = `translate3d(${(W / 2 - cam.x * z).toFixed(2)}px,${(ay - cam.y * z).toFixed(2)}px,0) scale(${z.toFixed(4)})`;
-  if (mt !== lastMapT) { world.style.transform = mt; lastMapT = mt; }
+  if (mt !== lastMapT) { ss(world.style, 'transform', mt); lastMapT = mt; }
   const proj = (x, y) => [W / 2 + (x - cam.x) * z, ay + (y - cam.y) * z];
-  STPINS.forEach(p => { let [x, y] = proj(p.x, p.y); if (JAM) { x += Math.sin(now / 900) * 26 + Math.sin(now / 370) * 9; y += Math.cos(now / 1100) * 22 + Math.sin(now / 510) * 8; } p.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${p.s})`; });
-  const LL = ALL(); SPINS.forEach(p => { const [x, y] = proj(p.a.x, p.a.y); p.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${p.s})`; p.el.classList.toggle('hide', S.sel === LL.indexOf(p.a) && !S.moving && Math.hypot(p.a.x - cam.x, p.a.y - cam.y) < 2); });
+  STPINS.forEach(p => { let [x, y] = proj(p.x, p.y); if (JAM) { x += Math.sin(now / 900) * 26 + Math.sin(now / 370) * 9; y += Math.cos(now / 1100) * 22 + Math.sin(now / 510) * 8; } ss(p.el.style, 'transform', `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${p.s})`); });
+  const LL = ALL(); SPINS.forEach(p => { const [x, y] = proj(p.a.x, p.a.y); ss(p.el.style, 'transform', `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${p.s})`); p.el.classList.toggle('hide', S.sel === LL.indexOf(p.a) && !S.moving && Math.hypot(p.a.x - cam.x, p.a.y - cam.y) < 2); });
 
   sheetTick(performance.now()); kbSync();
+  if (!sg || sg.axis !== 'y') ls = Math.max(0, lsS.x);
   const p = curP(), fp = clamp(formS.x, 0, 1);
   // sheet
-  sheet.style.transform = `translate3d(0,${sy.x.toFixed(2)}px,0)`; sheet.style.height = Math.max(0, H - 8 - sy.x) + 'px'; fabBg.style.top = (sy.x - 48).toFixed(1) + 'px';
+  ss(sheet.style, 'transform', `translate3d(0,${sy.x.toFixed(2)}px,0)`); ss(sheet.style, 'height', Math.max(0, H - 8 - sy.x) + 'px'); ss(fabBg.style, 'top', (sy.x - 48).toFixed(1) + 'px');
   const inner = Math.max(0, BAR_TOP - 12 - sy.x - kbL.x);
-  selLEl.style.height = inner + 'px';
-  { const q = S.mode === 'form' ? 0 : p, r = 255, g = 255, b2 = 255, al = lerp(.9, 1, Math.max(q, fp, clamp(S.jv || 0, 0, 1))); cardA = al; /* opaque while the GPS banner sits behind it */ sheetBg.style.background = `rgba(${r | 0},${g | 0},${b2 | 0},${al.toFixed(3)})`; }
-  dock.style.transform = `translate3d(0,${(Math.max(0, sy.x - YCOL) - kbL.x).toFixed(2)}px,0)`;
+  ss(selLEl.style, 'height', inner + 'px');
+  { const q = S.mode === 'form' ? 0 : p, r = 255, g = 255, b2 = 255, al = lerp(IS_MOB ? .97 : .9, 1, Math.max(q, fp, clamp(S.jv || 0, 0, 1))); cardA = al; /* opaque while the GPS banner sits behind it */ ss(sheetBg.style, 'background', `rgba(${r | 0},${g | 0},${b2 | 0},${al.toFixed(3)})`); }
+  ss(dock.style, 'transform', `translate3d(0,${(Math.max(0, sy.x - YCOL) - kbL.x).toFixed(2)}px,0)`);
   const pV = S.mode === 'form' ? (S.pHold || 0) * (1 - fp) : p;
-  mapDim.style.opacity = (pV * .34).toFixed(3);
+  ss(mapDim.style, 'opacity', (pV * .34).toFixed(3));
   // pin
   const L = lift.x, pv = 1 - clamp(pV * 1.6, 0, 1);
   let sq = 0; if (L < .3 && lift.v < 0) sq = clamp(-lift.v / 26, 0, 1) * .12;
   if (L < 0) sq = Math.max(sq, clamp(-L * .5, 0, .1));
-  cpin.style.transform = `translate3d(${W / 2}px,${ay}px,0)`; cpin.style.opacity = pv;
-  cpBody.style.transform = `translateY(${(-L * 16).toFixed(2)}px) scale(${1 + sq * .6},${1 - sq})`;
+  ss(cpin.style, 'transform', `translate3d(${W / 2}px,${ay}px,0)`); ss(cpin.style, 'opacity', pv);
+  ss(cpBody.style, 'transform', `translateY(${(-L * 16).toFixed(2)}px) scale(${1 + sq * .6},${1 - sq})`);
   const Lc = clamp(L, 0, 2);
-  cpShadow.style.transform = `scale(${1 - .38 * clamp(Lc, 0, 1)})`; cpShadow.style.opacity = 1 - .5 * clamp(Lc, 0, 1);
-  cpX.style.opacity = clamp(L, 0, 1) * (L < 2 ? 1 : 0);
-  const B = bs.x; bubble.style.opacity = clamp(B * 1.6, 0, 1) * (1 - fp); bubble.style.transform = `translateY(${(-L * 16 + (1 - B) * 10).toFixed(2)}px) scale(${(.55 + .45 * B).toFixed(3)})`;
+  ss(cpShadow.style, 'transform', `scale(${1 - .38 * clamp(Lc, 0, 1)})`); ss(cpShadow.style, 'opacity', 1 - .5 * clamp(Lc, 0, 1));
+  ss(cpX.style, 'opacity', clamp(L, 0, 1) * (L < 2 ? 1 : 0));
+  const B = bs.x; ss(bubble.style, 'opacity', clamp(B * 1.6, 0, 1) * (1 - fp)); ss(bubble.style, 'transform', `translateY(${(-L * 16 + (1 - B) * 10).toFixed(2)}px) scale(${(.55 + .45 * B).toFixed(3)})`);
   { const tg = JAM && S.mode === 'select' ? 1 : 0; if (jamS.t !== tg) jamS.set(tg); }
   const jv = clamp(jamS.x, 0, 1.2) * (1 - sstep(0, .35, p)) * (1 - fp); S.jv = jv;
-  gpsCard.style.top = (sy.x - 46 * jv).toFixed(1) + 'px'; gpsCard.style.opacity = jv > .01 ? 1 : 0;
+  ss(gpsCard.style, 'top', (sy.x - 46 * jv).toFixed(1) + 'px'); ss(gpsCard.style, 'opacity', jv > .01 ? 1 : 0);
   if (menuFor && (Math.abs(menuFor.ls - ls) > 2 || p < .9)) closeRowMenu();
-  locBtn.style.transform = `translate3d(0,${(sy.x - 58 - 46 * jv).toFixed(1)}px,0)`; locBtn.style.opacity = clamp(1 - pV * 3, 0, 1) * (1 - fp); locBtn.style.pointerEvents = pV < .2 && fp < .2 ? 'auto' : 'none';
+  ss(locBtn.style, 'transform', `translate3d(0,${(sy.x - 58 - 46 * jv).toFixed(1)}px,0)`); ss(locBtn.style, 'opacity', clamp(1 - pV * 3, 0, 1) * (1 - fp)); ss(locBtn.style, 'pointerEvents', pV < .2 && fp < .2 ? 'auto' : 'none');
   // selection layer
-  const selL = selLEl; selL.style.opacity = 1 - clamp(fp * 1.7, 0, 1); selL.style.pointerEvents = fp > .3 ? 'none' : '';
-  formL.style.opacity = clamp(fp * 1.4 - .25, 0, 1); formL.style.height = inner + 'px';
-  fxEls.forEach((el, k) => { const q = clamp(fp * 1.5 - k * .12, 0, 1); el.style.opacity = q; el.style.transform = `translateY(${((1 - EO(q)) * 18).toFixed(2)}px)`; });
+  const selL = selLEl; ss(selL.style, 'opacity', 1 - clamp(fp * 1.7, 0, 1)); ss(selL.style, 'pointerEvents', fp > .3 ? 'none' : '');
+  ss(formL.style, 'opacity', clamp(fp * 1.4 - .25, 0, 1)); ss(formL.style, 'height', inner + 'px');
+  fxEls.forEach((el, k) => { const q = clamp(fp * 1.5 - k * .12, 0, 1); ss(el.style, 'opacity', q); ss(el.style, 'transform', `translateY(${((1 - EO(q)) * 18).toFixed(2)}px)`); });
   const entK = i => S.entT0 ? EO(clamp((now - S.entT0 - i * 48) / 440, 0, 1)) : 1;
   { const want = S.mode === 'select' && !S.fromForm && (S.lm ? p > .2 : p > .3);   /* hysteresis */
     if (want !== !!S.lm) { S.lm = want; S.lmT = performance.now(); S.list = want; ctaState(); closeRowMenu(); modal.classList.toggle('listing', want); } }
   { const T = lmT();
     if (S.lm) {
       const a = eOut(cl01(T / 100)), b = cl01((T - 30) / 380);                   /* search pops out, title pops in */
-      pb.style.opacity = (1 - a).toFixed(3); pb.style.transform = `scale(${(1 - .06 * a).toFixed(4)})`; pb.style.pointerEvents = 'none';
-      lh.style.opacity = cl01(b * 2.4).toFixed(3); lh.style.transform = `scale(${(.9 + .1 * eBack(b)).toFixed(4)})`;
+      ss(pb.style, 'opacity', (1 - a).toFixed(3)); ss(pb.style, 'transform', `scale(${(1 - .06 * a).toFixed(4)})`); ss(pb.style, 'pointerEvents', 'none');
+      ss(lh.style, 'opacity', cl01(b * 2.4).toFixed(3)); ss(lh.style, 'transform', `scale(${(.9 + .1 * eBack(b)).toFixed(4)})`);
     } else {
       const a = eOut(cl01(T / 90)), b = cl01((T - 40) / 380);                    /* title pops out, search pops back */
-      lh.style.opacity = (1 - a).toFixed(3); lh.style.transform = `scale(${(1 - .06 * a).toFixed(4)})`;
-      pb.style.opacity = cl01(b * 2.4).toFixed(3); pb.style.transform = `scale(${(.94 + .06 * eBack(b)).toFixed(4)})`; pb.style.pointerEvents = b > .5 ? '' : 'none';
+      ss(lh.style, 'opacity', (1 - a).toFixed(3)); ss(lh.style, 'transform', `scale(${(1 - .06 * a).toFixed(4)})`);
+      ss(pb.style, 'opacity', cl01(b * 2.4).toFixed(3)); ss(pb.style, 'transform', `scale(${(.94 + .06 * eBack(b)).toFixed(4)})`); ss(pb.style, 'pointerEvents', b > .5 ? '' : 'none');
     } }
   const n = ITEMS.length;
-  addRow.style.top = (addRowY() - ls) + 'px';
-  const mcs = maxCS(); { const fa_ = S.lm ? 1 : clamp(1 - (mcs - csS.x) / 64, 0, 1); /* fade relaxes as the row reaches its end */ const mk = S.lm ? `linear-gradient(to bottom, transparent ${ROW_TOP - 12}px, #000 ${ROW_TOP + 4}px)` /* list scrolls under the header, not over it */ : `linear-gradient(to right, rgba(0,0,0,${(.12 + .88 * fa_).toFixed(2)}) 0, #000 64px)`; if (itemsL._mk !== mk) { itemsL._mk = mk; itemsL.style.webkitMaskImage = itemsL.style.maskImage = mk; } }
+  ss(addRow.style, 'top', (addRowY() - ls) + 'px');
+  const mcs = maxCS(); { const fa_ = S.lm ? 1 : clamp(1 - (mcs - csS.x) / 64, 0, 1); /* fade relaxes as the row reaches its end */ const mk = S.lm ? `linear-gradient(to bottom, transparent ${ROW_TOP - 12}px, #000 ${ROW_TOP + 4}px)` /* list scrolls under the header, not over it */ : `linear-gradient(to right, rgba(0,0,0,${(.12 + .88 * fa_).toFixed(2)}) 0, #000 64px)`; if (itemsL._mk !== mk) { itemsL._mk = mk; ss(itemsL.style, 'webkitMaskImage', itemsL.style.maskImage = mk); } }
   if (!sg && (csS.t < 0 || csS.t > mcs)) csS.set(clamp(csS.t, 0, mcs), 260, 30);
   ITEMS.forEach((it, i) => {
     const r = rectFor(i), e = r.e;
     const x = r.x + it.ox.x, y = r.y + it.oy.x + r.dy;
     it.last = { x, y, w: r.w, h: r.h };
     const st = it.el.style;
-    st.left = x.toFixed(2) + 'px'; st.top = y.toFixed(2) + 'px'; st.width = r.w.toFixed(2) + 'px'; st.height = r.h.toFixed(2) + 'px';
-    st.borderRadius = lerp(16, 20, e).toFixed(2) + 'px';
+    ss(st, 'left', x.toFixed(2) + 'px'); ss(st, 'top', y.toFixed(2) + 'px'); ss(st, 'width', r.w.toFixed(2) + 'px'); ss(st, 'height', r.h.toFixed(2) + 'px');
+    ss(st, 'borderRadius', lerp(16, 20, e).toFixed(2) + 'px');
     const en_ = entK(i + 1), s = it.sc.x * it.pr.x;
-    st.transform = `translateY(${((1 - en_) * 18).toFixed(2)}px) scale(${(s * r.s).toFixed(4)})`;
-    st.opacity = (en_ * clamp(it.sc.x * 1.4 - .3, 0, 1) * r.f).toFixed(3); st.pointerEvents = r.f < .3 ? 'none' : '';
+    ss(st, 'transform', `translateY(${((1 - en_) * 18).toFixed(2)}px) scale(${(s * r.s).toFixed(4)})`);
+    ss(st, 'opacity', (en_ * clamp(it.sc.x * 1.4 - .3, 0, 1) * r.f).toFixed(3)); ss(st, 'pointerEvents', r.f < .3 ? 'none' : '');
     const k1 = (1 - e).toFixed(3), on = S.sel === i;            // chip (card) → plain divided row
-    it.bg.style.background = `rgba(245,245,245,${k1})`; it.bg.style.borderColor = on ? `rgba(0,0,0,${k1})` : `rgba(214,214,214,${k1})`;
-    it.bg.style.boxShadow = on ? `inset 0 0 0 1px rgba(0,0,0,${k1})` : ''; it.bg.style.setProperty('--il', on ? 0 : k1);
+    ss(it.bg.style, 'background', `rgba(245,245,245,${k1})`); ss(it.bg.style, 'borderColor', on ? `rgba(0,0,0,${k1})` : `rgba(214,214,214,${k1})`);
+    ss(it.bg.style, 'boxShadow', on ? `inset 0 0 0 1px rgba(0,0,0,${k1})` : ''); it.bg.style.setProperty('--il', on ? 0 : k1);
     it.el.classList.toggle('sel', on);
     it.el.classList.toggle('rowsel', on && e === 1);
-    it.dv.style.right = '4px'; it.dv.style.opacity = sstep(.5, 1, r.q) * (i === n - 1 || on || S.sel === i + 1 ? 0 : 1);
+    ss(it.dv.style, 'right', '4px'); ss(it.dv.style, 'opacity', sstep(.5, 1, r.q) * (i === n - 1 || on || S.sel === i + 1 ? 0 : 1));
     const isz = lerp(20, 44, e), gsz = lerp(20, 24, e), icx = r.w - lerp(16, 26, e), icy = lerp(16, ROW_H / 2, e);
-    it.icw.style.width = it.icw.style.height = isz + 'px'; it.icw.style.left = (icx - isz / 2) + 'px'; it.icw.style.top = (icy - isz / 2) + 'px';
-    if (it._g !== gsz) { it._g = gsz; it.gl.style.width = it.gl.style.height = gsz + 'px'; it.gl.style.margin = (-gsz / 2) + 'px 0 0 ' + (-gsz / 2) + 'px'; }
-    it.icbg.style.opacity = e; it.icw.style.color = on && e === 1 ? '#fff' : '#000';
-    it.t.style.right = lerp(32, 60, e) + 'px'; it.t.style.left = lerp(10, 44, e) + 'px'; it.t.style.top = lerp(6, 14, e) + 'px'; it.t.style.fontWeight = Math.round(lerp(500, 700, e)); it.ts.style.opacity = 1 - sstep(0, .35, r.q); it.t.style.fontSize = lerp(13, 15, e) + 'px'; it.t.style.lineHeight = lerp(20, 24, e) + 'px';
+    ss(it.icw.style, 'width', it.icw.style.height = isz + 'px'); ss(it.icw.style, 'left', (icx - isz / 2) + 'px'); ss(it.icw.style, 'top', (icy - isz / 2) + 'px');
+    if (it._g !== gsz) { it._g = gsz; ss(it.gl.style, 'width', it.gl.style.height = gsz + 'px'); ss(it.gl.style, 'margin', (-gsz / 2) + 'px 0 0 ' + (-gsz / 2) + 'px'); }
+    ss(it.icbg.style, 'opacity', e); ss(it.icw.style, 'color', on && e === 1 ? '#fff' : '#000');
+    ss(it.t.style, 'right', lerp(32, 60, e) + 'px'); ss(it.t.style, 'left', lerp(10, 44, e) + 'px'); ss(it.t.style, 'top', lerp(6, 14, e) + 'px'); ss(it.t.style, 'fontWeight', Math.round(lerp(500, 700, e))); ss(it.ts.style, 'opacity', 1 - sstep(0, .35, r.q)); ss(it.t.style, 'fontSize', lerp(13, 15, e) + 'px'); ss(it.t.style, 'lineHeight', lerp(20, 24, e) + 'px');
     
-    const ae = sstep(.45, 1, r.q); it.ad.style.right = '60px'; it.ad.style.left = '44px'; it.ad.style.top = (42 + (1 - ae) * 8) + 'px'; it.ad.style.opacity = ae;
+    const ae = sstep(.45, 1, r.q); ss(it.ad.style, 'right', '60px'); ss(it.ad.style, 'left', '44px'); ss(it.ad.style, 'top', (42 + (1 - ae) * 8) + 'px'); ss(it.ad.style, 'opacity', ae);
     const eo = sstep(.6, 1, r.q), ept = r.q > .9 ? 'auto' : 'none';
-    it.ed.style.left = '0px'; it.ed.style.top = ((ROW_H - 32) / 2) + 'px'; it.ed.style.opacity = eo; it.ed.style.pointerEvents = ept;
-    it.el.style.zIndex = it.born ? 99 : n - i;
+    ss(it.ed.style, 'left', '0px'); ss(it.ed.style, 'top', ((ROW_H - 32) / 2) + 'px'); ss(it.ed.style, 'opacity', eo); ss(it.ed.style, 'pointerEvents', ept);
+    ss(it.el.style, 'zIndex', it.born ? 99 : n - i);
   });
   requestAnimationFrame(frame);
 }
@@ -1684,7 +1698,7 @@ function reset() {
   if (S) clearTimeout(S.geoT);
   ADDR = INIT().map(prepAddr); HIST = INIT_HIST().map(prepAddr);
   S = { mode: 'closed', sel: -1, homeId: 2, geo: null, moving: false, geoPending: false, busy: false, entT0: 0, hinted: false };
-  modal.style.visibility = 'hidden'; modal.style.clipPath = ''; modal.classList.remove('form', 'listing'); home.style.transform = ''; homeDim.style.opacity = 0;
+  modal.style.visibility = 'hidden'; modal.style.clipPath = ''; modal.classList.remove('form', 'listing'); home.style.transform = ''; home.style.willChange = ''; homeDim.style.opacity = 0;
   resetSearch(); toastEl.classList.remove('on'); formS.snap(0); hintEl.classList.remove('on'); cta.classList.remove('done');
   setHomeAddr('محل کار');
   buildItems(false); buildPins();
@@ -1710,7 +1724,8 @@ gpsT.addEventListener('click', () => setJam(!JAM));
 addrBtn.addEventListener('click', () => { if (S.mode === 'closed' && !S.busy) openModal(); });
 $('#replay').addEventListener('click', () => { reset(); });
 document.addEventListener('keydown', e => { if ((e.key === 'g' || e.key === 'G' || e.key === 'گ') && !(e.target && e.target.tagName === 'INPUT')) { setJam(!JAM); return; } if (e.key === 'Escape') { if (sEl.classList.contains('on')) closeSearch(); else if (S.mode === 'form') closeForm(); else if (S.mode === 'select') closeModal(null); } });
-window.addEventListener('resize', () => { fit(); if (S && S.mode === 'select') sy.snap(curP() > .5 ? YEXP : YCOL); });
+let rzT = 0, rzH = 0, rzW = 0;
+window.addEventListener('resize', () => { cancelAnimationFrame(rzT); rzT = requestAnimationFrame(() => { if (innerHeight === rzH && innerWidth === rzW) return; rzH = innerHeight; rzW = innerWidth; fit(); }); });
 
 fillIcons();
 world.innerHTML = buildMapSVG();
@@ -1721,7 +1736,7 @@ setJam(JAM);
 requestAnimationFrame(frame);
 const go = () => { ITEMS.forEach(it => it.w = chipW(it.a)); window.READY = true; if (/[?&]open\b/.test(location.search)) autoOpen(); };   // the user opens the address picker themselves (?open = demo/test auto-open)
 (document.fonts && document.fonts.load ? Promise.all([document.fonts.load('500 15px Digikala'), document.fonts.load('700 15px Digikala')]).catch(() => {}) : Promise.resolve()).then(go);
-window.__app = { get cs() { return [csS.x, maxCS()]; }, setJam, get S() { return S; }, cam, sy, get ADDR() { return ADDR; }, openModal, openForm, selectSaved, flyTo, settle, YS: () => ({ YCOL, YEXP, YFORM }), openSearch, renderResults, lift, ls: () => ls };
+window.__app = { get cs() { return [csS.x, maxCS()]; }, setJam, get S() { return S; }, cam, sy, get ADDR() { return ADDR; }, openModal, openForm, selectSaved, flyTo, settle, YS: () => ({ YCOL, YEXP, YFORM }), openSearch, renderResults, lift, ls: () => ls, lm: () => listMax() };
 })();
 
 </script>
