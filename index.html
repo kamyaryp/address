@@ -197,8 +197,12 @@ body.mob .sbar{display:none}
 #fabBg b{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(233,233,233,0) 0,rgba(233,233,233,0) 20%,#E9E9E9 100%)}
 .grab{position:absolute;left:50%;top:20px;width:32px;height:6px;margin-left:-16px;border-radius:999px;background:var(--border-terra-2);opacity:1}
 #selL{position:absolute;left:0;right:0;top:0;overflow:hidden;border-radius:40px 40px 0 0}
-.lh{position:absolute;right:20px;left:20px;top:53px;transform-origin:100% 50%;display:flex;align-items:center;gap:8px;opacity:0;pointer-events:none}
+.lh{position:absolute;right:20px;left:12px;top:46px;height:44px;transform-origin:100% 50%;display:flex;align-items:center;gap:8px;opacity:0;pointer-events:none}
 .lh h2{font-weight:700;font-size:19px;line-height:30px}
+#lhClose{margin-right:auto;width:44px;height:44px;pointer-events:auto}
+#modal.listing #lh{pointer-events:auto}
+#navClose{transition:opacity .2s,transform .35s var(--spring)}
+#modal.listing #navClose{opacity:0;transform:scale(.6);pointer-events:none}
 .lh .cnt{height:24px;min-width:24px;padding:0 8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border-1);font-weight:700;font-size:13px;line-height:22px;text-align:center}
 .lh .hint2{margin-right:auto;font-size:13px;color:var(--c3)}
 #pb{position:absolute;left:12px;right:12px;top:42px;transform-origin:50% 50%;height:52px;display:flex;align-items:center;gap:4px;padding:0 4px;border-radius:999px;background:#F5F5F5;border:1px solid #D6D6D6;cursor:text}
@@ -541,7 +545,7 @@ body.mob .replay:not(.gpsT){left:12px;transform:none}
       <span class="grab"></span>
       <div id="selL">
         <div id="pb" class="loading" role="button" aria-label="جستجوی آدرس"><span class="sb"><i data-ic="search"></i></span><span class="pic" id="pic" hidden></span><div class="ptx"><span class="sk a"></span><div class="pt" id="pt"></div><div class="ps" id="ps" hidden></div></div></div>
-        <div class="lh" id="lh"><h2>آدرس‌های من</h2><span class="cnt" id="cnt" hidden>۴</span></div>
+        <div class="lh" id="lh"><h2>آدرس‌های من</h2><span class="cnt" id="cnt" hidden>۴</span><button class="btn btn--ghost btn--icon" id="lhClose" type="button" aria-label="بستن آدرس‌های من"><i data-ic="x"></i></button></div>
         <div id="items"></div>
         <div id="rowMenu" role="menu"><button type="button" data-a="edit"><i data-ic="pencil"></i>ویرایش</button><button type="button" data-a="del" class="dl"><i data-ic="trash"></i>حذف</button></div>
         <div id="chipFade"></div>
@@ -1420,7 +1424,12 @@ function renderResults(q) {
   sRes.innerHTML = h; sRes.scrollTop = 0; setPreds(preds);
 }
 sIn.addEventListener('input', () => { sRes.style.setProperty('--d0', '0ms'); renderResults(sIn.value); });
-sClr.addEventListener('click', () => { sIn.value = ''; renderResults(''); sIn.focus({ preventScroll: true }); });
+// the in-app keyboard does the typing; the real input only takes focus (for the caret + a desktop keyboard) once the
+// search page is fully open, and never on touch screens — otherwise the phone's own keyboard pops up over the collapsed card
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+if (TOUCH) sIn.readOnly = true;
+function softFocus() { if (TOUCH || !sEl.classList.contains('on') || sEl.classList.contains('closing') || sEl.classList.contains('nokb')) return; sIn.focus({ preventScroll: true }); }
+sClr.addEventListener('click', () => { sIn.value = ''; renderResults(''); softFocus(); });
 // keyboard (iOS Persian, as in the Figma frame) — types into the field
 (function buildKeyboard() {
   const R1 = ['ض','ص','ق','ف','غ','ع','ه','خ','ح','ج','چ'], R2 = ['ش','س','ی','ب','ل','ا','ت','ن','م','ک','گ'], R3 = ['ظ','ط','ژ','ز','ر','ذ','د','پ','و','ث'];
@@ -1472,9 +1481,8 @@ function openSearch() {
   toastEl.classList.remove('on'); hintEl.classList.remove('on'); renderResults('');
   const chips = sRes.querySelector('.s-addr'); if (chips) chips.scrollLeft = -csS.x;   // same scroll as the card
   sEl.classList.add('on'); modal.classList.add('searching');
-  sheetTo(cardBox(), fullBox, 0, NAV_DROP, 1, 0, 560, OPEN_EASE);
+  const oa = sheetTo(cardBox(), fullBox, 0, NAV_DROP, 1, 0, 560, OPEN_EASE); oa.onfinish = () => softFocus();
   requestAnimationFrame(() => requestAnimationFrame(() => sEl.classList.add('ready')));
-  setTimeout(() => sIn.focus({ preventScroll: true }), 60);
   openSearch.t = setTimeout(() => sEl.classList.remove('opening'), 300 * TS());   // keyboard follows the sheet
 }
 function closeSearch() {
@@ -1493,12 +1501,13 @@ function closeSearch() {
 }
 // keyboard can be dismissed: tap empty space or start scrolling; tap the field to bring it back
 function kbHide() { if (!sEl.classList.contains('on') || sEl.classList.contains('nokb')) return; sEl.classList.add('nokb'); sIn.blur(); }
-function kbShow() { if (!sEl.classList.contains('nokb')) return; sEl.classList.remove('nokb'); sIn.focus({ preventScroll: true }); }
+function kbShow() { if (!sEl.classList.contains('nokb')) return; sEl.classList.remove('nokb'); softFocus(); }
 sRes.addEventListener('pointerdown', e => { if (!e.target.closest('.s-row,.s-chip')) kbHide(); });
 sRes.addEventListener('scroll', () => { if (sRes.scrollTop > 6) kbHide(); }, { passive: true });
 sBoxEl.addEventListener('pointerdown', e => { if (!e.target.closest('#sClr')) kbShow(); });
 sheetGeo();
 pb.addEventListener('click', () => { if (curP() < .3) openSearch(); });
+$('#lhClose').addEventListener('click', () => { if (!S || S.busy) return; ls = 0; sy.set(YCOL, 300, 32); });
 $('#sBack').addEventListener('click', closeSearch);
 sRes.addEventListener('click', e => {
   const c = e.target.closest('.s-chip'); if (c && c.dataset.q != null) { sIn.value = c.dataset.q; sRes.style.setProperty('--d0', '0ms'); renderResults(sIn.value); return; }
@@ -1564,7 +1573,7 @@ function frame(now) {
   fxEls.forEach((el, k) => { const q = clamp(fp * 1.5 - k * .12, 0, 1); el.style.opacity = q; el.style.transform = `translateY(${((1 - EO(q)) * 18).toFixed(2)}px)`; });
   const entK = i => S.entT0 ? EO(clamp((now - S.entT0 - i * 48) / 440, 0, 1)) : 1;
   { const want = S.mode === 'select' && !S.fromForm && (S.lm ? p > .2 : p > .3);   /* hysteresis */
-    if (want !== !!S.lm) { S.lm = want; S.lmT = now; S.list = want; ctaState(); closeRowMenu(); } }
+    if (want !== !!S.lm) { S.lm = want; S.lmT = now; S.list = want; ctaState(); closeRowMenu(); modal.classList.toggle('listing', want); } }
   { const T = lmT();
     if (S.lm) {
       const a = eOut(cl01(T / 100)), b = cl01((T - 30) / 380);                   /* search pops out, title pops in */
@@ -1594,7 +1603,7 @@ function frame(now) {
     it.bg.style.boxShadow = on ? `inset 0 0 0 1px rgba(0,0,0,${k1})` : ''; it.bg.style.setProperty('--il', on ? 0 : k1);
     it.el.classList.toggle('sel', on);
     it.el.classList.toggle('rowsel', on && e === 1);
-    it.dv.style.right = '60px'; it.dv.style.opacity = sstep(.5, 1, r.q) * (i === n - 1 || on || S.sel === i + 1 ? 0 : 1);
+    it.dv.style.right = '4px'; it.dv.style.opacity = sstep(.5, 1, r.q) * (i === n - 1 || on || S.sel === i + 1 ? 0 : 1);
     const isz = lerp(20, 44, e), gsz = lerp(20, 24, e), icx = r.w - lerp(16, 26, e), icy = lerp(16, ROW_H / 2, e);
     it.icw.style.width = it.icw.style.height = isz + 'px'; it.icw.style.left = (icx - isz / 2) + 'px'; it.icw.style.top = (icy - isz / 2) + 'px';
     if (it._g !== gsz) { it._g = gsz; it.gl.style.width = it.gl.style.height = gsz + 'px'; it.gl.style.margin = (-gsz / 2) + 'px 0 0 ' + (-gsz / 2) + 'px'; }
@@ -1615,7 +1624,7 @@ function reset() {
   if (S) clearTimeout(S.geoT);
   ADDR = INIT().map(prepAddr); HIST = INIT_HIST().map(prepAddr);
   S = { mode: 'closed', sel: -1, homeId: 2, geo: null, moving: false, geoPending: false, busy: false, entT0: 0, hinted: false };
-  modal.style.visibility = 'hidden'; modal.style.clipPath = ''; modal.classList.remove('form'); home.style.transform = ''; homeDim.style.opacity = 0;
+  modal.style.visibility = 'hidden'; modal.style.clipPath = ''; modal.classList.remove('form', 'listing'); home.style.transform = ''; homeDim.style.opacity = 0;
   sEl.classList.remove('on'); toastEl.classList.remove('on'); formS.snap(0); hintEl.classList.remove('on'); cta.classList.remove('done');
   const el = $('#homeAddr'); el.innerHTML = '<span>محل کار</span>';
   buildItems(false); buildPins();
