@@ -36,7 +36,6 @@ body.mob{background:#000}
 html,body{overscroll-behavior:none}
 body.mob{position:fixed;inset:0}
 body.mob #fabBg i{-webkit-backdrop-filter:none;backdrop-filter:none}      /* phones: the progressive blur stack costs every frame */
-body.mob #sheetBg{-webkit-backdrop-filter:none;backdrop-filter:none}
 /* phones: the ✕ sits on the screen corner's arc — equal 22px insets from top and side (below the notch/island when there is one) */
 body.mob #navClose{position:relative;left:6px;top:calc(max(22px, env(safe-area-inset-top, 0px) + 6px) - 52px)}
 body.mob #phone{left:0;top:0;width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none}
@@ -78,11 +77,11 @@ body.mob .sbar{display:none}
 .chip.on::after{display:none}
 
 /* ---------- HOME ---------- */
-#home{position:absolute;inset:0;background:#fff;transform-origin:50% 30%}
+#home{position:absolute;inset:0;background:#fff;transform-origin:50% 30%;will-change:transform}
 #homeFrame{position:absolute;left:0;top:44px;width:100%;height:calc(100% - 44px);border:0;display:block;background:#fff}
 body.mob #homeFrame{top:env(safe-area-inset-top,0px);height:calc(100% - env(safe-area-inset-top,0px))}
 #addrBtn{position:absolute;left:0;top:0;width:0;height:0;opacity:0;pointer-events:none;border:0;padding:0}
-#homeDim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:5}
+#homeDim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:5;will-change:opacity}
 .h-top{position:absolute;top:44px;left:0;right:0;padding:8px 16px;display:flex;align-items:center;gap:12px}
 .addr-btn{position:relative;display:flex;align-items:center;gap:4px;height:44px;padding:0 10px 0 12px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border-2);max-width:250px;transition:transform .42s var(--spring)}
 .addr-btn::after{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:var(--inner-light);pointer-events:none}
@@ -131,16 +130,18 @@ body.mob #homeFrame{top:env(safe-area-inset-top,0px);height:calc(100% - env(safe
 @keyframes tapRing{0%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(2.1)}}
 
 /* ---------- MODAL ---------- */
-#modal{position:absolute;inset:0;z-index:20;visibility:hidden;background:var(--map);overflow:hidden}
+#modal{position:absolute;inset:0;z-index:20;opacity:0;pointer-events:none;background:var(--map);overflow:hidden;will-change:transform,opacity}
+#modal.live{pointer-events:auto}
 #mapWrap{position:absolute;inset:0;overflow:hidden;background:var(--map);touch-action:none;cursor:grab}
 #mapWrap.grabbing{cursor:grabbing}
 #world{position:absolute;left:0;top:0;width:2400px;height:2400px;transform-origin:0 0}
+#world.live{will-change:transform}   /* while panning/zooming: keep the raster, don't re-rasterize the whole map at every new scale */
 #world svg{position:absolute;left:0;top:0;overflow:visible}
 
 .m-lbl{font-family:"Digikala";paint-order:stroke;stroke:#fff;stroke-linejoin:round}
 #mapDim{position:absolute;inset:0;background:#1b1a19;opacity:0;pointer-events:none}
 #pins{position:absolute;inset:0;pointer-events:none}
-.spin{position:absolute;left:0;top:0;width:36px;height:47.74px;margin:-40px 0 0 -18px;pointer-events:auto;cursor:pointer;transform-origin:18px 40px;transition:opacity .25s}
+.spin{position:absolute;left:0;top:0;width:36px;height:47.74px;margin:-40px 0 0 -18px;pointer-events:auto;cursor:pointer;transform-origin:18px 40px;transition:opacity .25s;will-change:transform}
 .spin .ico{position:absolute;left:8px;top:8px;width:20px;height:20px;color:#fff}
 .spin.hide{opacity:0;pointer-events:none}
 .udot{position:absolute;left:0;top:0;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
@@ -149,12 +150,11 @@ body.mob #homeFrame{top:env(safe-area-inset-top,0px);height:calc(100% - env(safe
 
 /* center pin */
 #cpin{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none}
-.cp-shadow{position:absolute;left:-9px;top:2px;width:18px;height:2.6px;border-radius:50%;background:rgba(0,0,0,.24);filter:blur(1.2px)}
-.cp-x{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#1b1a19;opacity:0}
-.cp-ring{position:absolute;left:-30px;top:-12px;width:60px;height:24px;border-radius:50%;border:2px solid var(--brand);opacity:0}
-.cp-ring.go{animation:ring .75s var(--ease-out)}
+.cp-shadow{position:absolute;left:-9px;top:2px;width:18px;height:2.6px;border-radius:50%;background:rgba(0,0,0,.24);filter:blur(1.2px);will-change:transform,opacity}
+.cp-x{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#1b1a19;opacity:0;will-change:opacity}
+.cp-ring{position:absolute;left:-30px;top:-12px;width:60px;height:24px;border-radius:50%;border:2px solid var(--brand);opacity:0;will-change:transform,opacity}
 @keyframes ring{0%{opacity:.7;transform:scale(.2)}100%{opacity:0;transform:scale(1.6)}}
-.cp-body{position:absolute;left:-21px;top:-45.9px;width:42px;height:46.2px;transform-origin:21px 45.9px}
+.cp-body{position:absolute;left:-21px;top:-45.9px;width:42px;height:46.2px;transform-origin:21px 45.9px;will-change:transform}
 .cp-body svg{width:42px;height:46.2px}
 
 .cp-ic{position:absolute;left:12px;top:12.2px;width:18px;height:18px;color:#fff;display:flex;align-items:center;justify-content:center}
@@ -201,15 +201,15 @@ body.mob #homeFrame{top:env(safe-area-inset-top,0px);height:calc(100% - env(safe
 
 /* sheet */
 #sheet{position:absolute;left:8px;right:8px;top:0;z-index:9;border-radius:40px;touch-action:none;will-change:transform}
-#sheetBg{position:absolute;inset:0;border-radius:inherit;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-#fabBg{position:absolute;left:0;right:0;bottom:0;top:0;z-index:7;pointer-events:none}
+#sheetBg{position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:.94;will-change:opacity}
+#fabBg{position:absolute;left:0;right:0;top:0;height:300px;z-index:7;pointer-events:none;will-change:transform}
 #fabBg i{position:absolute;inset:0}
-#fabBg i:nth-child(1){-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18%);mask-image:linear-gradient(to bottom,transparent 0,#000 18%)}
-#fabBg i:nth-child(2){-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);-webkit-mask-image:linear-gradient(to bottom,transparent 14%,#000 34%);mask-image:linear-gradient(to bottom,transparent 14%,#000 34%)}
-#fabBg i:nth-child(3){-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);-webkit-mask-image:linear-gradient(to bottom,transparent 30%,#000 50%);mask-image:linear-gradient(to bottom,transparent 30%,#000 50%)}
-#fabBg i:nth-child(4){-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-mask-image:linear-gradient(to bottom,transparent 46%,#000 66%);mask-image:linear-gradient(to bottom,transparent 46%,#000 66%)}
-#fabBg i:nth-child(5){-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);-webkit-mask-image:linear-gradient(to bottom,transparent 62%,#000 82%);mask-image:linear-gradient(to bottom,transparent 62%,#000 82%)}
-#fabBg b{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(233,233,233,0) 0,rgba(233,233,233,0) 20%,#E9E9E9 100%)}
+#fabBg i:nth-child(1){-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);-webkit-mask-image:linear-gradient(to bottom,transparent 0px,#000 50px);mask-image:linear-gradient(to bottom,transparent 0px,#000 50px)}
+#fabBg i:nth-child(2){-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);-webkit-mask-image:linear-gradient(to bottom,transparent 39px,#000 95px);mask-image:linear-gradient(to bottom,transparent 39px,#000 95px)}
+#fabBg i:nth-child(3){-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);-webkit-mask-image:linear-gradient(to bottom,transparent 84px,#000 140px);mask-image:linear-gradient(to bottom,transparent 84px,#000 140px)}
+#fabBg i:nth-child(4){-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-mask-image:linear-gradient(to bottom,transparent 129px,#000 185px);mask-image:linear-gradient(to bottom,transparent 129px,#000 185px)}
+#fabBg i:nth-child(5){-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);-webkit-mask-image:linear-gradient(to bottom,transparent 174px,#000 230px);mask-image:linear-gradient(to bottom,transparent 174px,#000 230px)}
+#fabBg b{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(233,233,233,0) 0,rgba(233,233,233,0) 56px,#E9E9E9 280px)}
 .grab{position:absolute;left:50%;top:20px;width:32px;height:6px;margin-left:-16px;border-radius:999px;background:var(--border-terra-2);opacity:1}
 #selL{position:absolute;left:0;right:0;top:0;overflow:hidden;border-radius:40px 40px 0 0}
 .lh{position:absolute;right:20px;left:12px;top:46px;height:44px;transform-origin:100% 50%;display:flex;align-items:center;gap:8px;opacity:0;pointer-events:none}
@@ -236,11 +236,13 @@ body.mob #homeFrame{top:env(safe-area-inset-top,0px);height:calc(100% - env(safe
 #pb .ps{top:28px;font-size:11px;line-height:16px;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pb .ps b{font-weight:500;color:var(--c3)}
 #pb .ps b.warn{color:var(--brand)}
-#pb .sk{position:absolute;right:0;height:12px;border-radius:6px;background:linear-gradient(90deg,#efefef 0%,#f7f7f7 40%,#efefef 80%);background-size:300% 100%;animation:shim 1.1s linear infinite;opacity:0;transition:opacity .2s}
+#pb .sk{position:absolute;right:0;height:12px;border-radius:6px;background:#efefef;overflow:hidden;opacity:0;transition:opacity .2s}
+#pb .sk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(247,247,247,0) 0%,#f7f7f7 50%,rgba(247,247,247,0) 100%);transform:translateX(100%)}
+#pb.loading .sk::after{animation:shim 1.1s linear infinite}
 #pb .sk.a{top:20px;width:70%}#pb .sk.b{top:30px;width:78%;height:9px}
 #pb.loading .sk{opacity:1}
 #pb.loading .pt,#pb.loading .ps{opacity:0;transform:translateY(4px)}
-@keyframes shim{0%{background-position:100% 0}100%{background-position:-50% 0}}
+@keyframes shim{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
 #items{position:absolute;inset:0;pointer-events:none}
 #items .it{pointer-events:auto}
 .it{position:absolute;left:0;top:0;cursor:pointer;transform-origin:50% 50%}
@@ -500,7 +502,7 @@ body.mob .replay:not(.gpsT){left:12px;transform:none}
   <div class="tapdot" id="tapdot"></div>
 
   <!-- ================= MODAL ================= -->
-  <div id="modal" role="dialog" aria-label="انتخاب آدرس">
+  <div id="modal" role="dialog" aria-label="انتخاب آدرس" inert>
     <div id="mapWrap">
       <div id="world"></div>
       <div id="pins"></div>
@@ -818,6 +820,7 @@ class Spring {
 const SPRINGS = [];
 const spr = (x, k, c) => { const s = new Spring(x, k, c); SPRINGS.push(s); return s; };
 const sy = spr(900, 380, 36);       // sheet top
+let ringT0 = -1e9;                   // landing ring: driven by frame() — starting a CSS animation here re-layered the card above it (one-frame flash)
 const lift = spr(0, 520, 34);       // center pin lift (1 = 16px)
 const jamS = spr(0, 260, 24);
 const lsS = spr(0, 240, 30);        // list scroll spring: momentum after a flick, soft return from the ends
@@ -962,7 +965,8 @@ function updatePB() {
 let ctaCur = '';
 function setCta(label, enabled) {
   cta.classList.toggle('dis', !enabled);
-  if (label === ctaCur) return; ctaCur = label;
+  if (label === ctaCur && !setCta.instant) return; ctaCur = label;
+  if (setCta.instant) { clearTimeout(setCta.t); ctaL.textContent = label; ctaL.style.transition = 'none'; ctaL.style.opacity = ''; ctaL.style.transform = ''; void ctaL.offsetWidth; ctaL.style.transition = ''; return; }
   ctaL.style.opacity = '0'; ctaL.style.transform = 'translateY(6px)';
   clearTimeout(setCta.t); setCta.t = setTimeout(() => { ctaL.textContent = label; ctaL.style.transition = 'none'; ctaL.style.transform = 'translateY(-6px)'; void ctaL.offsetWidth; ctaL.style.transition = ''; ctaL.style.opacity = ''; ctaL.style.transform = ''; }, 140);
 }
@@ -1015,7 +1019,7 @@ function settle() {
 function land(idx) {
   S.moving = false; S.sel = idx;
   lift.set(0, 640, 19);
-  cpRing.classList.remove('go'); void cpRing.offsetWidth; cpRing.classList.add('go');
+  ringT0 = performance.now();
   S.geoPending = true; pb.classList.add('loading'); ctaState();
   setPinIcon(idx >= 0 ? iconOf(ALL()[idx]) : '');
   if (idx >= 0) formFollow(idx); else if (S.mode === 'form') $('#tfAddr').classList.add('busy');
@@ -1193,30 +1197,46 @@ homeFrame.addEventListener('load', () => {
 homeFrame.srcdoc = HOME_HTML;
 function openModal() {
   if (S.mode !== 'closed') return;
-  S.mode = 'select'; S.busy = true; S.fromForm = false; S.pHold = 0; modal.style.visibility = 'visible'; modal.classList.remove('form');
+  S.mode = 'select'; S.busy = true; S.fromForm = false; S.pHold = 0; setModalLive(true); modal.classList.remove('form');
   const r = locRect(); const a = ALL().find(x => x.id === S.homeId) || null; const ai = a ? ALL().indexOf(a) : -1;
   const tx = a ? a.x : USER.x, ty = a ? a.y : USER.y;
-  cam.x = tx; cam.y = ty; cam.z = zBase() * .7; zoomTo(zBase(), 1000); zt.ease = EO; zt.t0 += 40;
+  cam.x = tx; cam.y = ty; cam.z = zBase(); stopCam();   /* the page morph is the zoom — a second map zoom inside it cost a repaint per frame */
   S.sel = ai; S.moving = false; S.geo = geocode(tx, ty); setPinIcon(a ? iconOf(a) : ''); updatePB(); setBubble(); ctaState();
-  pb.classList.add('loading'); bs.snap(0); lift.snap(6);
+  /* one continuous reveal: card and address are already in place inside the growing clip — no empty card, no skeleton, no late pops */
+  S.geoPending = false; pb.classList.remove('loading'); updatePB(); cta.classList.remove('done'); setCta.instant = true; ctaState(); setCta.instant = false;
+  bs.snap(0); lift.snap(1.6);
   csS.snap(0); if (ai >= 0) { ensureChipVisible(ai); csS.snap(csS.t); }
-  sy.snap(H + 40); ls = 0; lsS.snap(0); formS.snap(0);
-  S.entT0 = performance.now() + 260;
-  setTimeout(() => sy.set(YCOL, 260, 27), 130);
-  setTimeout(() => { lift.set(0, 560, 20); }, 330);
-  setTimeout(() => { cpRing.classList.remove('go'); void cpRing.offsetWidth; cpRing.classList.add('go'); }, 520);
-  setTimeout(() => { S.geoPending = false; pb.classList.remove('loading'); bs.set(1, 380, 17); updatePB(); ctaState(); S.busy = false; }, 760);
+  sy.snap(YCOL); ls = 0; lsS.snap(0); formS.snap(0);
+  S.entT0 = 0;
+  setTimeout(() => lift.set(0, 420, 26), 240);        // the pin lands once the page is mostly open
+  setTimeout(() => { ringT0 = performance.now(); }, 470);
+  setTimeout(() => { bs.set(1, 380, 24); S.busy = false; }, 520);
   gpsCard.classList.remove('on'); if (JAM) setTimeout(() => { if (JAM && S.mode !== 'closed') gpsCard.classList.add('on'); }, 820);
   if (!S.hinted) { S.hinted = true; S.panHint = true; setTimeout(() => { if (S.panHint && S.mode === 'select' && !S.moving) hint(PAN_HINT, Infinity); }, 1500); }
-  home.style.willChange = 'transform';
-  tween(640, e => clip(r, e, 1), ECLIP, () => { modal.style.clipPath = 'none'; home.style.visibility = 'hidden'; home.style.willChange = ''; });
+  pageMorph(r, true, () => { home.style.visibility = 'hidden'; });
 }
-function clip(r, e, dir) {
-  const t = lerp(r.t, 0, e), rt = lerp(W - r.r, 0, e), b = lerp(H - r.b, 0, e), l = lerp(r.l, 0, e), rad = lerp(22, 40, e);
-  modal.style.clipPath = `inset(${t.toFixed(1)}px ${rt.toFixed(1)}px ${b.toFixed(1)}px ${l.toFixed(1)}px round ${rad.toFixed(1)}px)`;
-  home.style.transform = `scale(${lerp(1, .94, e).toFixed(4)})`; homeDim.style.opacity = lerp(0, .28, e);
-  modal.style.opacity = dir < 0 ? clamp(e * 3, 0, 1) : 1;
+/* home ⇄ picker: one GPU-composited zoom from/to the «تحويل به» button. Both layers are pre-promoted (will-change in CSS),
+   so starting the animation never re-layers the page — that re-layering was the one-frame flashes. */
+let morphA = [];
+/* the picker stays painted (opacity 0, inert) while closed, so opening never has to paint + rasterize the whole map from scratch */
+function setModalLive(on) { modal.inert = !on; modal.classList.toggle('live', on); }
+const EZ_IN = 'cubic-bezier(.2,.85,.25,1)', EZ_OUT = 'cubic-bezier(.32,0,.2,1)';
+function pageMorph(r, opening, done) {
+  morphA.forEach(a => a.cancel()); morphA = [];
+  const ox = ((r.l + r.r) / 2).toFixed(1), oy = ((r.t + r.b) / 2).toFixed(1);
+  modal.style.transformOrigin = `${ox}px ${oy}px`;
+  const small = 'translate3d(0,0,0) scale(.84)', full = 'translate3d(0,0,0) scale(1)';
+  const dur = (opening ? 440 : 320) * TS(), easing = opening ? EZ_IN : EZ_OUT;
+  const kf = (a, b) => opening ? [a, b] : [b, a];
+  morphA = [
+    modal.animate(kf({ transform: small }, { transform: full }), { duration: dur, easing, fill: 'both' }),
+    modal.animate(opening ? [{ opacity: 0 }, { opacity: 1, offset: .26 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 1, offset: .12 }, { opacity: 0, offset: .55 }, { opacity: 0 }], { duration: dur, easing: 'linear', fill: 'both' }),
+    home.animate(kf({ transform: 'scale(1)' }, { transform: 'scale(.94)' }), { duration: dur, easing, fill: 'both' }),
+    homeDim.animate(kf({ opacity: 0 }, { opacity: .28 }), { duration: dur, easing, fill: 'both' })
+  ];
+  morphA[0].onfinish = () => { if (done) done(); };
 }
+function morphEnd() { morphA.forEach(a => a.cancel()); morphA = []; }
 function confirmSel() {
   const a = ALL()[S.sel]; S.busy = true; cta.classList.add('done');
   setTimeout(() => closeModal(a), 520);
@@ -1224,11 +1244,12 @@ function confirmSel() {
 function closeModal(a) {
   if (S.mode === 'closed') return;
   S.busy = true; S.pHold = 0; resetSearch(); hintEl.classList.remove('on'); document.activeElement && document.activeElement.blur && document.activeElement.blur();
-  home.style.visibility = ''; home.style.willChange = 'transform';
+  home.style.visibility = '';
   const r = locRect();
-  sy.set(H + 40, 200, 26); bs.set(0, 500, 40);
-  tween(460, e => clip(r, 1 - e, -1), EIO, () => {
-    modal.style.visibility = 'hidden'; modal.style.clipPath = ''; home.style.transform = ''; home.style.willChange = ''; homeDim.style.opacity = 0;
+  if (sy.t < YCOL) sy.set(YCOL, 300, 34);   /* the card rides inside the shrinking page; only an expanded list folds back */
+  bs.set(0, 500, 40);
+  pageMorph(r, false, () => {
+    setModalLive(false); morphEnd();
     modal.classList.remove('form'); formS.snap(0);
     S.mode = 'closed'; S.busy = false; S.fromForm = false; cta.classList.remove('done');
     if (a) { S.homeId = a.id; rollHome(a.title); }
@@ -1619,10 +1640,10 @@ function frame(now) {
   if (!sg || sg.axis !== 'y') ls = Math.max(0, lsS.x);
   const p = curP(), fp = clamp(formS.x, 0, 1);
   // sheet
-  ss(sheet.style, 'transform', `translate3d(0,${sy.x.toFixed(2)}px,0)`); ss(sheet.style, 'height', Math.max(0, H - 8 - sy.x) + 'px'); ss(fabBg.style, 'top', (sy.x - 48).toFixed(1) + 'px');
+  ss(sheet.style, 'transform', `translate3d(0,${sy.x.toFixed(2)}px,0)`); ss(sheet.style, 'height', Math.max(0, H - 8 - sy.x) + 'px'); ss(fabBg.style, 'transform', `translate3d(0,${(sy.x - 48).toFixed(1)}px,0)`);
   const inner = Math.max(0, BAR_TOP - 12 - sy.x - kbL.x);
   ss(selLEl.style, 'height', inner + 'px');
-  { const q = S.mode === 'form' ? 0 : p, r = 255, g = 255, b2 = 255, al = lerp(IS_MOB ? .97 : .9, 1, Math.max(q, fp, clamp(S.jv || 0, 0, 1))); cardA = al; /* opaque while the GPS banner sits behind it */ ss(sheetBg.style, 'background', `rgba(${r | 0},${g | 0},${b2 | 0},${al.toFixed(3)})`); }
+  { const q = S.mode === 'form' ? 0 : p, r = 255, g = 255, b2 = 255, al = lerp(IS_MOB ? .97 : .94, 1, Math.max(q, fp, clamp(S.jv || 0, 0, 1))); cardA = al; /* opaque while the GPS banner sits behind it */ ss(sheetBg.style, 'opacity', al.toFixed(3)); }
   ss(dock.style, 'transform', `translate3d(0,${(Math.max(0, sy.x - YCOL) - kbL.x).toFixed(2)}px,0)`);
   const pV = S.mode === 'form' ? (S.pHold || 0) * (1 - fp) : p;
   ss(mapDim.style, 'opacity', (pV * .34).toFixed(3));
@@ -1630,7 +1651,8 @@ function frame(now) {
   const L = lift.x, pv = 1 - clamp(pV * 1.6, 0, 1);
   let sq = 0; if (L < .3 && lift.v < 0) sq = clamp(-lift.v / 26, 0, 1) * .12;
   if (L < 0) sq = Math.max(sq, clamp(-L * .5, 0, .1));
-  ss(cpin.style, 'transform', `translate3d(${W / 2}px,${ay}px,0)`); ss(cpin.style, 'opacity', pv);
+  ss(cpin.style, 'transform', `translate3d(${W / 2}px,${ay}px,0)`);
+  { const k = (performance.now() - ringT0) / 750; const on = k >= 0 && k < 1, e = on ? EO(k) : 1; ss(cpRing.style, 'opacity', on ? (.7 * (1 - k)).toFixed(3) : '0'); ss(cpRing.style, 'transform', `scale(${on ? lerp(.2, 1.6, e).toFixed(3) : 1})`); } ss(cpin.style, 'opacity', pv);
   ss(cpBody.style, 'transform', `translateY(${(-L * 16).toFixed(2)}px) scale(${1 + sq * .6},${1 - sq})`);
   const Lc = clamp(L, 0, 2);
   ss(cpShadow.style, 'transform', `scale(${1 - .38 * clamp(Lc, 0, 1)})`); ss(cpShadow.style, 'opacity', 1 - .5 * clamp(Lc, 0, 1));
@@ -1698,7 +1720,7 @@ function reset() {
   if (S) clearTimeout(S.geoT);
   ADDR = INIT().map(prepAddr); HIST = INIT_HIST().map(prepAddr);
   S = { mode: 'closed', sel: -1, homeId: 2, geo: null, moving: false, geoPending: false, busy: false, entT0: 0, hinted: false };
-  modal.style.visibility = 'hidden'; modal.style.clipPath = ''; modal.classList.remove('form', 'listing'); home.style.transform = ''; home.style.willChange = ''; homeDim.style.opacity = 0;
+  setModalLive(false); morphEnd(); home.style.visibility = ''; modal.classList.remove('form', 'listing');
   resetSearch(); toastEl.classList.remove('on'); formS.snap(0); hintEl.classList.remove('on'); cta.classList.remove('done');
   setHomeAddr('محل کار');
   buildItems(false); buildPins();
