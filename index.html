@@ -83,6 +83,12 @@ body.mob .sbar{display:none}
 
 /* ---------- HOME ---------- */
 #home{position:absolute;inset:0;background:#fff}
+/* first-load splash: brand red + the smile, until the embedded home has actually rendered (no blank white phone) */
+#splash{position:absolute;inset:0;z-index:15;background:#ED1944;display:flex;align-items:center;justify-content:center;transition:opacity .38s cubic-bezier(.4,0,.2,1)}
+#splash svg{width:132px;height:auto;animation:spl 1.6s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes spl{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+#splash.off{opacity:0;pointer-events:none}
+#phone.booting .sbar{filter:invert(1)}
 #homeFrame{position:absolute;left:0;top:44px;width:100%;height:calc(100% - 44px);border:0;display:block;background:#fff}
 body.mob #homeFrame{top:env(safe-area-inset-top,0px);height:calc(100% - env(safe-area-inset-top,0px))}
 #addrBtn{position:absolute;left:0;top:0;width:0;height:0;opacity:0;pointer-events:none;border:0;padding:0}
@@ -523,6 +529,11 @@ body.mob .replay:not(.gpsT){left:12px;transform:none}
 #kb .k.num,#kb .k.go{width:87px}
 #kb .k.hs{flex:none;width:42px}
 #kb .k svg{width:22px;height:22px}
+#kb .rows.pad{gap:6px;padding:8px 6px}
+#kb .rows.pad .row{gap:6px}
+#kb .rows.pad .k{height:46px;font-size:25px;line-height:30px}
+#kb .rows.pad .k.alt{flex:1;font-size:16px}
+#kb:has(.rows.pad) .pred{visibility:hidden}
 #kb .foot{position:relative;display:flex;justify-content:space-between;padding:9px 20px 0}
 #kb .foot span{width:47px;height:47px;display:flex;align-items:center;justify-content:center;color:#50555C}
 #kb .foot svg{width:27px;height:27px}
@@ -541,7 +552,8 @@ body.mob .replay:not(.gpsT){left:12px;transform:none}
 <button class="replay gpsT" id="gpsT" type="button" aria-pressed="false"><span class="gdot"></span>GPS jamming</button>
 
 
-<div id="phone">
+<div id="phone" class="booting">
+  <div id="splash" aria-hidden="true"><svg viewBox="6 14 28 13" fill="none"><path fill="#fff" d="M31.8359 19.8042C29.031 23.2215 24.7644 25.3943 20.004 25.3943C15.2436 25.3943 10.9967 23.2215 8.17208 19.8042C7.91529 19.5079 7.9548 19.0536 8.23133 18.7771L10.2659 16.7426C10.4634 16.545 10.7794 16.5648 10.9572 16.7821C12.9522 19.3894 16.2707 21.1079 20.004 21.1079C23.7373 21.1079 27.0557 19.3894 29.0508 16.7821C29.2088 16.5648 29.5446 16.545 29.7421 16.7426L31.7766 18.7771C32.0532 19.0536 32.0729 19.5079 31.8359 19.8042Z"/></svg></div>
   <div class="sbar"><b>19:02</b><img alt="" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjczLjYwMjYiIGhlaWdodD0iMTMiIHZpZXdCb3g9IjAgMCA3My42MDI2IDEzIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8ZyBpZD0iaWNvbnMiPgo8cGF0aCBpZD0id2lmaSIgZD0iTTMzLjAwMDUgMi42OTk4NEMzNS42MTIxIDIuNjk5OTUgMzguMTIzOSAzLjcwOTM2IDQwLjAxNjcgNS41MTk0MkM0MC4xNTkyIDUuNjU5MTYgNDAuMzg3IDUuNjU3NCA0MC41Mjc0IDUuNTE1NDdMNDEuODg5OSA0LjEzMjM1QzQxLjk2MSA0LjA2MDM2IDQyLjAwMDYgMy45NjI4NSA0MiAzLjg2MTM5QzQxLjk5OTQgMy43NTk5NCA0MS45NTg2IDMuNjYyOSA0MS44ODY3IDMuNTkxNzVDMzYuOTE4OCAtMS4xOTcyNSAyOS4wODE0IC0xLjE5NzI1IDI0LjExMzUgMy41OTE3NUMyNC4wNDE1IDMuNjYyODQgMjQuMDAwNyAzLjc1OTg1IDI0IDMuODYxMzFDMjMuOTk5MyAzLjk2Mjc3IDI0LjAzODkgNC4wNjAzMSAyNC4xMDk5IDQuMTMyMzVMMjUuNDcyOCA1LjUxNTQ3QzI1LjYxMzEgNS42NTc2MiAyNS44NDExIDUuNjU5MzggMjUuOTgzNSA1LjUxOTQyQzI3Ljg3NjUgMy43MDkyNCAzMC4zODg2IDIuNjk5ODMgMzMuMDAwNSAyLjY5OTg0Wk0zMy4wMDA1IDcuMTk5NzFDMzQuNDM1NCA3LjE5OTYyIDM1LjgxOTEgNy43MzYxMSAzNi44ODI4IDguNzA0OTRDMzcuMDI2NyA4Ljg0MjQzIDM3LjI1MzMgOC44Mzk0NSAzNy4zOTM1IDguNjk4MjJMMzguNzU0NCA3LjMxNTFDMzguODI2MSA3LjI0MjU1IDM4Ljg2NTggNy4xNDQxMyAzOC44NjQ4IDcuMDQxODZDMzguODYzOCA2LjkzOTYgMzguODIyIDYuODQyMDEgMzguNzQ4OSA2Ljc3MDk0QzM1LjUwOTkgMy43NDAyOCAzMC40OTM4IDMuNzQwMjggMjcuMjU0OCA2Ljc3MDk0QzI3LjE4MTcgNi44NDIwMSAyNy4xMzk5IDYuOTM5NjQgMjcuMTM5IDcuMDQxOTVDMjcuMTM4IDcuMTQ0MjUgMjcuMTc3OSA3LjI0MjY2IDI3LjI0OTcgNy4zMTUxTDI4LjYxMDIgOC42OTgyMkMyOC43NTA1IDguODM5NDUgMjguOTc3MSA4Ljg0MjQzIDI5LjEyMDkgOC43MDQ5NEMzMC4xODM5IDcuNzM2NzUgMzEuNTY2NSA3LjIwMDMxIDMzLjAwMDUgNy4xOTk3MVpNMzUuNjE1OCAxMC41MDA2QzM1LjY4ODYgMTAuNDI4OCAzNS43Mjg3IDEwLjMyOTkgMzUuNzI2NiAxMC4yMjczQzM1LjcyNDUgMTAuMTI0OCAzNS42ODA0IDEwLjAyNzYgMzUuNjA0OCA5Ljk1ODgzQzM0LjEwMTQgOC42Nzk3OCAzMS44OTk2IDguNjc5NzggMzAuMzk2MiA5Ljk1ODgzQzMwLjMyMDUgMTAuMDI3NiAzMC4yNzY0IDEwLjEyNDcgMzAuMjc0MiAxMC4yMjcyQzMwLjI3MiAxMC4zMjk4IDMwLjMxMjEgMTAuNDI4NyAzMC4zODQ4IDEwLjUwMDZMMzIuNzM5MiAxMi44OTAyQzMyLjgwODIgMTIuOTYwNSAzMi45MDIzIDEzIDMzLjAwMDUgMTNDMzMuMDk4NyAxMyAzMy4xOTI3IDEyLjk2MDUgMzMuMjYxNyAxMi44OTAyTDM1LjYxNTggMTAuNTAwNloiIGZpbGw9ImJsYWNrIi8+CjxnIGlkPSJiYXR0ZXJ5Ij4KPHBhdGggaWQ9ImZpbGwiIGQ9Ik00OC45MjMxIDMuMjA1MTNDNDguOTIzMSAyLjQ5NzA3IDQ5LjQ5NzEgMS45MjMwOCA1MC4yMDUxIDEuOTIzMDhINjcuODMzM0M2OC41NDE0IDEuOTIzMDggNjkuMTE1NCAyLjQ5NzA3IDY5LjExNTQgMy4yMDUxM1Y5LjI5NDg3QzY5LjExNTQgMTAuMDAyOSA2OC41NDE0IDEwLjU3NjkgNjcuODMzMyAxMC41NzY5SDUwLjIwNTFDNDkuNDk3MSAxMC41NzY5IDQ4LjkyMzEgMTAuMDAyOSA0OC45MjMxIDkuMjk0ODdWMy4yMDUxM1oiIGZpbGw9ImJsYWNrIi8+CjxwYXRoIGlkPSJvdXRsaW5lIiBvcGFjaXR5PSIwLjQiIGQ9Ik02Ny44MzMgMEM2OS42MDMxIDAgNzEuMDM4MSAxLjQzNDk2IDcxLjAzODEgMy4yMDUwOFY5LjI5NDkyQzcxLjAzODEgMTEuMDY1IDY5LjYwMzEgMTIuNSA2Ny44MzMgMTIuNUg1MC4yMDUxQzQ4LjQzNSAxMi41IDQ3IDExLjA2NSA0NyA5LjI5NDkyVjMuMjA1MDhDNDcgMS40MzQ5NyA0OC40MzUgMi43Mjg4MWUtMDUgNTAuMjA1MSAwSDY3LjgzM1pNNTAuMjA1MSAwLjk2MTkxNEM0OC45NjYgMC45NjE5NDEgNDcuOTYxOSAxLjk2NjAyIDQ3Ljk2MTkgMy4yMDUwOFY5LjI5NDkyQzQ3Ljk2MTkgMTAuNTM0IDQ4Ljk2NiAxMS41MzgxIDUwLjIwNTEgMTEuNTM4MUg2Ny44MzNDNjkuMDcyMSAxMS41MzgxIDcwLjA3NzEgMTAuNTM0IDcwLjA3NzEgOS4yOTQ5MlYzLjIwNTA4QzcwLjA3NzEgMS45NjYgNjkuMDcyMSAwLjk2MTkxNCA2Ny44MzMgMC45NjE5MTRINTAuMjA1MVpNNzIgNC4yMjQ2MUM3Mi45MTgzIDQuNDQxOSA3My42MDI0IDUuMjY1MjkgNzMuNjAyNSA2LjI1QzczLjYwMjUgNy4yMzQ4IDcyLjkxODQgOC4wNTgwMyA3MiA4LjI3NTM5VjQuMjI0NjFaIiBmaWxsPSJibGFjayIvPgo8L2c+CjxwYXRoIGlkPSJyZWNlcHRpb24iIGQ9Ik0yLjIwMDIgNy4wNDk4QzIuODA3NjIgNy4wNDk5MSAzLjI5OTggNy41NDI5NCAzLjI5OTggOC4xNTAzOVYxMC45MDA0QzMuMjk5NTkgMTEuNTA3NyAyLjgwNzQ5IDExLjk5OTkgMi4yMDAyIDEySDEuMDk5NjFDMC40OTI0MDYgMTEuOTk5OCAwLjAwMDIxMDk1OSAxMS41MDc2IDAgMTAuOTAwNFY4LjE1MDM5QzAgNy41NDMwMSAwLjQ5MjI3NiA3LjA1MDAyIDEuMDk5NjEgNy4wNDk4SDIuMjAwMlpNNy4yNSA1LjQwMDM5QzcuODAyMTUgNS40MDA1NSA4LjI1IDUuODQ4MiA4LjI1IDYuNDAwMzlWMTFDOC4yNSAxMS41NTIyIDcuODAyMTUgMTEuOTk5OCA3LjI1IDEySDUuOTQ5MjJDNS4zOTcxNiAxMS45OTk3IDQuOTUwMiAxMS41NTIxIDQuOTUwMiAxMVY2LjQwMDM5QzQuOTUwMiA1Ljg0ODExIDUuMzk3OTEgNS40MDAzOSA1Ljk1MDIgNS40MDAzOUg3LjI1Wk0xMi4yMDAyIDMuMjAwMkMxMi43NTIzIDMuMjAwMzUgMTMuMjAwMiAzLjY0ODAxIDEzLjIwMDIgNC4yMDAyVjExQzEzLjIwMDIgMTEuNTUyMiAxMi43NTIzIDExLjk5OTggMTIuMjAwMiAxMkgxMC44OTk0QzEwLjM0NzQgMTEuOTk5NyA5LjkwMDM5IDExLjU1MjEgOS45MDAzOSAxMVY0LjIwMDJDOS45MDAzOSAzLjY0NzkxIDEwLjM0ODEgMy4yMDAyIDEwLjkwMDQgMy4yMDAySDEyLjIwMDJaTTE3LjE1MDQgMUMxNy43MDI1IDEuMDAwMjQgMTguMTUwNCAxLjQ0Nzg2IDE4LjE1MDQgMlYxMUMxOC4xNTA0IDExLjU1MjEgMTcuNzAyNSAxMS45OTk4IDE3LjE1MDQgMTJIMTUuODQ5NkMxNS4yOTc1IDExLjk5OTggMTQuODQ5NiAxMS41NTIyIDE0Ljg0OTYgMTFWMkMxNC44NDk2IDEuNDQ3ODMgMTUuMjk3NSAxLjAwMDE4IDE1Ljg0OTYgMUgxNy4xNTA0WiIgZmlsbD0iYmxhY2siLz4KPC9nPgo8L3N2Zz4K"></div>
 
   <!-- ================= HOME ================= -->
@@ -598,6 +610,7 @@ body.mob .replay:not(.gpsT){left:12px;transform:none}
         <div class="fx fx-a" id="fx1"><div class="tf" id="tfAddr"><span class="tt">نشانی</span><div class="box"><input id="inAddr" inputmode="none" type="text" autocomplete="off"><button class="clr" type="button" id="clrAddr" aria-label="پاک کردن"><i data-ic="x"></i></button></div></div></div>
         <div class="fx fx-a" id="fx2"><div class="tf2">
           <div class="tf" id="tfPlate"><span class="tt">پلاک</span><div class="box"><input id="inPlate" inputmode="none" data-num="1" type="text" placeholder="مثلاً ۱۲" autocomplete="off"></div></div>
+          <div class="tf" id="tfFloor"><span class="tt">طبقه</span><div class="box"><input id="inFloor" inputmode="none" data-num="1" type="text" placeholder="مثلاً ۳" autocomplete="off"></div></div>
           <div class="tf" id="tfUnit"><span class="tt">واحد</span><div class="box"><input id="inUnit" inputmode="none" data-num="1" type="text" placeholder="مثلاً ۴" autocomplete="off"></div></div>
         </div></div>
         <div class="fx fx-a" id="fx3"><div class="tf" id="tfTitle"><span class="tt">عنوان</span><div class="box"><span class="tic" id="tIc"></span><input id="inTitle" inputmode="none" type="text" placeholder="مثلاً خانه، خانهٔ مادربزرگ، باشگاه…" autocomplete="off"><button class="clr" type="button" id="clrTitle" aria-label="پاک کردن عنوان"><i data-ic="x"></i></button></div>
@@ -697,7 +710,7 @@ P.gym = '<path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M1
 P.dots = '<path fill="currentColor" d="M13.26 18.02C13.26 18.72 12.69 19.28 12 19.28C11.31 19.28 10.74 18.71 10.74 18.02C10.74 17.33 11.31 16.76 12 16.76C12.69 16.76 13.26 17.33 13.26 18.02ZM12 10.74C11.3 10.74 10.74 11.31 10.74 12C10.74 12.69 11.31 13.26 12 13.26C12.69 13.26 13.26 12.69 13.26 12C13.26 11.31 12.69 10.74 12 10.74ZM12 7.23997C12.7 7.23997 13.26 6.66997 13.26 5.97997C13.26 5.28997 12.69 4.71997 12 4.71997C11.31 4.71997 10.74 5.28997 10.74 5.97997C10.74 6.66997 11.31 7.23997 12 7.23997Z"/>';   // Assets ellipsis-vertical
 P.gpsOffF = '<path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M20.55 19.7138C20.4 19.8638 20.21 19.9338 20.02 19.9338C19.83 19.9338 19.64 19.8638 19.49 19.7138L17.23 17.4438C15.34 19.8038 12.93 21.6238 12 21.6238C10.56 21.6238 3.97003 16.2838 3.97003 10.6538C3.97003 8.89375 4.54004 7.20375 5.60004 5.81375L3.44003 3.65375C3.15003 3.36375 3.15003 2.88375 3.44003 2.59375C3.73003 2.30375 4.21004 2.30375 4.50004 2.59375L20.56 18.6538C20.85 18.9438 20.85 19.4237 20.56 19.7138H20.55ZM18.81 13.2238C18.9 13.3238 19.03 13.3738 19.16 13.3738C19.2 13.3738 19.24 13.3738 19.28 13.3638C19.45 13.3238 19.58 13.1938 19.64 13.0338C19.89 12.2538 20.02 11.4638 20.02 10.6738C20.02 6.24375 16.42 2.64375 11.99 2.64375C11.13 2.64375 10.33 2.77375 9.61003 3.02375C9.45003 3.08375 9.33003 3.21375 9.29003 3.38375C9.25003 3.55375 9.30004 3.72375 9.42004 3.85375L18.82 13.2438L18.81 13.2238Z"/>';   // Assets map-pin-slash-fill
 P.hist = '<path fill="currentColor" d="M5.25805 3.81664C7.98105 1.63164 11.723 0.856639 15.264 2.07864C20.737 3.97264 23.647 9.94964 21.754 15.4226C19.871 20.9036 13.895 23.8166 8.41105 21.9216C5.03805 20.7586 2.61605 18.0426 1.72205 14.8106C1.50205 14.0116 1.97005 13.1856 2.76805 12.9646C3.56705 12.7436 4.39305 13.2126 4.61405 14.0106C5.24405 16.2906 6.95005 18.2446 9.39105 19.0856C13.307 20.4386 17.5731 18.3596 18.9191 14.4406C20.271 10.5336 18.191 6.26664 14.285 4.91464C11.79 4.05364 9.17405 4.57964 7.24505 6.07064H7.97305C8.80105 6.07064 9.47305 6.74164 9.47305 7.57064C9.47305 8.39864 8.80105 9.07064 7.97305 9.07064H3.75805C2.92905 9.07064 2.25805 8.39864 2.25805 7.57064V3.33264C2.25805 2.50364 2.92905 1.83264 3.75805 1.83264C4.58605 1.83264 5.25805 2.50364 5.25805 3.33264V3.81664ZM11.504 8.70364C11.504 7.87564 12.176 7.20364 13.004 7.20364C13.832 7.20364 14.504 7.87564 14.504 8.70364V12.8016C14.504 13.3296 14.227 13.8186 13.774 14.0896L10.6 15.9866C9.88805 16.4116 8.96705 16.1796 8.54205 15.4676C8.11705 14.7566 8.34905 13.8356 9.06105 13.4106L11.504 11.9506V8.70364Z"/>';                                                   // blue current-location arrow (the set has none)
-P.grip = '<g fill="currentColor"><circle cx="9" cy="6.5" r="1.6"/><circle cx="15" cy="6.5" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="17.5" r="1.6"/><circle cx="15" cy="17.5" r="1.6"/></g>';
+P.grip = '<path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M5 9.25h14M5 14.75h14"/>';
 const ic = n => `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">${P[n] || ''}</svg>`;
 const fillIcons = (root = document) => root.querySelectorAll('i[data-ic]').forEach(e => { if (!e.firstChild) e.innerHTML = ic(e.dataset.ic); });
 const KINDS = { home: { t: 'خانه', ic: 'homeO' }, work: { t: 'محل کار', ic: 'workO' }, heart: { t: 'خانواده', ic: 'starO' }, star: { t: 'دیگر', ic: 'starO' }, gym: { t: 'باشگاه', ic: 'gymO' } };
@@ -846,6 +859,7 @@ const locBtn = $('#locBtn'), hintEl = $('#hint'), toastEl = $('#toast'), formL =
 /* ---------------- geometry ---------------- */
 let W = 390, H = 844, SC = 1;
 const DOCK = 90, NAVB = 116, CH_TOP = 110, CARD_H = 32, ROW_TOP = 104, ROW_H = 76, ROW_P = 76, Z0 = .7, ZMIN = .5, ZMAX = 2.4;
+const colY = () => H - 72 - (ITEMS.length ? CH_TOP + CARD_H + 16 : 42 + 52 + 16);   // no chips → search sits 16px above the CTA
 let YCOL = 590, YEXP = 124, YFORM = 284, BAR_TOP = 772, CW = 374;
 let SB = 0, PHONE_R = 48, IS_MOB = false;   // home-indicator inset on phones; the frame's corner radius (concentric with the 40px card at 8px)
 function safeBottom() { const d = document.createElement('div'); d.style.cssText = 'position:fixed;bottom:0;height:0;padding-bottom:env(safe-area-inset-bottom)'; document.body.appendChild(d); const v = parseFloat(getComputedStyle(d).paddingBottom) || 0; d.remove(); return v; }
@@ -857,7 +871,7 @@ function fit() {
   if (mob) { SC = 1; phone.style.transform = 'none'; phone.style.height = ''; W = phone.clientWidth; H = phone.clientHeight; }
   else { W = 390; H = Math.round(Math.max(560, Math.min(932, innerHeight - 48))); SC = 1; phone.style.height = H + 'px'; phone.style.transform = 'translate(-50%,-50%)'; }
   SB = mob ? safeBottom() : 0; phone.style.setProperty('--sb', SB + 'px'); PHONE_R = mob ? 0 : 48;
-  BAR_TOP = H - 72 - SB; YCOL = H - 72 - (CH_TOP + CARD_H + 16); YEXP = 124; YFORM = formY(); CW = W - 16;
+  BAR_TOP = H - 72 - SB; YCOL = colY(); YEXP = 124; YFORM = formY(); CW = W - 16;
   if (S && S.mode === 'select' && !S.anim && !sg) sy.snap(fit.wasExp ? YEXP : YCOL);
   if (S && S.mode === 'form') sy.snap(YFORM);
 }
@@ -895,10 +909,10 @@ const killTween = t => { const i = TW.indexOf(t); if (i >= 0) TW.splice(i, 1); }
 
 /* ---------------- state ---------------- */
 const INIT = () => ([
-  { id: 1, kind: 'home', title: 'خانه', u: 604, v: 1132, plate: '12', unit: '4' },
+  { id: 1, kind: 'home', title: 'خانه', u: 604, v: 1132, plate: '12', floor: '2', unit: '4' },
   { id: 2, kind: 'work', title: 'محل کار', u: 1268, v: 638, plate: '86', unit: '' },
   { id: 4, kind: 'gym', title: 'باشگاه', u: 302, v: 1418, plate: '31', unit: '' },
-  { id: 3, kind: 'star', title: 'خانه مامان', u: 1662, v: 1498, plate: '7', unit: '2' },
+  { id: 3, kind: 'star', title: 'خانه مامان', u: 1662, v: 1498, plate: '7', floor: '1', unit: '2' },
 ]);
 // previous delivery addresses that were never saved ("history")
 const INIT_HIST = () => ([
@@ -911,7 +925,9 @@ const INIT_HIST = () => ([
 ]);
 const USER = (() => { const [x, y] = toW(968, 1328); return { x, y }; })();
 let ADDR = [], HIST = [];
-const ALL = () => ADDR.concat(HIST);
+const byOrd = (a, b) => (a.ord || 0) - (b.ord || 0);
+const ALL = () => ADDR.concat(HIST).sort(byOrd);   // one user-defined order across saved + history (set in «آدرس‌های من»)
+const topOrd = () => ADDR.concat(HIST).reduce((m, a) => Math.min(m, a.ord || 0), 0) - 1;
 const isHist = a => a && a.type === 'hist';
 const iconOf = a => isHist(a) ? (a.when ? 'histO' : 'pinO') : (KINDS[a.kind] || KINDS.star).ic;
 // on the map: saved addresses + places delivered to before; an untitled, unsaved, never-delivered point is not shown
@@ -919,11 +935,11 @@ const onMap = a => !isHist(a) || !!a.when;
 let S = null;
 const cam = { x: 1200, y: 1200, z: Z0 };
 const zBase = () => JAM ? Z0 * 1.35 : Z0;   // GPS jammed → start a little closer
-const lineOf = (street, plate, unit) => street + '، پلاک ' + fa(plate) + (unit ? '، واحد ' + fa(unit) : '');
+const lineOf = (street, plate, unit, floor) => street + '، پلاک ' + fa(plate) + (floor ? '، طبقه ' + fa(floor) : '') + (unit ? '، واحد ' + fa(unit) : '');
 function prepAddr(a) {
   [a.x, a.y] = toW(a.u, a.v); const g = geocode(a.x, a.y); a.street = g.full; a.dist = g.district;
   if (isHist(a)) a.title = g.short;
-  a.line = lineOf(a.street, a.plate, a.unit); return a;
+  a.line = lineOf(a.street, a.plate, a.unit, a.floor); return a;
 }
 
 /* ---------------- items (chip ⇄ row): saved, then history ---------------- */
@@ -952,7 +968,8 @@ function buildItems(flip) {
     return it;
   });
   cnt.textContent = fa(ADDR.length + HIST.length);
-  if (window.__mgrChip) itemsL.appendChild(window.__mgrChip);   // innerHTML reset above removed it
+  if (window.__mgrChip) itemsL.appendChild(window.__mgrChip);
+  { const y = colY(); if (y !== YCOL) { const was = YCOL; YCOL = y; if (S && S.mode === 'select' && Math.abs(sy.t - was) < 1) sy.set(YCOL, 300, 32); } }   // innerHTML reset above removed it
   if (window.__MG && window.__MG.open && !window.__MG.drag) renderMgr();
   if (flip) { const p = curP(); ITEMS.forEach((it, i) => { const r = rectFor(i, p); if (it.flipFrom) { it.ox.snap(it.flipFrom.x - r.x); it.oy.snap(it.flipFrom.y - r.y); it.ox.set(0); it.oy.set(0); } if (it.born) { it.sc.snap(.35); it.sc.set(1, 380, 16); } }); }
   old.forEach(o => { [o.ox, o.oy, o.sc, o.pr].forEach(s => { const k = SPRINGS.indexOf(s); if (k >= 0) SPRINGS.splice(k, 1); }); });
@@ -1268,6 +1285,7 @@ addEventListener('message',function(e){var d=e.data;if(!d||!d.__addr)return;
 var rq=0;function rep(){if(rq)return;rq=requestAnimationFrame(function(){rq=0;post({t:'rect',rect:rect()});});}
 addEventListener('scroll',rep,{passive:true,capture:true});addEventListener('resize',rep);
 addEventListener('load',function(){post({t:'ready'});rep();setTimeout(rep,600);});
+var shown=false;function chk(){if(!shown&&btn()){shown=true;requestAnimationFrame(function(){requestAnimationFrame(function(){post({t:'shown'});});});}}new MutationObserver(chk).observe(document.documentElement,{childList:true,subtree:true});addEventListener('load',chk);
 })();<\/script>`;
 let homeTitle = 'محل کار', homeBtn = null;
 const toHome = m => { try { m.__addr = 1; homeFrame.contentWindow.postMessage(m, '*'); } catch (e) {} };
@@ -1280,9 +1298,16 @@ addEventListener('message', e => {
   const d = e.data; if (!d || !d.__addr || e.source !== homeFrame.contentWindow) return;
   if (d.rect) homeBtn = d.rect;
   if (d.t === 'ready') setHomeAddr(homeTitle);
+  else if (d.t === 'shown') hideSplash();
   else if (d.t === 'open' && S && S.mode === 'closed' && !S.busy) openModal();
 });
 homeFrame.addEventListener('load', () => setHomeAddr(homeTitle));
+const splashT0 = performance.now();
+function hideSplash() {                         // at least a beat of the splash, never a flash of it
+  const el = $('#splash'); if (!el || el.classList.contains('off')) return;
+  setTimeout(() => { el.classList.add('off'); phone.classList.remove('booting'); setTimeout(() => el.remove(), 450); }, Math.max(0, 450 - (performance.now() - splashT0)));
+}
+setTimeout(hideSplash, 6000);                    // fallback
 homeFrame.srcdoc = HOME_HTML.replace('<head>', '<head>' + HOME_BRIDGE);
 function openModal() {
   if (S.mode !== 'closed') return;
@@ -1369,10 +1394,8 @@ function renderMgr() {
     return `<div class="mg-row${S && S.sel === i ? ' sel' : ''}" data-id="${a.id}"><span class="ri">${ic(iconOf(a))}</span><span class="rt"><b></b><span></span></span>`
       + `<button class="mg-m" type="button" aria-label="گزینه‌ها">${ic('dots')}</button>${saved ? `<span class="mg-g" aria-label="جابه‌جایی">${ic('grip')}</span>` : ''}</div>`;
   };
-  let h = '';
-  h += `<div class="mg-sec"><h3>ذخیره‌شده‌ها</h3>${ADDR.length > 1 ? '<small>برای جابه‌جایی، دستگیره را بکشید</small>' : ''}</div>`;
-  h += ADDR.length ? `<div class="mg-list" id="mgSaved">${ADDR.map(a => row(a, true)).join('')}</div>` : `<div class="mg-empty">هنوز آدرسی ذخیره نکرده‌اید.<br>با «افزودن آدرس جدید» اولین آدرس را بسازید.</div>`;
-  if (HIST.length) h += `<div class="mg-sec"><h3>ارسال‌های قبلی</h3></div><div class="mg-list">${HIST.map(a => row(a, false)).join('')}</div>`;
+  const L = ALL();
+  const h = L.length ? `<div class="mg-list" id="mgSaved">${L.map(a => row(a, true)).join('')}</div>` : `<div class="mg-empty">هنوز آدرسی ندارید.<br>با «افزودن آدرس جدید» اولین آدرس را بسازید.</div>`;
   mgBody.innerHTML = h;
   mgBody.querySelectorAll('.mg-row').forEach(el => { const a = ALL().find(x => String(x.id) === el.dataset.id); if (!a) return; el.querySelector('.rt b').textContent = a.title; el.querySelector('.rt span').textContent = isHist(a) && a.when ? `آخرین ارسال ${a.when} · ${a.line}` : a.line; });
 }
@@ -1459,7 +1482,7 @@ function mgDrop(e) {
   setTimeout(() => {
     d.rowEl.classList.remove('drag');
     if (d.to !== d.from) {
-      const selA = ALL()[S.sel], a = ADDR.splice(d.from, 1)[0]; ADDR.splice(d.to, 0, a);
+      const selA = ALL()[S.sel], L = ALL(), a = L.splice(d.from, 1)[0]; L.splice(d.to, 0, a); L.forEach((x, k) => { x.ord = k; });
       buildItems(false); buildPins(); S.sel = selA ? ALL().indexOf(selA) : -1; updatePB(); setBubble();
       if (S.sel >= 0) ensureChipVisible(S.sel);
     }
@@ -1476,9 +1499,9 @@ const SUG = ['home', 'work', 'gym'];
 const sugsEl = $('#sugs');
 sugsEl.innerHTML = SUG.map(k => `<button class="sug" type="button" data-k="${k}"><i data-ic="${KINDS[k].ic}"></i>${KINDS[k].t}</button>`).join('');
 fillIcons(sugsEl);
-const inAddr = $('#inAddr'), inPlate = $('#inPlate'), inUnit = $('#inUnit'), inTitle = $('#inTitle'), tIc = $('#tIc');
-[inAddr, inPlate, inUnit, inTitle].forEach(el => {
-  el.addEventListener('focus', () => { KB_T = el; setKBMode(!!el.dataset.num); setPreds(el === inTitle ? SUG.map(k => KINDS[k].t) : []); });
+const inAddr = $('#inAddr'), inPlate = $('#inPlate'), inFloor = $('#inFloor'), inUnit = $('#inUnit'), inTitle = $('#inTitle'), tIc = $('#tIc');
+[inAddr, inPlate, inFloor, inUnit, inTitle].forEach(el => {
+  el.addEventListener('focus', () => { KB_T = el; setKBMode(el.dataset.num ? 'pad' : false); setPreds(el === inTitle ? SUG.map(k => KINDS[k].t) : []); });
   el.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== KB_T) KB_T = null; }, 0));
 });
 const kindOfTitle = t => { t = norm(t || ''); const k = SUG.find(k => norm(KINDS[k].t) === t); return k || (/باشگاه|ورزش|gym/i.test(t) ? 'gym' : t ? 'star' : ''); };
@@ -1495,17 +1518,17 @@ inTitle.addEventListener('input', syncTitle);
 $('#clrTitle').addEventListener('click', () => { inTitle.value = ''; syncTitle(); inTitle.focus({ preventScroll: true }); });
 inAddr.addEventListener('input', () => { S.addrEdited = true; });
 $('#clrAddr').addEventListener('click', () => { inAddr.value = ''; S.addrEdited = true; inAddr.focus(); });
-[inPlate, inUnit, inAddr, inTitle].forEach(inp => inp.addEventListener('keydown', e => { if (e.key === 'Enter') saveForm(); }));
-[inPlate, inUnit].forEach(inp => inp.addEventListener('input', () => { const v = fa(en(inp.value).replace(/[^0-9]/g, '')).slice(0, 5); if (inp.value !== v) inp.value = v; }));
+[inPlate, inFloor, inUnit, inAddr, inTitle].forEach(inp => inp.addEventListener('keydown', e => { if (e.key === 'Enter') saveForm(); }));
+[inPlate, inFloor, inUnit].forEach(inp => inp.addEventListener('input', () => { const v = fa(en(inp.value).replace(/[^0-9]/g, '')).slice(0, inp === inFloor ? 3 : 5); if (inp.value !== v) inp.value = v; }));   // digits only — typed, pasted or from the pad
 $('#fClose').addEventListener('click', () => { if (S && S.mode === 'form' && !S.busy) closeForm(); });
 const fSubFor = g => g ? `${g.district} · برای دقت بیشتر، نقشه را جابه‌جا کنید` : '';
-const lineOf2 = (street, plate, unit) => street + (plate ? '، پلاک ' + fa(plate) : '') + (unit ? '، واحد ' + fa(unit) : '');
+const lineOf2 = (street, plate, unit, floor) => street + (plate ? '، پلاک ' + fa(plate) : '') + (floor ? '، طبقه ' + fa(floor) : '') + (unit ? '، واحد ' + fa(unit) : '');
 // form fields ← a saved address (edit) or the pin's own location (new)
 function fillForm(a) {
   $('#fTitle').textContent = a ? 'ویرایش آدرس' : 'جزئیات آدرس';
   S.addrEdited = !!a; S.loaded = !!a;
   inAddr.value = a ? a.street : (S.geo ? S.geo.full : '');
-  inPlate.value = a && a.plate ? fa(a.plate) : ''; inUnit.value = a && a.unit ? fa(a.unit) : '';
+  inPlate.value = a && a.plate ? fa(a.plate) : ''; inFloor.value = a && a.floor ? fa(a.floor) : ''; inUnit.value = a && a.unit ? fa(a.unit) : '';
   inTitle.value = a && !isHist(a) ? a.title : ''; syncTitle();
 }
 function flashFields(els) { els.forEach(el => el && el.animate([{ backgroundColor: '#FBECE7' }, { backgroundColor: '#F5F5F5' }], { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)' })); }
@@ -1521,7 +1544,7 @@ function formFollow(idx) {
   if (S.formKind === 'edit') {                     // left a saved place → it's a new address again
     S.formKind = 'new'; S.editI = undefined; const keep = !S.loaded;
     $('#fTitle').textContent = 'جزئیات آدرس';
-    if (!keep) { inPlate.value = ''; inUnit.value = ''; inTitle.value = ''; syncTitle(); }
+    if (!keep) { inPlate.value = ''; inFloor.value = ''; inUnit.value = ''; inTitle.value = ''; syncTitle(); }
     S.loaded = false; ctaState();
   }
   inAddr.value = S.geo ? S.geo.full : ''; S.addrEdited = false;   // نشانی follows the pin, still editable
@@ -1557,10 +1580,10 @@ function closeForm() {
 }
 function dropPin(idx) { const a = ALL()[idx], sp = SPINS.find(p => p.a === a); if (sp) sp.el.animate([{ translate: '0 -26px', scale: '.5', opacity: 0 }, { translate: '0 0', scale: '1', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.34,1.56,.64,1)' }); }
 function makeRec(base) {
-  const plate = en(inPlate.value).replace(/[^0-9]/g, ''), unit = en(inUnit.value).replace(/[^0-9]/g, '');
+  const plate = en(inPlate.value).replace(/[^0-9]/g, ''), floor = en(inFloor.value).replace(/[^0-9]/g, ''), unit = en(inUnit.value).replace(/[^0-9]/g, '');
   const g = S.geo || geocode(cam.x, cam.y);
   const street = inAddr.value.trim() || g.full, t = inTitle.value.trim(), [u, v] = toL(cam.x, cam.y);
-  const rec = Object.assign(base || {}, { u, v, x: cam.x, y: cam.y, plate, unit, street, dist: geocode(cam.x, cam.y).district, line: lineOf2(street, plate, unit) });
+  const rec = Object.assign(base || {}, { u, v, x: cam.x, y: cam.y, plate, floor, unit, street, dist: geocode(cam.x, cam.y).district, line: lineOf2(street, plate, unit, floor) });
   if (t) { rec.title = t; rec.kind = kindOfTitle(t); delete rec.type; }
   else { rec.type = 'hist'; rec.title = g.short; rec.kind = ''; }
   return rec;
@@ -1571,7 +1594,7 @@ function saveForm() {
   if (S.formKind === 'new') {                 // new address → joins «آدرس‌های من» and becomes the delivery address
     setTimeout(() => {
       const a = makeRec({ id: Date.now() });
-      (isHist(a) ? HIST : ADDR).unshift(a);
+      a.ord = topOrd(); (isHist(a) ? HIST : ADDR).unshift(a);   // new address goes to the top
       S.pHold = 0; buildItems(false); buildPins(); S.sel = ALL().indexOf(a);
       closeModal(a);
       setTimeout(() => toast(isHist(a) ? 'به آدرس‌های من اضافه شد' : `«${a.title}» به آدرس‌های من اضافه شد`), 520);
@@ -1708,7 +1731,15 @@ let setKBMode;
   const del = '<svg viewBox="0 0 24 24" fill="none"><path d="M8.6 5h10.2A2.2 2.2 0 0 1 21 7.2v9.6a2.2 2.2 0 0 1-2.2 2.2H8.6a1.6 1.6 0 0 1-1.2-.55L2.8 13.1a1.7 1.7 0 0 1 0-2.2l4.6-5.35A1.6 1.6 0 0 1 8.6 5z" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/><path d="M11.2 9.2l5.6 5.6M16.8 9.2l-5.6 5.6" stroke="#000" stroke-width="1.6" stroke-linecap="round"/></svg>';
   const hs = '<svg viewBox="0 0 16 16" fill="none" style="width:16px;height:16px"><path d="M8 1.5v13" stroke="#000" stroke-width="1.6" stroke-dasharray="1.6 1.9" stroke-linecap="round"/><path d="M5 3.2h6M5 12.8h6" stroke="#000" stroke-width="1.4" stroke-linecap="round"/></svg>';
   const N1 = ['۱','۲','۳','۴','۵','۶','۷','۸','۹','۰'], N2 = ['-','/','،','.','(',')','٫','»','«','؟'], N3 = ['_','#','+','=','٪','@','!'];
-  setKBMode = num => { KB_NUM = num; const [a1, a2, a3] = num ? [N1, N2, N3] : [R1, R2, R3];
+  setKBMode = num => { KB_NUM = num;
+  kbRows.classList.toggle('pad', num === 'pad');
+  if (num === 'pad') {                           // پلاک / طبقه / واحد: digits only — a phone number pad, no letters, no symbols
+    const r = a => `<div class="row">${a.map(key).join('')}</div>`;
+    kbRows.innerHTML = r(['۱', '۲', '۳']) + r(['۴', '۵', '۶']) + r(['۷', '۸', '۹'])
+      + `<div class="row"><button class="k alt go" type="button" data-k="go">بعدی</button>${key('۰')}<button class="k alt del" type="button" data-k="del" aria-label="پاک کردن">${del}</button></div>`;
+    return;
+  }
+  const [a1, a2, a3] = num ? [N1, N2, N3] : [R1, R2, R3];
   kbRows.innerHTML = `<div class="row">${a1.map(key).join('')}</div><div class="row">${a2.map(key).join('')}</div><div class="row3"><div class="lt">${a3.map(key).join('')}</div><button class="k alt del" type="button" data-k="del" aria-label="پاک کردن">${del}</button></div><div class="row" style="gap:6px"><button class="k alt num" type="button" data-k="num">${num ? 'الفبا' : '۱۲۳'}</button><button class="k" type="button" data-k="space">فاصله</button><button class="k hs" type="button" data-k="zwnj" aria-label="نیم‌فاصله">${hs}</button><button class="k alt go" type="button" data-k="go">${kbTarget() && kbTarget() !== sIn ? 'بعدی' : 'برو'}</button></div>`; };
   setKBMode(false);
 })();
@@ -1717,10 +1748,11 @@ function kbAct(k) {
   if (k === 'num') { setKBMode(!KB_NUM); return; }
   if (k === 'go') {
     if (t === sIn) { const first = sRes.querySelector('.s-row:not([data-user])'); if (first) first.click(); return; }
-    const order = [inAddr, inPlate, inUnit, inTitle], nx = order[order.indexOf(t) + 1];
+    const order = [inAddr, inPlate, inFloor, inUnit, inTitle], nx = order[order.indexOf(t) + 1];
     if (nx) nx.focus({ preventScroll: true }); else t.blur();
     return;
   }
+  if (t.dataset && t.dataset.num && k !== 'del' && !/^[۰-۹]$/.test(k)) return;   // numeric fields take digits only
   let v = t.value;
   if (k === 'del') v = [...v].slice(0, -1).join('');
   else if (k === 'space') v += ' ';
@@ -1931,7 +1963,7 @@ function frame(now) {
 function reset() {
   TW.length = 0; stopCam();
   if (S) clearTimeout(S.geoT);
-  ADDR = INIT().map(prepAddr); HIST = INIT_HIST().map(prepAddr);
+  ADDR = INIT().map(prepAddr); HIST = INIT_HIST().map(prepAddr); ADDR.concat(HIST).forEach((a, i) => { a.ord = i; });
   S = { mode: 'closed', sel: -1, homeId: 2, geo: null, moving: false, geoPending: false, busy: false, entT0: 0, hinted: false };
   setModalLive(false); morphEnd(); home.style.visibility = ''; modal.classList.remove('form', 'listing');
   resetSearch(); toastEl.classList.remove('on'); formS.snap(0); hintEl.classList.remove('on'); cta.classList.remove('done');
@@ -1971,7 +2003,7 @@ setJam(JAM);
 requestAnimationFrame(frame);
 const go = () => { ITEMS.forEach(it => it.w = chipW(it.a)); window.READY = true; if (/[?&]open\b/.test(location.search)) autoOpen(); };   // the user opens the address picker themselves (?open = demo/test auto-open)
 (document.fonts && document.fonts.load ? Promise.all([document.fonts.load('500 15px Digikala'), document.fonts.load('700 15px Digikala')]).catch(() => {}) : Promise.resolve()).then(go);
-window.__app = { get cs() { return [csS.x, maxCS()]; }, csS, setJam, get S() { return S; }, cam, sy, get ADDR() { return ADDR; }, openModal, openForm, selectSaved, flyTo, settle, YS: () => ({ YCOL, YEXP, YFORM }), openSearch, renderResults, lift, ls: () => ls, lm: () => listMax() };
+window.__app = { get cs() { return [csS.x, maxCS()]; }, csS, get HIST() { return HIST; }, buildItems, buildPins, setJam, get S() { return S; }, cam, sy, get ADDR() { return ADDR; }, openModal, openForm, selectSaved, flyTo, settle, YS: () => ({ YCOL, YEXP, YFORM }), openSearch, renderResults, lift, ls: () => ls, lm: () => listMax() };
 })();
 
 </script>
