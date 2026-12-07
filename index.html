@@ -274,6 +274,53 @@ body.mob #homeFrame{top:env(safe-area-inset-top,0px);height:calc(100% - env(safe
 .it-m:active,.it-m.on{background:#F0F0F0}
 #rowMenu{position:absolute;left:0;top:0;z-index:200;width:168px;padding:6px;border-radius:20px;background:#fff;border:1px solid #EFEEEB;box-shadow:0 12px 32px rgba(0,0,0,.14),0 2px 6px rgba(0,0,0,.06);opacity:0;transform:scale(.85);transform-origin:12px 0;pointer-events:none;transition:opacity .16s,transform .28s var(--spring)}
 #rowMenu.on{opacity:1;transform:none;pointer-events:auto}
+/* ---- «مدیریت آدرس‌ها»: chip at the end of the saved chips, and the full-page manager (v39) ---- */
+.mgr-chip,.s-chip.mgr{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 14px;border-radius:999px;background:#fff;border:1px dashed #C9C6C1;color:#3D3D3D;font-weight:500;font-size:13px;line-height:20px;white-space:nowrap;cursor:pointer}
+.mgr-chip{position:absolute;left:0;top:0;pointer-events:auto}   /* no transform transition: its transform is written every frame, and a running transition swallowed taps */
+.s-chip.mgr:active{transform:scale(.95)}
+.mgr-chip:active{background:#F5F5F5}
+.mgr-chip i[data-ic],.mgr-chip svg,.s-chip.mgr svg{width:18px;height:18px;flex:none;color:#525252}
+.s-chip.mgr{padding:0 12px 0 14px}
+.s-chip.mgr::after{display:none}
+#mgr{position:absolute;inset:0;z-index:36;background:#fff;display:flex;flex-direction:column;visibility:hidden;overflow:hidden}
+#mgr.on{visibility:visible}
+.mg-head{flex:none;display:flex;align-items:center;gap:12px;padding:52px 16px 8px 20px}
+body.mob .mg-head{padding-top:max(22px, calc(env(safe-area-inset-top, 0px) + 6px))}
+.mg-head h2{font-weight:700;font-size:19px;line-height:30px}
+#mgClose{margin-right:auto;width:52px;height:52px}
+.mg-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 0 120px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mg-body::-webkit-scrollbar{display:none}
+.mg-sec{display:flex;align-items:baseline;gap:8px;padding:14px 20px 6px}
+.mg-sec h3{font-weight:700;font-size:15px;line-height:24px}
+.mg-sec small{font-size:12px;line-height:18px;color:var(--c3);margin-right:auto}
+.mg-list{position:relative}
+.mg-row{position:relative;display:flex;align-items:center;gap:12px;height:72px;padding:0 20px 0 6px;background:#fff;cursor:pointer;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.mg-row::after{content:"";position:absolute;left:20px;right:20px;bottom:0;height:.5px;background:#DAD7D3}
+.mg-row:last-child::after{display:none}
+.mg-row .ri{flex:none;width:44px;height:44px;border-radius:999px;background:#F5F5F5;border:1px solid #EFEEEB;display:flex;align-items:center;justify-content:center}
+.mg-row .ri svg{width:22px;height:22px}
+.mg-row.sel .ri{background:#000;border-color:#000;color:#fff}
+.mg-row .rt{flex:1;min-width:0;display:flex;flex-direction:column}
+.mg-row .rt b{font-weight:700;font-size:15px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mg-row .rt span{font-size:13px;line-height:20px;color:var(--c3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mg-m,.mg-g{flex:none;width:40px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--c2)}
+.mg-m svg,.mg-g svg{width:24px;height:24px}
+.mg-m:active,.mg-m.on{background:#F0F0F0}
+.mg-g{touch-action:none;cursor:grab;color:#A3A3A3}
+.mg-row.drag{z-index:5;transition:none;box-shadow:0 12px 28px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.06);border-radius:16px}
+.mg-row.drag::after{display:none}
+.mg-row.drag .mg-g{cursor:grabbing;color:#000}
+.mg-empty{padding:28px 20px;color:var(--c3);font-size:14px;line-height:22px;text-align:center}
+.mg-foot{position:absolute;left:0;right:0;bottom:0;padding:16px 20px calc(20px + var(--sb, 0px));background:linear-gradient(rgba(255,255,255,0),#fff 28%)}
+#mgAdd{width:100%}
+#mgMenu{position:absolute;left:0;top:0;z-index:10;width:168px;padding:6px;border-radius:20px;background:#fff;border:1px solid #EFEEEB;box-shadow:0 12px 32px rgba(0,0,0,.14),0 2px 6px rgba(0,0,0,.06);opacity:0;transform:scale(.85);transform-origin:12px 0;pointer-events:none;transition:opacity .16s,transform .22s cubic-bezier(.2,.9,.3,1.2)}
+#mgMenu.on{opacity:1;transform:none;pointer-events:auto}
+#mgMenu.up{transform-origin:12px 100%}
+#mgMenu button{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 12px;border-radius:14px;font-weight:500;font-size:15px;text-align:right}
+#mgMenu button:active{background:#F5F5F5}
+#mgMenu button i[data-ic]{width:20px;height:20px;color:var(--c2)}
+#mgMenu .dl,#mgMenu .dl i[data-ic]{color:var(--brand)}
+
 #rowMenu.up{transform-origin:12px 100%}
 #rowMenu button{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 12px;border-radius:14px;font-weight:500;font-size:15px;text-align:right}
 #rowMenu button:active{background:#F5F5F5}
@@ -560,6 +607,12 @@ body.mob .replay:not(.gpsT){left:12px;transform:none}
 
     <div id="dock"><button class="btn btn--primary" id="cta" type="button"><span class="lbl" id="ctaL">ارسال به این آدرس</span><i data-ic="check" class="ok"></i></button></div>
 
+    <section id="mgr" aria-label="آدرس‌های من" inert>
+      <div class="mg-head"><h2>آدرس‌های من</h2><button class="btn btn--ghost btn--icon" id="mgClose" type="button" aria-label="بستن"><i data-ic="x"></i></button></div>
+      <div class="mg-body" id="mgBody"></div>
+      <div class="mg-foot"><button class="btn btn--primary" id="mgAdd" type="button"><span class="lbl">افزودن آدرس جدید</span></button></div>
+      <div id="mgMenu" role="menu"><button type="button" data-a="edit"><i data-ic="pencil"></i>ویرایش</button><button type="button" data-a="del" class="dl"><i data-ic="trash"></i>حذف</button></div>
+    </section>
     <div id="search"><div class="s-dim"></div>
       <div class="s-sheet" id="sSheet">
         <div id="sRes"></div>
@@ -644,6 +697,7 @@ P.gym = '<path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M1
 P.dots = '<path fill="currentColor" d="M13.26 18.02C13.26 18.72 12.69 19.28 12 19.28C11.31 19.28 10.74 18.71 10.74 18.02C10.74 17.33 11.31 16.76 12 16.76C12.69 16.76 13.26 17.33 13.26 18.02ZM12 10.74C11.3 10.74 10.74 11.31 10.74 12C10.74 12.69 11.31 13.26 12 13.26C12.69 13.26 13.26 12.69 13.26 12C13.26 11.31 12.69 10.74 12 10.74ZM12 7.23997C12.7 7.23997 13.26 6.66997 13.26 5.97997C13.26 5.28997 12.69 4.71997 12 4.71997C11.31 4.71997 10.74 5.28997 10.74 5.97997C10.74 6.66997 11.31 7.23997 12 7.23997Z"/>';   // Assets ellipsis-vertical
 P.gpsOffF = '<path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M20.55 19.7138C20.4 19.8638 20.21 19.9338 20.02 19.9338C19.83 19.9338 19.64 19.8638 19.49 19.7138L17.23 17.4438C15.34 19.8038 12.93 21.6238 12 21.6238C10.56 21.6238 3.97003 16.2838 3.97003 10.6538C3.97003 8.89375 4.54004 7.20375 5.60004 5.81375L3.44003 3.65375C3.15003 3.36375 3.15003 2.88375 3.44003 2.59375C3.73003 2.30375 4.21004 2.30375 4.50004 2.59375L20.56 18.6538C20.85 18.9438 20.85 19.4237 20.56 19.7138H20.55ZM18.81 13.2238C18.9 13.3238 19.03 13.3738 19.16 13.3738C19.2 13.3738 19.24 13.3738 19.28 13.3638C19.45 13.3238 19.58 13.1938 19.64 13.0338C19.89 12.2538 20.02 11.4638 20.02 10.6738C20.02 6.24375 16.42 2.64375 11.99 2.64375C11.13 2.64375 10.33 2.77375 9.61003 3.02375C9.45003 3.08375 9.33003 3.21375 9.29003 3.38375C9.25003 3.55375 9.30004 3.72375 9.42004 3.85375L18.82 13.2438L18.81 13.2238Z"/>';   // Assets map-pin-slash-fill
 P.hist = '<path fill="currentColor" d="M5.25805 3.81664C7.98105 1.63164 11.723 0.856639 15.264 2.07864C20.737 3.97264 23.647 9.94964 21.754 15.4226C19.871 20.9036 13.895 23.8166 8.41105 21.9216C5.03805 20.7586 2.61605 18.0426 1.72205 14.8106C1.50205 14.0116 1.97005 13.1856 2.76805 12.9646C3.56705 12.7436 4.39305 13.2126 4.61405 14.0106C5.24405 16.2906 6.95005 18.2446 9.39105 19.0856C13.307 20.4386 17.5731 18.3596 18.9191 14.4406C20.271 10.5336 18.191 6.26664 14.285 4.91464C11.79 4.05364 9.17405 4.57964 7.24505 6.07064H7.97305C8.80105 6.07064 9.47305 6.74164 9.47305 7.57064C9.47305 8.39864 8.80105 9.07064 7.97305 9.07064H3.75805C2.92905 9.07064 2.25805 8.39864 2.25805 7.57064V3.33264C2.25805 2.50364 2.92905 1.83264 3.75805 1.83264C4.58605 1.83264 5.25805 2.50364 5.25805 3.33264V3.81664ZM11.504 8.70364C11.504 7.87564 12.176 7.20364 13.004 7.20364C13.832 7.20364 14.504 7.87564 14.504 8.70364V12.8016C14.504 13.3296 14.227 13.8186 13.774 14.0896L10.6 15.9866C9.88805 16.4116 8.96705 16.1796 8.54205 15.4676C8.11705 14.7566 8.34905 13.8356 9.06105 13.4106L11.504 11.9506V8.70364Z"/>';                                                   // blue current-location arrow (the set has none)
+P.grip = '<g fill="currentColor"><circle cx="9" cy="6.5" r="1.6"/><circle cx="15" cy="6.5" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="17.5" r="1.6"/><circle cx="15" cy="17.5" r="1.6"/></g>';
 const ic = n => `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">${P[n] || ''}</svg>`;
 const fillIcons = (root = document) => root.querySelectorAll('i[data-ic]').forEach(e => { if (!e.firstChild) e.innerHTML = ic(e.dataset.ic); });
 const KINDS = { home: { t: 'خانه', ic: 'homeO' }, work: { t: 'محل کار', ic: 'workO' }, heart: { t: 'خانواده', ic: 'starO' }, star: { t: 'دیگر', ic: 'starO' }, gym: { t: 'باشگاه', ic: 'gymO' } };
@@ -898,12 +952,17 @@ function buildItems(flip) {
     return it;
   });
   cnt.textContent = fa(ADDR.length + HIST.length);
+  if (window.__mgrChip) itemsL.appendChild(window.__mgrChip);   // innerHTML reset above removed it
+  if (window.__MG && window.__MG.open && !window.__MG.drag) renderMgr();
   if (flip) { const p = curP(); ITEMS.forEach((it, i) => { const r = rectFor(i, p); if (it.flipFrom) { it.ox.snap(it.flipFrom.x - r.x); it.oy.snap(it.flipFrom.y - r.y); it.ox.set(0); it.oy.set(0); } if (it.born) { it.sc.snap(.35); it.sc.set(1, 380, 16); } }); }
   old.forEach(o => { [o.ox, o.oy, o.sc, o.pr].forEach(s => { const k = SPRINGS.indexOf(s); if (k >= 0) SPRINGS.splice(k, 1); }); });
 }
 const chipAcc = i => { let acc = 0; for (let j = 0; j < i; j++) acc += ITEMS[j].w + 8; return acc; };
 const chipsTotal = () => ITEMS.length ? chipAcc(ITEMS.length - 1) + ITEMS[ITEMS.length - 1].w : 0;
-const maxCS = () => Math.max(0, chipsTotal() - (CW - 24));
+const MGR_T = 'مدیریت آدرس‌ها';
+const mgrW = () => measure(MGR_T) + 18 + 6 + 26 + 2;
+const hasMgr = () => ADDR.length > 0;   // nothing saved → no manage chip
+const maxCS = () => Math.max(0, chipsTotal() + (hasMgr() ? 8 + mgrW() : 0) - (CW - 24));
 const addRowY = () => ROW_TOP + ITEMS.length * ROW_P;
 // chips ⇄ list is a state swap with choreographed pops (S.lm flips at a drag threshold, S.lmT = when):
 //   → list:  the search pops out and the title pops in; the chips pop out right→left, then the rows rise in from below, top first.
@@ -1122,6 +1181,10 @@ function sMove(e) {
   sg.vx = sg.vx * .6 + ((p.x - sg.lx) / dt) * .4; sg.vy = sg.vy * .6 + ((p.y - sg.ly) / dt) * .4; sg.lx = p.x; sg.ly = p.y; sg.lt = now;
   if (sg.axis === 'x') { let v = sg.cs0 + dx; const m = maxCS(); if (v < 0) v = -rub(-v, 80); if (v > m) v = m + rub(v - m, 80); csS.snap(v); return; }
   let t = sg.sy0 + dy;
+  if (!S.lm) {                                    // collapsed card: a short, resisted lift — letting go above the threshold opens the search
+    if (t < YCOL) t = YCOL - rub(YCOL - t, 120); else if (t > YCOL) t = YCOL + rub(t - YCOL, 90);
+    sy.snap(t); return;
+  }
   if (sg.sy0 <= YEXP + 1) {
     const want = sg.ls0 - dy, lm = listMax();
     if (want >= 0) { ls = want > lm ? lm + rub(want - lm, 60) : want; t = YEXP; }
@@ -1140,6 +1203,7 @@ function sUp() {
   if (!g.axis) return;
   if (g.axis === 'x') { const m = maxCS(); const proj = clamp(csS.x + g.vx * 260, 0, m); csS.set(proj, 120, 22); return; }
   const v = g.vy, lm = listMax();
+  if (!S.lm) { const go = (YCOL - sy.x > 26 && v < .25) || v < -.45; sy.set(YCOL, 380, 36, go ? 0 : v * 1000); if (go) openSearch(); return; }
   const proj = sy.x + v * 200;
   let target = proj < (YCOL + YEXP) / 2 ? YEXP : YCOL;
   if (v < -.35) target = YEXP; if (v > .35 && ls <= 0) target = YCOL;
@@ -1153,6 +1217,11 @@ sheet.addEventListener('wheel', e => {
   if (!S || S.mode !== 'select') return; e.preventDefault();
   if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { csS.snap(clamp(csS.x - e.deltaX, 0, maxCS())); return; }
   const lm = listMax();
+  if (!S.lm) {                                    // wheel / trackpad up → search
+    wAcc += e.deltaY; sy.snap(clamp(sy.x - e.deltaY * .25, YCOL - 36, YCOL + 16));
+    clearTimeout(sheet.wt); sheet.wt = setTimeout(() => { const go = wAcc > 30; wAcc = 0; sy.set(YCOL, 380, 34); if (go) openSearch(); }, 90);
+    return;
+  }
   if (sy.t === YEXP && Math.abs(sy.x - YEXP) < 2 && (e.deltaY > 0 ? lsS.t < lm : lsS.t > 0)) { lsS.set(clamp(lsS.t + e.deltaY, 0, lm), 300, 34); return; }
   wAcc += e.deltaY;
   sy.snap(clamp(sy.x - e.deltaY * .6, YEXP - 30, YCOL + 30));
@@ -1283,6 +1352,123 @@ function rollHome(title) {                      // new title rolls into the home
   homeTitle = title; toHome({ t: 'title', title, roll: true });
 }
 
+/* ---------------- «آدرس‌های من» — full-page manager: reorder (drag the grip), edit / delete (⋮), add (v39) ---------------- */
+const mgrEl = $('#mgr'), mgBody = $('#mgBody'), mgMenu = $('#mgMenu');
+const mgrChip = document.createElement('button'); mgrChip.type = 'button'; mgrChip.className = 'mgr-chip'; mgrChip.innerHTML = `<i data-ic="pencil"></i>${MGR_T}`;
+fillIcons(mgrChip); itemsL.appendChild(mgrChip);
+/* activate on a clean press-release ourselves (a click can be swallowed right after a swipe of the chips row) */
+let mgPress = null;
+mgrChip.addEventListener('pointerdown', e => { mgPress = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+mgrChip.addEventListener('pointerup', e => { const q = mgPress; mgPress = null; if (!q || Math.hypot(e.clientX - q.x, e.clientY - q.y) > 10 || performance.now() - q.t > 700) return; setTimeout(() => { if (!S.dragged) openMgr(); }, 0); });
+mgrChip.addEventListener('click', e => { e.stopPropagation(); if (S && S.dragged) return; openMgr(); });
+const MG = window.__MG = { open: false, anim: [], menuA: null, drag: null }; window.__mgrChip = mgrChip;
+const MG_H = 72;
+function renderMgr() {
+  const row = (a, saved) => {
+    const i = ALL().indexOf(a), sub = isHist(a) && a.when ? `آخرین ارسال ${a.when} · ${a.line}` : a.line;
+    return `<div class="mg-row${S && S.sel === i ? ' sel' : ''}" data-id="${a.id}"><span class="ri">${ic(iconOf(a))}</span><span class="rt"><b></b><span></span></span>`
+      + `<button class="mg-m" type="button" aria-label="گزینه‌ها">${ic('dots')}</button>${saved ? `<span class="mg-g" aria-label="جابه‌جایی">${ic('grip')}</span>` : ''}</div>`;
+  };
+  let h = '';
+  h += `<div class="mg-sec"><h3>ذخیره‌شده‌ها</h3>${ADDR.length > 1 ? '<small>برای جابه‌جایی، دستگیره را بکشید</small>' : ''}</div>`;
+  h += ADDR.length ? `<div class="mg-list" id="mgSaved">${ADDR.map(a => row(a, true)).join('')}</div>` : `<div class="mg-empty">هنوز آدرسی ذخیره نکرده‌اید.<br>با «افزودن آدرس جدید» اولین آدرس را بسازید.</div>`;
+  if (HIST.length) h += `<div class="mg-sec"><h3>ارسال‌های قبلی</h3></div><div class="mg-list">${HIST.map(a => row(a, false)).join('')}</div>`;
+  mgBody.innerHTML = h;
+  mgBody.querySelectorAll('.mg-row').forEach(el => { const a = ALL().find(x => String(x.id) === el.dataset.id); if (!a) return; el.querySelector('.rt b').textContent = a.title; el.querySelector('.rt span').textContent = isHist(a) && a.when ? `آخرین ارسال ${a.when} · ${a.line}` : a.line; });
+}
+function slideSheet(el, opening, done) {
+  MG.anim.forEach(a => a.cancel());
+  const down = `translate3d(0,${Math.ceil(H + 2)}px,0)`, up = 'translate3d(0,0,0)', dur = (opening ? 480 : 340) * TS();
+  const R = IS_MOB ? 40 : 48, round = `${R}px ${R}px 0 0`, rest = IS_MOB ? '0px 0px 0 0' : round;
+  MG.anim = [
+    el.animate(opening ? [{ transform: down }, { transform: up }] : [{ transform: up }, { transform: down }], { duration: dur, easing: opening ? EZ_IN : EZ_OUT, fill: 'both' }),
+    el.animate(opening ? [{ borderRadius: round }, { borderRadius: round, offset: .8 }, { borderRadius: rest }] : [{ borderRadius: rest }, { borderRadius: round, offset: .15 }, { borderRadius: round }], { duration: dur, easing: 'linear', fill: 'both' })
+  ];
+  MG.anim[0].onfinish = () => { if (opening) MG.anim.forEach(a => a.cancel()); if (done) done(); };
+}
+function openMgr(back) {
+  if (!S || S.mode === 'closed' || MG.open || (S.busy && !back)) return;
+  if (!ADDR.length && !HIST.length) return;
+  MG.open = true; closeRowMenu(); hintEl.classList.remove('on');
+  if (sEl.classList.contains('on')) { sIn.blur(); sEl.classList.add('nokb'); }
+  renderMgr(); mgBody.scrollTop = 0;
+  mgrEl.inert = false; mgrEl.classList.add('on');
+  slideSheet(mgrEl, true);
+}
+function closeMgr(then) {
+  if (!MG.open) return;
+  MG.open = false; mgMenuClose(); mgrEl.inert = true;
+  slideSheet(mgrEl, false, () => { mgrEl.classList.remove('on'); MG.anim.forEach(a => a.cancel()); MG.anim = []; if (then) then(); });
+  if (sEl.classList.contains('on') && !then) renderResults(sIn.value);
+}
+$('#mgClose').addEventListener('click', () => closeMgr());
+$('#mgAdd').addEventListener('click', () => closeMgr(() => { if (sEl.classList.contains('on')) resetSearch(); addNew(); }));
+// tap a row → deliver there: back to the map with it selected
+mgBody.addEventListener('click', e => {
+  const rowEl = e.target.closest('.mg-row'); if (!rowEl || MG.drag) return;
+  const a = ALL().find(x => String(x.id) === rowEl.dataset.id); if (!a) return;
+  if (e.target.closest('.mg-m')) { e.stopPropagation(); mgMenuOpen(rowEl, a); return; }
+  if (e.target.closest('.mg-g')) return;
+  if (MG.menuA) { mgMenuClose(); return; }
+  closeMgr(() => { if (sEl.classList.contains('on')) closeSearch(); selectSaved(ALL().indexOf(a)); });
+});
+function mgMenuOpen(rowEl, a) {
+  if (MG.menuA === a) { mgMenuClose(); return; }
+  mgMenuClose(); MG.menuA = a; MG.menuRow = rowEl;
+  const m = rowEl.querySelector('.mg-m'); m.classList.add('on');
+  const pr = mgrEl.getBoundingClientRect(), r = m.getBoundingClientRect(), sc = pr.width / mgrEl.offsetWidth || 1;
+  const x = (r.left - pr.left) / sc, yB = (r.bottom - pr.top) / sc + 4, yT = (r.top - pr.top) / sc - 4, mh = 2 * 44 + 12;
+  const up = yB + mh > mgrEl.offsetHeight - 96; mgMenu.classList.toggle('up', up);
+  mgMenu.style.left = Math.max(8, x - 4) + 'px'; mgMenu.style.top = (up ? yT - mh : yB) + 'px';
+  mgMenu.classList.add('on');
+}
+function mgMenuClose() { if (MG.menuRow) { const m = MG.menuRow.querySelector('.mg-m'); if (m) m.classList.remove('on'); } MG.menuA = null; MG.menuRow = null; mgMenu.classList.remove('on'); }
+mgBody.addEventListener('scroll', () => mgMenuClose(), { passive: true });
+mgrEl.addEventListener('pointerdown', e => { if (MG.menuA && !e.target.closest('#mgMenu') && !e.target.closest('.mg-m')) mgMenuClose(); }, true);
+mgMenu.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !MG.menuA) return; e.stopPropagation();
+  const a = MG.menuA, rowEl = MG.menuRow; mgMenuClose(); const idx = ALL().indexOf(a); if (idx < 0) return;
+  if (b.dataset.a === 'edit') {
+    closeMgr(() => { if (sEl.classList.contains('on')) resetSearch(); S.backToMgr = true; openForm('edit', ALL().indexOf(a)); });
+  } else {                                     // row folds away, then the usual delete (toast with undo)
+    const an = rowEl.animate([{ height: MG_H + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 220, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+    an.onfinish = () => { deleteAt(ALL().indexOf(a)); if (!ADDR.length && !HIST.length) closeMgr(); };
+  }
+});
+// reorder: press the grip, drag; the others slide out of the way; drop re-orders ADDR (chips, list and pins follow)
+mgBody.addEventListener('pointerdown', e => {
+  const g = e.target.closest('.mg-g'); if (!g || MG.drag) return;
+  const rowEl = g.closest('.mg-row'), list = rowEl.parentElement, rows = [...list.children], from = rows.indexOf(rowEl);
+  e.preventDefault(); mgMenuClose();
+  try { g.setPointerCapture(e.pointerId); } catch (_) {}
+  MG.drag = { rowEl, rows, from, to: from, y0: e.clientY, sc: (mgrEl.getBoundingClientRect().height / mgrEl.offsetHeight) || 1, id: e.pointerId, g };
+  rowEl.classList.add('drag'); rowEl.style.transform = 'scale(1.02)';
+});
+mgBody.addEventListener('pointermove', e => {
+  const d = MG.drag; if (!d || e.pointerId !== d.id) return;
+  const dy = (e.clientY - d.y0) / d.sc, n = d.rows.length;
+  const y = clamp(dy, -d.from * MG_H - 12, (n - 1 - d.from) * MG_H + 12);
+  d.rowEl.style.transform = `translate3d(0,${y.toFixed(1)}px,0) scale(1.02)`;
+  const to = clamp(Math.round(d.from + y / MG_H), 0, n - 1);
+  if (to !== d.to) { d.to = to; d.rows.forEach((r, k) => { if (r === d.rowEl) return; let s = 0; if (d.from < to && k > d.from && k <= to) s = -MG_H; if (d.from > to && k < d.from && k >= to) s = MG_H; r.style.transform = s ? `translate3d(0,${s}px,0)` : ''; }); }
+});
+function mgDrop(e) {
+  const d = MG.drag; if (!d || (e && e.pointerId !== d.id)) return;
+  d.rowEl.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s';
+  d.rowEl.style.transform = `translate3d(0,${(d.to - d.from) * MG_H}px,0)`;
+  setTimeout(() => {
+    d.rowEl.classList.remove('drag');
+    if (d.to !== d.from) {
+      const selA = ALL()[S.sel], a = ADDR.splice(d.from, 1)[0]; ADDR.splice(d.to, 0, a);
+      buildItems(false); buildPins(); S.sel = selA ? ALL().indexOf(selA) : -1; updatePB(); setBubble();
+      if (S.sel >= 0) ensureChipVisible(S.sel);
+    }
+    MG.drag = null; renderMgr();
+  }, 230);
+}
+mgBody.addEventListener('pointerup', mgDrop); mgBody.addEventListener('pointercancel', mgDrop);
+fillIcons(mgrEl);
+
 /* ---------------- form (address details sheet) ---------------- */
 // Title is free text. Suggestions sit under the field; nothing is required.
 // With a title the address joins the titled group; without one it's still in «آدرس‌های من» under its street name.
@@ -1363,6 +1549,7 @@ function openForm(kind, i) {
   ctaState();
 }
 function closeForm() {
+  if (S.backToMgr) { S.backToMgr = false; setTimeout(() => openMgr(true), 380); }
   S.mode = 'select'; S.fromForm = true; S.pHold = 0; modal.classList.remove('form'); document.activeElement && document.activeElement.blur && document.activeElement.blur();
   sy.set(YCOL, 300, 30); formS.set(0, 260, 30); zoomTo(zBase(), 520);
   if (S.geo && !S.moving && !S.geoPending) bs.set(1, 380, 17);
@@ -1471,7 +1658,7 @@ const RECENT = ['پونک شمالی', 'بلوار سردار جنگل', 'متر
 const kbPred = $('#kbPred'), kbRows = $('#kbRows');
 function setPreds(list) { kbPred.querySelectorAll('button').forEach((b, i) => { b.textContent = list[i] || ''; b.dataset.t = list[i] || ''; }); }
 function sChipFade(el) {                       // same rule as the card: the left fade fades away at the end of the row
-  if (!el) return; const max = el.scrollWidth - el.clientWidth, rem = Math.max(0, max - Math.abs(el.scrollLeft)), a = max <= 0 ? 1 : .12 + .88 * (1 - Math.min(1, rem / 64));
+  if (!el) return; const max = el.scrollWidth - el.clientWidth, rem = Math.max(0, max - Math.abs(el.scrollLeft) - 1), a = max <= 0 ? 1 : .12 + .88 * (1 - Math.min(1, rem / 64));
   const mk = a >= .999 ? 'none' : `linear-gradient(to right, rgba(0,0,0,${a.toFixed(2)}) 0, #000 64px)`; el.style.webkitMaskImage = el.style.maskImage = mk;
 }
 function renderResults(q) {
@@ -1481,7 +1668,7 @@ function renderResults(q) {
   const L = ALL(); let preds = [];
   if (!q) {
     // the card's own chips travel up with the search box and stay as the first row
-    h += `<div class="s-chips s-addr">${L.map((a, i) => `<button class="s-chip addr${S.sel === i ? ' sel' : ''}" type="button" data-saved="${i}" style="width:${ITEMS[i] ? ITEMS[i].w : 120}px"><span class="ci">${ic(iconOf(a))}</span><span class="tn">${a.title}</span><span class="ts"> (${distOf(a)})</span></button>`).join('')}</div><div class="s-list">`;
+    h += `<div class="s-chips s-addr">${L.map((a, i) => `<button class="s-chip addr${S.sel === i ? ' sel' : ''}" type="button" data-saved="${i}" style="width:${ITEMS[i] ? ITEMS[i].w : 120}px"><span class="ci">${ic(iconOf(a))}</span><span class="tn">${a.title}</span><span class="ts"> (${distOf(a)})</span></button>`).join('')}${hasMgr() ? `<button class="s-chip mgr" type="button" data-mgr="1">${ic('pencil')}${MGR_T}</button>` : ''}</div><div class="s-list">`;
     h += JAM ? row('gpsOff', 'موقعیت فعلی من', 'در دسترس نیست · اختلال در GPS', 'data-user="1" style="opacity:.55"', 0) : row('nav', 'موقعیت فعلی من', 'استفاده از GPS', 'data-user="1"', 'blue');
     L.forEach((a, i) => { if (a.when) h += row(iconOf(a), a.title, `آخرین ارسال ${a.when} · ${a.line}`, `data-saved="${i}"`, 0); });   // saved ones are the chips above
     h += `</div>`; preds = RECENT.slice(0, 3);
@@ -1625,6 +1812,7 @@ $('#sBack').addEventListener('click', closeSearch);
 sRes.addEventListener('click', e => {
   const c = e.target.closest('.s-chip'); if (c && c.dataset.q != null) { sIn.value = c.dataset.q; sRes.style.setProperty('--d0', '0ms'); renderResults(sIn.value); return; }
   if (c && c.dataset.saved != null) { closeSearch(); selectSaved(+c.dataset.saved); return; }
+  if (c && c.dataset.mgr) { openMgr(); return; }
   const r = e.target.closest('.s-row'); if (!r) return; closeSearch();
   if (r.dataset.user) { if (JAM) { hint('موقعیت‌یاب در دسترس نیست؛ آدرس را جستجو کنید یا روی نقشه بگذارید', 3000); return; } flyTo(USER.x, USER.y, Math.max(cam.z, 1.4), null, () => settle()); return; }
   if (r.dataset.saved != null) { if (curP() > .3) sy.set(YCOL); selectSaved(+r.dataset.saved); return; }
@@ -1706,6 +1894,9 @@ function frame(now) {
   ss(addRow.style, 'top', (addRowY() - ls) + 'px');
   const mcs = maxCS(); { const fa_ = S.lm ? 1 : clamp(1 - (mcs - csS.x) / 64, 0, 1); /* fade relaxes as the row reaches its end */ const mk = S.lm ? `linear-gradient(to bottom, transparent ${ROW_TOP - 12}px, #000 ${ROW_TOP + 4}px)` /* list scrolls under the header, not over it */ : `linear-gradient(to right, rgba(0,0,0,${(.12 + .88 * fa_).toFixed(2)}) 0, #000 64px)`; if (itemsL._mk !== mk) { itemsL._mk = mk; ss(itemsL.style, 'webkitMaskImage', itemsL.style.maskImage = mk); } }
   if (!sg && (csS.t < 0 || csS.t > mcs)) csS.set(clamp(csS.t, 0, mcs), 260, 30);
+  { const show = hasMgr() && !S.lm && S.mode === 'select', w = mgrW(), lf = ITEMS.length ? rectFor(ITEMS.length - 1).f : 1;
+    ss(mgrChip.style, 'transform', `translate3d(${(CW - 12 - chipsTotal() - (ITEMS.length ? 8 : 0) + csS.x - w).toFixed(1)}px,${CH_TOP}px,0)`);
+    ss(mgrChip.style, 'width', w + 'px'); ss(mgrChip.style, 'opacity', show ? (lf * clamp(1 - p * 6, 0, 1)).toFixed(3) : '0'); ss(mgrChip.style, 'pointerEvents', show && p < .1 ? 'auto' : 'none'); }
   ITEMS.forEach((it, i) => {
     const r = rectFor(i), e = r.e;
     const x = r.x + it.ox.x, y = r.y + it.oy.x + r.dy;
@@ -1780,7 +1971,7 @@ setJam(JAM);
 requestAnimationFrame(frame);
 const go = () => { ITEMS.forEach(it => it.w = chipW(it.a)); window.READY = true; if (/[?&]open\b/.test(location.search)) autoOpen(); };   // the user opens the address picker themselves (?open = demo/test auto-open)
 (document.fonts && document.fonts.load ? Promise.all([document.fonts.load('500 15px Digikala'), document.fonts.load('700 15px Digikala')]).catch(() => {}) : Promise.resolve()).then(go);
-window.__app = { get cs() { return [csS.x, maxCS()]; }, setJam, get S() { return S; }, cam, sy, get ADDR() { return ADDR; }, openModal, openForm, selectSaved, flyTo, settle, YS: () => ({ YCOL, YEXP, YFORM }), openSearch, renderResults, lift, ls: () => ls, lm: () => listMax() };
+window.__app = { get cs() { return [csS.x, maxCS()]; }, csS, setJam, get S() { return S; }, cam, sy, get ADDR() { return ADDR; }, openModal, openForm, selectSaved, flyTo, settle, YS: () => ({ YCOL, YEXP, YFORM }), openSearch, renderResults, lift, ls: () => ls, lm: () => listMax() };
 })();
 
 </script>
