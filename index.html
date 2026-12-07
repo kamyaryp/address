@@ -81,7 +81,7 @@ body.mob .sbar{display:none}
 .chip.on::after{display:none}
 
 /* ---------- HOME ---------- */
-#home{position:absolute;inset:0;background:#fff;transform-origin:50% 30%;will-change:transform}
+#home{position:absolute;inset:0;background:#fff}
 #homeFrame{position:absolute;left:0;top:44px;width:100%;height:calc(100% - 44px);border:0;display:block;background:#fff}
 body.mob #homeFrame{top:env(safe-area-inset-top,0px);height:calc(100% - env(safe-area-inset-top,0px))}
 #addrBtn{position:absolute;left:0;top:0;width:0;height:0;opacity:0;pointer-events:none;border:0;padding:0}
@@ -208,7 +208,7 @@ body.mob #modal{border-radius:0}
 /* sheet */
 #sheet{position:absolute;left:8px;right:8px;top:0;z-index:9;border-radius:40px;touch-action:none;will-change:transform}
 #sheetBg{position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:.94;will-change:opacity}
-#fabBg{position:absolute;left:0;right:0;top:0;height:300px;z-index:7;pointer-events:none;will-change:transform}
+#fabBg{position:absolute;left:0;right:0;top:0;height:300px;z-index:7;pointer-events:none}
 #fabBg i{position:absolute;inset:0}
 #fabBg i:nth-child(1){-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);-webkit-mask-image:linear-gradient(to bottom,transparent 0px,#000 50px);mask-image:linear-gradient(to bottom,transparent 0px,#000 50px)}
 #fabBg i:nth-child(2){-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);-webkit-mask-image:linear-gradient(to bottom,transparent 39px,#000 95px);mask-image:linear-gradient(to bottom,transparent 39px,#000 95px)}
@@ -1222,7 +1222,7 @@ function openModal() {
   if (!S.hinted) { S.hinted = true; S.panHint = true; setTimeout(() => { if (S.panHint && S.mode === 'select' && !S.moving) hint(PAN_HINT, Infinity); }, 1500); }
   pageMorph(r, true, () => { home.style.visibility = 'hidden'; });
 }
-/* home ⇄ picker: the picker slides up from the bottom like a sheet and slides back down on close; the home recedes (scale + dim).
+/* home ⇄ picker: the picker slides up from the bottom like a sheet and slides back down on close; the home only dims behind it.
    transform/opacity only, run by WAAPI on the compositor — every layer involved is pre-promoted in CSS, so nothing re-layers mid-animation. */
 let morphA = [];
 /* the picker stays painted (opacity 0, inert) while closed, so opening never has to paint + rasterize the whole map from scratch */
@@ -1236,7 +1236,6 @@ function pageMorph(r, opening, done) {
   modal.style.opacity = '1';
   morphA = [
     modal.animate(kf({ transform: down }, { transform: up }), { duration: dur, easing, fill: 'both' }),
-    home.animate(kf({ transform: 'scale(1)' }, { transform: 'scale(.94)' }), { duration: dur, easing, fill: 'both' }),
     homeDim.animate(kf({ opacity: 0 }, { opacity: .28 }), { duration: dur, easing, fill: 'both' })
   ];
   morphA[0].onfinish = () => { if (done) done(); };
@@ -1645,7 +1644,7 @@ function frame(now) {
   if (!sg || sg.axis !== 'y') ls = Math.max(0, lsS.x);
   const p = curP(), fp = clamp(formS.x, 0, 1);
   // sheet
-  ss(sheet.style, 'transform', `translate3d(0,${sy.x.toFixed(2)}px,0)`); ss(sheet.style, 'height', Math.max(0, H - 8 - sy.x) + 'px'); ss(fabBg.style, 'transform', `translate3d(0,${(sy.x - 48).toFixed(1)}px,0)`);
+  ss(sheet.style, 'transform', `translate3d(0,${sy.x.toFixed(2)}px,0)`); ss(sheet.style, 'height', Math.max(0, H - 8 - sy.x) + 'px'); ss(fabBg.style, 'top', (sy.x - 48).toFixed(1) + 'px');   /* moved by top, not transform: Safari drops the blur masks inside a transformed layer */
   const inner = Math.max(0, BAR_TOP - 12 - sy.x - kbL.x);
   ss(selLEl.style, 'height', inner + 'px');
   { const q = S.mode === 'form' ? 0 : p, r = 255, g = 255, b2 = 255, al = lerp(IS_MOB ? .97 : .94, 1, Math.max(q, fp, clamp(S.jv || 0, 0, 1))); cardA = al; /* opaque while the GPS banner sits behind it */ ss(sheetBg.style, 'opacity', al.toFixed(3)); }
