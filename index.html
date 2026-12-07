@@ -35,7 +35,7 @@ i[data-ic]{display:block;width:24px;height:24px;flex:none}
 i[data-ic] svg{width:100%;height:100%}
 
 /* ---------- frame (board-presentation stage, like the other prototypes) ---------- */
-#phone{position:absolute;left:50%;top:50%;width:390px;height:844px;border-radius:48px;overflow:hidden;background:var(--ground);transform-origin:50% 50%;isolation:isolate;box-shadow:0 30px 80px rgba(60,50,40,.16)}
+#phone{position:absolute;left:50%;top:50%;width:390px;height:844px;height:clamp(560px,calc(100vh - 48px),932px);transform:translate(-50%,-50%);border-radius:48px;overflow:hidden;background:var(--ground);transform-origin:50% 50%;isolation:isolate;box-shadow:0 30px 80px rgba(60,50,40,.16)}
 body.mob{background:#000}
 html,body{overscroll-behavior:none}
 body.mob{position:fixed;inset:0}
@@ -43,7 +43,7 @@ body.mob #fabBg i{-webkit-backdrop-filter:none;backdrop-filter:none}
 body.mob #fabBg{will-change:transform}      /* phones: the progressive blur stack costs every frame */
 /* phones: the ✕ sits on the screen corner's arc — equal 22px insets from top and side (below the notch/island when there is one) */
 body.mob #navClose{position:relative;left:6px;top:calc(max(22px, env(safe-area-inset-top, 0px) + 6px) - 52px)}
-body.mob #phone{left:0;top:0;width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none}
+body.mob #phone{left:0;top:0;width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none;transform:none}
 .replay{position:fixed;left:24px;top:24px;z-index:10;display:flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);color:#fff;font:500 14px/1 -apple-system,system-ui,sans-serif;direction:ltr}
 .replay svg{width:18px;height:18px;transition:transform .5s var(--ease-out)}
 .replay:hover svg{transform:rotate(-200deg)}
@@ -548,6 +548,7 @@ body.mob .replay:not(.gpsT){left:12px;transform:none}
 </style>
 </head>
 <body>
+<script>document.body.classList.toggle('mob', innerWidth <= 600)</script>
 <button class="replay" id="replay" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay</button>
 <button class="replay gpsT" id="gpsT" type="button" aria-pressed="false"><span class="gdot"></span>GPS jamming</button>
 
