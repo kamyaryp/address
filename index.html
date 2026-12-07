@@ -32,11 +32,6 @@ body.mob #phone{left:0;top:0;width:100vw;height:100vh;height:100dvh;border-radiu
 .replay svg{width:18px;height:18px;transition:transform .5s var(--ease-out)}
 .replay:hover svg{transform:rotate(-200deg)}
 body.mob .replay{left:50%;right:auto;top:8px;bottom:auto;transform:translateX(-50%);height:30px;padding:0 12px 0 10px;font-size:12px;z-index:200;opacity:.8}
-.legend{position:fixed;right:calc(50% + 230px);top:50%;transform:translateY(-50%);width:240px;color:#7d776f;font-size:13px;line-height:22px;direction:rtl}
-.legend h4{font-weight:700;font-size:15px;color:#3d3a36;margin-bottom:10px}
-.legend li{list-style:none;display:flex;gap:10px;margin-bottom:10px}
-.legend li b{flex:none;min-width:22px;height:22px;border-radius:999px;background:rgba(255,255,255,.55);color:#3d3a36;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
-@media (max-width:1100px){.legend{display:none}}
 
 /* ---------- status bar ---------- */
 .sbar{position:absolute;top:0;left:0;right:0;height:44px;z-index:95;display:flex;align-items:center;justify-content:space-between;padding:13px 26px;direction:ltr;pointer-events:none}
@@ -466,17 +461,7 @@ body.mob .replay:not(.gpsT){left:12px;transform:none}
 <body>
 <button class="replay" id="replay" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay</button>
 <button class="replay gpsT" id="gpsT" type="button" aria-pressed="false"><span class="gdot"></span>GPS jamming</button>
-<div class="legend">
-  <h4>انتخاب آدرس · نقشه‌محور</h4>
-  <ul>
-    <li><b>۱</b><span>نقشه را بکشید؛ پین بلند می‌شود و با رها کردن فرود می‌آید و نام خیابان را نشان می‌دهد.</span></li>
-    <li><b>۲</b><span>برگه را بالا بکشید (یا اسکرول کنید)؛ چیپ‌ها به فهرست «آدرس‌های من» تبدیل می‌شوند (با عنوان و بدون عنوان).</span></li>
-    <li><b>۳</b><span>نزدیک یکی از آدرس‌های من رها کنید؛ پین روی آن می‌چسبد.</span></li>
-    <li><b>۴</b><span>جای جدید ← «تأیید این موقعیت» ← جزئیات (هیچ فیلدی الزامی نیست؛ عنوان را تایپ کنید یا از پیشنهادها بزنید). خروج: دکمهٔ ✕ برگه یا کشیدن آن به پایین.</span></li>
-    <li><b>۵</b><span>اسکرول / دوبار کلیک روی نقشه برای زوم، جستجو از نوار بالا.</span></li>
-    <li><b>۶</b><span>دکمهٔ «GPS jamming» (یا کلید G) حالت اختلال GPS را نشان می‌دهد.</span></li>
-  </ul>
-</div>
+
 
 <div id="phone">
   <div class="sbar"><b>19:02</b><img alt="" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjczLjYwMjYiIGhlaWdodD0iMTMiIHZpZXdCb3g9IjAgMCA3My42MDI2IDEzIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8ZyBpZD0iaWNvbnMiPgo8cGF0aCBpZD0id2lmaSIgZD0iTTMzLjAwMDUgMi42OTk4NEMzNS42MTIxIDIuNjk5OTUgMzguMTIzOSAzLjcwOTM2IDQwLjAxNjcgNS41MTk0MkM0MC4xNTkyIDUuNjU5MTYgNDAuMzg3IDUuNjU3NCA0MC41Mjc0IDUuNTE1NDdMNDEuODg5OSA0LjEzMjM1QzQxLjk2MSA0LjA2MDM2IDQyLjAwMDYgMy45NjI4NSA0MiAzLjg2MTM5QzQxLjk5OTQgMy43NTk5NCA0MS45NTg2IDMuNjYyOSA0MS44ODY3IDMuNTkxNzVDMzYuOTE4OCAtMS4xOTcyNSAyOS4wODE0IC0xLjE5NzI1IDI0LjExMzUgMy41OTE3NUMyNC4wNDE1IDMuNjYyODQgMjQuMDAwNyAzLjc1OTg1IDI0IDMuODYxMzFDMjMuOTk5MyAzLjk2Mjc3IDI0LjAzODkgNC4wNjAzMSAyNC4xMDk5IDQuMTMyMzVMMjUuNDcyOCA1LjUxNTQ3QzI1LjYxMzEgNS42NTc2MiAyNS44NDExIDUuNjU5MzggMjUuOTgzNSA1LjUxOTQyQzI3Ljg3NjUgMy43MDkyNCAzMC4zODg2IDIuNjk5ODMgMzMuMDAwNSAyLjY5OTg0Wk0zMy4wMDA1IDcuMTk5NzFDMzQuNDM1NCA3LjE5OTYyIDM1LjgxOTEgNy43MzYxMSAzNi44ODI4IDguNzA0OTRDMzcuMDI2NyA4Ljg0MjQzIDM3LjI1MzMgOC44Mzk0NSAzNy4zOTM1IDguNjk4MjJMMzguNzU0NCA3LjMxNTFDMzguODI2MSA3LjI0MjU1IDM4Ljg2NTggNy4xNDQxMyAzOC44NjQ4IDcuMDQxODZDMzguODYzOCA2LjkzOTYgMzguODIyIDYuODQyMDEgMzguNzQ4OSA2Ljc3MDk0QzM1LjUwOTkgMy43NDAyOCAzMC40OTM4IDMuNzQwMjggMjcuMjU0OCA2Ljc3MDk0QzI3LjE4MTcgNi44NDIwMSAyNy4xMzk5IDYuOTM5NjQgMjcuMTM5IDcuMDQxOTVDMjcuMTM4IDcuMTQ0MjUgMjcuMTc3OSA3LjI0MjY2IDI3LjI0OTcgNy4zMTUxTDI4LjYxMDIgOC42OTgyMkMyOC43NTA1IDguODM5NDUgMjguOTc3MSA4Ljg0MjQzIDI5LjEyMDkgOC43MDQ5NEMzMC4xODM5IDcuNzM2NzUgMzEuNTY2NSA3LjIwMDMxIDMzLjAwMDUgNy4xOTk3MVpNMzUuNjE1OCAxMC41MDA2QzM1LjY4ODYgMTAuNDI4OCAzNS43Mjg3IDEwLjMyOTkgMzUuNzI2NiAxMC4yMjczQzM1LjcyNDUgMTAuMTI0OCAzNS42ODA0IDEwLjAyNzYgMzUuNjA0OCA5Ljk1ODgzQzM0LjEwMTQgOC42Nzk3OCAzMS44OTk2IDguNjc5NzggMzAuMzk2MiA5Ljk1ODgzQzMwLjMyMDUgMTAuMDI3NiAzMC4yNzY0IDEwLjEyNDcgMzAuMjc0MiAxMC4yMjcyQzMwLjI3MiAxMC4zMjk4IDMwLjMxMjEgMTAuNDI4NyAzMC4zODQ4IDEwLjUwMDZMMzIuNzM5MiAxMi44OTAyQzMyLjgwODIgMTIuOTYwNSAzMi45MDIzIDEzIDMzLjAwMDUgMTNDMzMuMDk4NyAxMyAzMy4xOTI3IDEyLjk2MDUgMzMuMjYxNyAxMi44OTAyTDM1LjYxNTggMTAuNTAwNloiIGZpbGw9ImJsYWNrIi8+CjxnIGlkPSJiYXR0ZXJ5Ij4KPHBhdGggaWQ9ImZpbGwiIGQ9Ik00OC45MjMxIDMuMjA1MTNDNDguOTIzMSAyLjQ5NzA3IDQ5LjQ5NzEgMS45MjMwOCA1MC4yMDUxIDEuOTIzMDhINjcuODMzM0M2OC41NDE0IDEuOTIzMDggNjkuMTE1NCAyLjQ5NzA3IDY5LjExNTQgMy4yMDUxM1Y5LjI5NDg3QzY5LjExNTQgMTAuMDAyOSA2OC41NDE0IDEwLjU3NjkgNjcuODMzMyAxMC41NzY5SDUwLjIwNTFDNDkuNDk3MSAxMC41NzY5IDQ4LjkyMzEgMTAuMDAyOSA0OC45MjMxIDkuMjk0ODdWMy4yMDUxM1oiIGZpbGw9ImJsYWNrIi8+CjxwYXRoIGlkPSJvdXRsaW5lIiBvcGFjaXR5PSIwLjQiIGQ9Ik02Ny44MzMgMEM2OS42MDMxIDAgNzEuMDM4MSAxLjQzNDk2IDcxLjAzODEgMy4yMDUwOFY5LjI5NDkyQzcxLjAzODEgMTEuMDY1IDY5LjYwMzEgMTIuNSA2Ny44MzMgMTIuNUg1MC4yMDUxQzQ4LjQzNSAxMi41IDQ3IDExLjA2NSA0NyA5LjI5NDkyVjMuMjA1MDhDNDcgMS40MzQ5NyA0OC40MzUgMi43Mjg4MWUtMDUgNTAuMjA1MSAwSDY3LjgzM1pNNTAuMjA1MSAwLjk2MTkxNEM0OC45NjYgMC45NjE5NDEgNDcuOTYxOSAxLjk2NjAyIDQ3Ljk2MTkgMy4yMDUwOFY5LjI5NDkyQzQ3Ljk2MTkgMTAuNTM0IDQ4Ljk2NiAxMS41MzgxIDUwLjIwNTEgMTEuNTM4MUg2Ny44MzNDNjkuMDcyMSAxMS41MzgxIDcwLjA3NzEgMTAuNTM0IDcwLjA3NzEgOS4yOTQ5MlYzLjIwNTA4QzcwLjA3NzEgMS45NjYgNjkuMDcyMSAwLjk2MTkxNCA2Ny44MzMgMC45NjE5MTRINTAuMjA1MVpNNzIgNC4yMjQ2MUM3Mi45MTgzIDQuNDQxOSA3My42MDI0IDUuMjY1MjkgNzMuNjAyNSA2LjI1QzczLjYwMjUgNy4yMzQ4IDcyLjkxODQgOC4wNTgwMyA3MiA4LjI3NTM5VjQuMjI0NjFaIiBmaWxsPSJibGFjayIvPgo8L2c+CjxwYXRoIGlkPSJyZWNlcHRpb24iIGQ9Ik0yLjIwMDIgNy4wNDk4QzIuODA3NjIgNy4wNDk5MSAzLjI5OTggNy41NDI5NCAzLjI5OTggOC4xNTAzOVYxMC45MDA0QzMuMjk5NTkgMTEuNTA3NyAyLjgwNzQ5IDExLjk5OTkgMi4yMDAyIDEySDEuMDk5NjFDMC40OTI0MDYgMTEuOTk5OCAwLjAwMDIxMDk1OSAxMS41MDc2IDAgMTAuOTAwNFY4LjE1MDM5QzAgNy41NDMwMSAwLjQ5MjI3NiA3LjA1MDAyIDEuMDk5NjEgNy4wNDk4SDIuMjAwMlpNNy4yNSA1LjQwMDM5QzcuODAyMTUgNS40MDA1NSA4LjI1IDUuODQ4MiA4LjI1IDYuNDAwMzlWMTFDOC4yNSAxMS41NTIyIDcuODAyMTUgMTEuOTk5OCA3LjI1IDEySDUuOTQ5MjJDNS4zOTcxNiAxMS45OTk3IDQuOTUwMiAxMS41NTIxIDQuOTUwMiAxMVY2LjQwMDM5QzQuOTUwMiA1Ljg0ODExIDUuMzk3OTEgNS40MDAzOSA1Ljk1MDIgNS40MDAzOUg3LjI1Wk0xMi4yMDAyIDMuMjAwMkMxMi43NTIzIDMuMjAwMzUgMTMuMjAwMiAzLjY0ODAxIDEzLjIwMDIgNC4yMDAyVjExQzEzLjIwMDIgMTEuNTUyMiAxMi43NTIzIDExLjk5OTggMTIuMjAwMiAxMkgxMC44OTk0QzEwLjM0NzQgMTEuOTk5NyA5LjkwMDM5IDExLjU1MjEgOS45MDAzOSAxMVY0LjIwMDJDOS45MDAzOSAzLjY0NzkxIDEwLjM0ODEgMy4yMDAyIDEwLjkwMDQgMy4yMDAySDEyLjIwMDJaTTE3LjE1MDQgMUMxNy43MDI1IDEuMDAwMjQgMTguMTUwNCAxLjQ0Nzg2IDE4LjE1MDQgMlYxMUMxOC4xNTA0IDExLjU1MjEgMTcuNzAyNSAxMS45OTk4IDE3LjE1MDQgMTJIMTUuODQ5NkMxNS4yOTc1IDExLjk5OTggMTQuODQ5NiAxMS41NTIyIDE0Ljg0OTYgMTFWMkMxNC44NDk2IDEuNDQ3ODMgMTUuMjk3NSAxLjAwMDE4IDE1Ljg0OTYgMUgxNy4xNTA0WiIgZmlsbD0iYmxhY2siLz4KPC9nPgo8L3N2Zz4K"></div>
@@ -907,11 +892,13 @@ const chipAcc = i => { let acc = 0; for (let j = 0; j < i; j++) acc += ITEMS[j].
 const chipsTotal = () => ITEMS.length ? chipAcc(ITEMS.length - 1) + ITEMS[ITEMS.length - 1].w : 0;
 const maxCS = () => Math.max(0, chipsTotal() - (CW - 24));
 const addRowY = () => ROW_TOP + ITEMS.length * ROW_P;
+// chips ⇄ list: a calm cross-fade instead of every chip travelling to its row.
+// First half: the chips fade out in place (drifting up a touch); second half: the list rises in.
 function rectFor(i, p) {
-  const n = ITEMS.length, K = .16; const q = clamp(p * (1 + K * (n - 1)) - K * i, 0, 1), e = smoother(q);
-  const it = ITEMS[i], right = CW - 12 - chipAcc(i) + csS.x;
-  const cx = right - it.w, cy = CH_TOP, rx = 12, ry = ROW_TOP + i * ROW_P - ls;
-  return { x: lerp(cx, rx, e), y: lerp(cy, ry, e), w: lerp(it.w, CW - 24, e), h: lerp(CARD_H, ROW_H, e), q, e };
+  const it = ITEMS[i], row = p >= .5, e = row ? 1 : 0;
+  if (!row) { const c = sstep(.04, .45, p); return { x: CW - 12 - chipAcc(i) + csS.x - it.w, y: CH_TOP - c * 8, w: it.w, h: CARD_H, q: 0, e, f: 1 - c }; }
+  const f = sstep(.5, .92, p);
+  return { x: 12, y: ROW_TOP + i * ROW_P - ls + (1 - f) * 18, w: CW - 24, h: ROW_H, q: 1, e, f };
 }
 function curP() { if (!S) return 0; if (S.mode === 'form') return S.pHold || 0; if (S.mode !== 'select' || S.fromForm) return 0; return clamp((YCOL - sy.x) / (YCOL - YEXP), 0, 1); }
 
@@ -1574,7 +1561,7 @@ function frame(now) {
     st.borderRadius = lerp(16, 20, e).toFixed(2) + 'px';
     const en_ = entK(i + 1), s = it.sc.x * it.pr.x;
     st.transform = `translateY(${((1 - en_) * 18).toFixed(2)}px) scale(${s.toFixed(4)})`;
-    st.opacity = (en_ * clamp(it.sc.x * 1.4 - .3, 0, 1)).toFixed(3);
+    st.opacity = (en_ * clamp(it.sc.x * 1.4 - .3, 0, 1) * r.f).toFixed(3); st.pointerEvents = r.f < .3 ? 'none' : '';
     const k1 = (1 - e).toFixed(3), on = S.sel === i;            // chip (card) → plain divided row
     it.bg.style.background = `rgba(245,245,245,${k1})`; it.bg.style.borderColor = on ? `rgba(0,0,0,${k1})` : `rgba(214,214,214,${k1})`;
     it.bg.style.boxShadow = on ? `inset 0 0 0 1px rgba(0,0,0,${k1})` : ''; it.bg.style.setProperty('--il', on ? 0 : k1);
