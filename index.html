@@ -351,10 +351,10 @@ body.mob .sbar{display:none}
 #cta .ok{position:absolute;opacity:0;transform:scale(.4);transition:opacity .2s,transform .45s var(--spring)}
 #cta.done .lbl{opacity:0;transform:scale(.8)}
 #cta.done .ok{opacity:1;transform:none}
-#gpsCard{position:absolute;left:14px;right:14px;top:0;height:100px;z-index:8;border-radius:28px;background:#FFFAEB;border:1px solid #FFE38A;box-shadow:0 -4px 16px rgba(0,0,0,.06);opacity:0;pointer-events:none}
-#gpsCard .g-row{position:absolute;left:20px;right:20px;top:12px;height:24px;display:flex;align-items:center;gap:8px;font-size:13px;line-height:20px;color:#5C4A12;white-space:nowrap}
+#gpsCard{position:absolute;left:8px;right:8px;top:0;height:100px;z-index:8;border-radius:40px 40px 0 0;background:#FFE38A;opacity:0;pointer-events:none}
+#gpsCard .g-row{position:absolute;left:24px;right:24px;top:12px;height:24px;display:flex;align-items:center;gap:8px;font-size:13px;line-height:20px;color:#5C4A12;white-space:nowrap}
 #gpsCard .g-row b{font-weight:700;color:#000}
-#gpsCard .g-row i[data-ic]{width:20px;height:20px;color:var(--warn)}
+#gpsCard .g-row i[data-ic]{width:20px;height:20px;color:#8A5C00}
 #gpsCard.pulse{animation:gpsPulse .5s var(--spring)}
 @keyframes gpsPulse{40%{transform:scale(1.025)}}
 #locBtn.jam i[data-ic]{color:var(--warn)}
@@ -1444,7 +1444,7 @@ const SPH = 'سفارشت به کجا ارسال بشه؟', KB_H = 335, NAV_DROP
 const OPEN_EASE = 'cubic-bezier(.32,.72,0,1)', CLOSE_EASE = 'cubic-bezier(.45,0,.15,1)';
 const TS = () => window.__TS || 1;   // test hook: stretch timers along with slowed animations
 let sAnims = [], sBusy = false;
-const cardBox = () => ({ top: sy.x + 'px', left: '8px', right: '8px', bottom: '8px', backgroundColor: 'rgba(255,255,255,.9)' });
+const cardBox = () => ({ top: sy.x + 'px', left: '8px', right: '8px', bottom: '8px', backgroundColor: getComputedStyle(sheetBg).backgroundColor });
 const fullBox = { top: '0px', left: '0px', right: '0px', bottom: '0px', backgroundColor: 'rgba(255,255,255,1)' };
 function sheetGeo() { sEl.style.setProperty('--kbB0', '0px'); sEl.style.setProperty('--kbB', KB_H + 'px'); }
 function sKill() { sAnims.forEach(a => a.cancel()); sAnims = []; }
@@ -1534,7 +1534,7 @@ function frame(now) {
   sheet.style.transform = `translate3d(0,${sy.x.toFixed(2)}px,0)`; sheet.style.height = Math.max(0, H - 8 - sy.x) + 'px'; fabBg.style.top = (sy.x - 48).toFixed(1) + 'px';
   const inner = Math.max(0, BAR_TOP - 12 - sy.x);
   selLEl.style.height = inner + 'px';
-  { const q = S.mode === 'form' ? 0 : p, r = 255, g = 255, b2 = 255, al = lerp(.9, 1, Math.max(q, fp)); sheetBg.style.background = `rgba(${r | 0},${g | 0},${b2 | 0},${al.toFixed(3)})`; }
+  { const q = S.mode === 'form' ? 0 : p, r = 255, g = 255, b2 = 255, al = lerp(.9, 1, Math.max(q, fp, clamp(S.jv || 0, 0, 1))); /* opaque while the GPS banner sits behind it */ sheetBg.style.background = `rgba(${r | 0},${g | 0},${b2 | 0},${al.toFixed(3)})`; }
   dock.style.transform = `translate3d(0,${Math.max(0, sy.x - YCOL).toFixed(2)}px,0)`;
   const pV = S.mode === 'form' ? (S.pHold || 0) * (1 - fp) : p;
   mapDim.style.opacity = (pV * .34).toFixed(3);
