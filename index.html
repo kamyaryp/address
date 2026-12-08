@@ -33,6 +33,12 @@ input{font:inherit;color:inherit;border:0;background:none;outline:none;min-width
 svg{display:block}
 i[data-ic]{display:block;width:24px;height:24px;flex:none}
 i[data-ic] svg{width:100%;height:100%}
+/* optical sizing: same 24px box, glyphs scaled so they read as equally big (measured silhouette area, 70% correction —
+   the house is a big solid block, the dumbbell and star are mostly air) */
+svg.ic-homeO{transform:scale(.9)}
+svg.ic-histO{transform:scale(.94)}
+svg.ic-starO{transform:scale(1.03)}
+svg.ic-workO,svg.ic-gymO{transform:scale(1.06)}
 
 /* ---------- frame (board-presentation stage, like the other prototypes) ---------- */
 #phone{position:absolute;left:50%;top:50%;width:390px;height:844px;height:clamp(560px,calc(100vh - 48px),932px);transform:translate(-50%,-50%);border-radius:48px;overflow:hidden;background:var(--ground);transform-origin:50% 50%;isolation:isolate;box-shadow:0 30px 80px rgba(60,50,40,.16)}
@@ -163,7 +169,7 @@ body.mob #homeFrame{top:env(safe-area-inset-top,0px);height:calc(100% - env(safe
 #cpin{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none}
 .cp-shadow{position:absolute;left:-9px;top:2px;width:18px;height:2.6px;border-radius:50%;background:rgba(0,0,0,.24);filter:blur(1.2px);will-change:transform,opacity}
 .cp-x{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#1b1a19;opacity:0;will-change:opacity}
-.cp-ring{position:absolute;left:-30px;top:-12px;width:60px;height:24px;border-radius:50%;border:2px solid var(--brand);opacity:0;will-change:transform,opacity}
+.cp-ring{position:absolute;left:-24px;top:-9px;width:48px;height:18px;border-radius:50%;background:radial-gradient(closest-side,rgba(237,25,68,0) 38%,rgba(237,25,68,.42) 70%,rgba(237,25,68,0) 100%);filter:blur(.8px);opacity:0;will-change:transform,opacity}
 @keyframes ring{0%{opacity:.7;transform:scale(.2)}100%{opacity:0;transform:scale(1.6)}}
 .cp-body{position:absolute;left:-21px;top:-45.9px;width:42px;height:46.2px;transform-origin:21px 45.9px;will-change:transform}
 .cp-body svg{width:42px;height:46.2px}
@@ -399,8 +405,12 @@ body.mob .mg-head{padding-top:max(22px, calc(env(safe-area-inset-top, 0px) + 6px
 .sug:active{transform:scale(.95)}
 .sug.on{border-color:#000;box-shadow:inset 0 0 0 1px #000}
 .sug.on::after{display:none}
+/* «سایر» reveals the free-text title field */
+.tbox-w{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1),opacity .22s,margin-top .32s cubic-bezier(.2,.8,.2,1);margin-top:-8px}
+.tbox-w>.box{min-height:0;overflow:hidden}
+#tfTitle.other .tbox-w{grid-template-rows:1fr;opacity:1;margin-top:0}
 .tic{width:24px;height:24px;flex:none;color:var(--c4);display:flex;align-items:center;justify-content:center;transition:color .2s}
-.tic.has{color:var(--brand)}
+.tic.has{color:#000}   /* neutral — no red icon in the title field */
 .tic i[data-ic]{animation:icPop .4s var(--spring)}
 @keyframes icPop{from{transform:scale(.4);opacity:0}}
 .custom{overflow:hidden;height:0;opacity:0;transition:height .35s var(--ease-out),opacity .25s}
@@ -611,11 +621,10 @@ body.mob .replay:not(.gpsT){left:12px;transform:none}
         <div class="fx fx-a" id="fx1"><div class="tf" id="tfAddr"><span class="tt">نشانی</span><div class="box"><input id="inAddr" inputmode="none" type="text" autocomplete="off"><button class="clr" type="button" id="clrAddr" aria-label="پاک کردن"><i data-ic="x"></i></button></div></div></div>
         <div class="fx fx-a" id="fx2"><div class="tf2">
           <div class="tf" id="tfPlate"><span class="tt">پلاک</span><div class="box"><input id="inPlate" inputmode="none" data-num="1" type="text" placeholder="مثلاً ۱۲" autocomplete="off"></div></div>
-          <div class="tf" id="tfFloor"><span class="tt">طبقه</span><div class="box"><input id="inFloor" inputmode="none" data-num="1" type="text" placeholder="مثلاً ۳" autocomplete="off"></div></div>
-          <div class="tf" id="tfUnit"><span class="tt">واحد</span><div class="box"><input id="inUnit" inputmode="none" data-num="1" type="text" placeholder="مثلاً ۴" autocomplete="off"></div></div>
+          <div class="tf" id="tfFU"><span class="tt">طبقه و واحد</span><div class="box"><input id="inFU" inputmode="none" type="text" placeholder="مثلاً طبقه ۲، واحد ۴" autocomplete="off"></div></div>
         </div></div>
-        <div class="fx fx-a" id="fx3"><div class="tf" id="tfTitle"><span class="tt">عنوان</span><div class="box"><span class="tic" id="tIc"></span><input id="inTitle" inputmode="none" type="text" placeholder="مثلاً خانه، خانهٔ مادربزرگ، باشگاه…" autocomplete="off"><button class="clr" type="button" id="clrTitle" aria-label="پاک کردن عنوان"><i data-ic="x"></i></button></div>
-          <div class="sugs" id="sugs"></div></div></div>
+        <div class="fx fx-a" id="fx3"><div class="tf" id="tfTitle"><span class="tt">عنوان</span><div class="sugs" id="sugs"></div>
+          <div class="tbox-w" id="tBoxW"><div class="box"><span class="tic" id="tIc"></span><input id="inTitle" inputmode="none" type="text" placeholder="عنوان دلخواه، مثلاً خانه مادربزرگ" autocomplete="off"><button class="clr" type="button" id="clrTitle" aria-label="پاک کردن عنوان"><i data-ic="x"></i></button></div></div></div></div>
       </div></div>
     </div>
 
@@ -712,7 +721,8 @@ P.dots = '<path fill="currentColor" d="M13.26 18.02C13.26 18.72 12.69 19.28 12 1
 P.gpsOffF = '<path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M20.55 19.7138C20.4 19.8638 20.21 19.9338 20.02 19.9338C19.83 19.9338 19.64 19.8638 19.49 19.7138L17.23 17.4438C15.34 19.8038 12.93 21.6238 12 21.6238C10.56 21.6238 3.97003 16.2838 3.97003 10.6538C3.97003 8.89375 4.54004 7.20375 5.60004 5.81375L3.44003 3.65375C3.15003 3.36375 3.15003 2.88375 3.44003 2.59375C3.73003 2.30375 4.21004 2.30375 4.50004 2.59375L20.56 18.6538C20.85 18.9438 20.85 19.4237 20.56 19.7138H20.55ZM18.81 13.2238C18.9 13.3238 19.03 13.3738 19.16 13.3738C19.2 13.3738 19.24 13.3738 19.28 13.3638C19.45 13.3238 19.58 13.1938 19.64 13.0338C19.89 12.2538 20.02 11.4638 20.02 10.6738C20.02 6.24375 16.42 2.64375 11.99 2.64375C11.13 2.64375 10.33 2.77375 9.61003 3.02375C9.45003 3.08375 9.33003 3.21375 9.29003 3.38375C9.25003 3.55375 9.30004 3.72375 9.42004 3.85375L18.82 13.2438L18.81 13.2238Z"/>';   // Assets map-pin-slash-fill
 P.hist = '<path fill="currentColor" d="M5.25805 3.81664C7.98105 1.63164 11.723 0.856639 15.264 2.07864C20.737 3.97264 23.647 9.94964 21.754 15.4226C19.871 20.9036 13.895 23.8166 8.41105 21.9216C5.03805 20.7586 2.61605 18.0426 1.72205 14.8106C1.50205 14.0116 1.97005 13.1856 2.76805 12.9646C3.56705 12.7436 4.39305 13.2126 4.61405 14.0106C5.24405 16.2906 6.95005 18.2446 9.39105 19.0856C13.307 20.4386 17.5731 18.3596 18.9191 14.4406C20.271 10.5336 18.191 6.26664 14.285 4.91464C11.79 4.05364 9.17405 4.57964 7.24505 6.07064H7.97305C8.80105 6.07064 9.47305 6.74164 9.47305 7.57064C9.47305 8.39864 8.80105 9.07064 7.97305 9.07064H3.75805C2.92905 9.07064 2.25805 8.39864 2.25805 7.57064V3.33264C2.25805 2.50364 2.92905 1.83264 3.75805 1.83264C4.58605 1.83264 5.25805 2.50364 5.25805 3.33264V3.81664ZM11.504 8.70364C11.504 7.87564 12.176 7.20364 13.004 7.20364C13.832 7.20364 14.504 7.87564 14.504 8.70364V12.8016C14.504 13.3296 14.227 13.8186 13.774 14.0896L10.6 15.9866C9.88805 16.4116 8.96705 16.1796 8.54205 15.4676C8.11705 14.7566 8.34905 13.8356 9.06105 13.4106L11.504 11.9506V8.70364Z"/>';                                                   // blue current-location arrow (the set has none)
 P.grip = '<path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M5 9.25h14M5 14.75h14"/>';
-const ic = n => `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">${P[n] || ''}</svg>`;
+window.__P = P;   // test hook (icon metrics)
+const ic = n => `<svg class="ic-${n}" viewBox="0 0 24 24" fill="none" aria-hidden="true">${P[n] || ''}</svg>`;
 const fillIcons = (root = document) => root.querySelectorAll('i[data-ic]').forEach(e => { if (!e.firstChild) e.innerHTML = ic(e.dataset.ic); });
 const KINDS = { home: { t: 'خانه', ic: 'homeO' }, work: { t: 'محل کار', ic: 'workO' }, heart: { t: 'خانواده', ic: 'starO' }, star: { t: 'دیگر', ic: 'starO' }, gym: { t: 'باشگاه', ic: 'gymO' } };
 const solid = k => String(k || '').replace(/O$/, '');
@@ -936,11 +946,13 @@ const onMap = a => !isHist(a) || !!a.when;
 let S = null;
 const cam = { x: 1200, y: 1200, z: Z0 };
 const zBase = () => JAM ? Z0 * 1.35 : Z0;   // GPS jammed → start a little closer
-const lineOf = (street, plate, unit, floor) => street + '، پلاک ' + fa(plate) + (floor ? '، طبقه ' + fa(floor) : '') + (unit ? '، واحد ' + fa(unit) : '');
+const fuOf = (floor, unit) => [floor ? 'طبقه ' + fa(floor) : '', unit ? 'واحد ' + fa(unit) : ''].filter(Boolean).join('، ');   // sample data → the merged «طبقه و واحد» text
+const lineOf = (street, plate, fu) => street + '، پلاک ' + fa(plate) + (fu ? '، ' + fu : '');
 function prepAddr(a) {
   [a.x, a.y] = toW(a.u, a.v); const g = geocode(a.x, a.y); a.street = g.full; a.dist = g.district;
   if (isHist(a)) a.title = g.short;
-  a.line = lineOf(a.street, a.plate, a.unit, a.floor); return a;
+  if (a.fu == null) a.fu = fuOf(a.floor, a.unit);
+  a.line = lineOf(a.street, a.plate, a.fu); return a;
 }
 
 /* ---------------- items (chip ⇄ row): saved, then history ---------------- */
@@ -1496,41 +1508,51 @@ fillIcons(mgrEl);
 /* ---------------- form (address details sheet) ---------------- */
 // Title is free text. Suggestions sit under the field; nothing is required.
 // With a title the address joins the titled group; without one it's still in «آدرس‌های من» under its street name.
-const SUG = ['home', 'work', 'gym'];
+const SUG = ['home', 'work', 'gym'];   // + «سایر» (free text)
+const TCHIP = k => SUG.find(x => norm(KINDS[x].t) === norm(k || ''));
 const sugsEl = $('#sugs');
-sugsEl.innerHTML = SUG.map(k => `<button class="sug" type="button" data-k="${k}"><i data-ic="${KINDS[k].ic}"></i>${KINDS[k].t}</button>`).join('');
+sugsEl.innerHTML = SUG.map(k => `<button class="sug" type="button" data-k="${k}"><i data-ic="${KINDS[k].ic}"></i>${KINDS[k].t}</button>`).join('') + `<button class="sug" type="button" data-k="other"><i data-ic="starO"></i>سایر</button>`;
 fillIcons(sugsEl);
-const inAddr = $('#inAddr'), inPlate = $('#inPlate'), inFloor = $('#inFloor'), inUnit = $('#inUnit'), inTitle = $('#inTitle'), tIc = $('#tIc');
-[inAddr, inPlate, inFloor, inUnit, inTitle].forEach(el => {
-  el.addEventListener('focus', () => { KB_T = el; setKBMode(el.dataset.num ? 'pad' : false); setPreds(el === inTitle ? SUG.map(k => KINDS[k].t) : []); });
+const inAddr = $('#inAddr'), inPlate = $('#inPlate'), inFU = $('#inFU'), inTitle = $('#inTitle'), tIc = $('#tIc');
+[inAddr, inPlate, inFU, inTitle].forEach(el => {
+  el.addEventListener('focus', () => { KB_T = el; if (modal.classList.contains('kb-on')) setTimeout(formReveal, 60); setKBMode(el.dataset.num ? 'pad' : false); setPreds(el === inFU ? ['طبقه ', 'واحد ', 'همکف'] : []); });
   el.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== KB_T) KB_T = null; }, 0));
 });
 const kindOfTitle = t => { t = norm(t || ''); const k = SUG.find(k => norm(KINDS[k].t) === t); return k || (/باشگاه|ورزش|gym/i.test(t) ? 'gym' : t ? 'star' : ''); };
 let tIcKey = null;
 function syncTitle() {
   const k = kindOfTitle(inTitle.value), icn = k ? KINDS[k].ic : 'pin';
-  sugsEl.querySelectorAll('.sug').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  const on = S && S.tOther ? 'other' : TCHIP(inTitle.value) || '';
+  sugsEl.querySelectorAll('.sug').forEach(b => b.classList.toggle('on', b.dataset.k === on));
+  $('#tfTitle').classList.toggle('other', on === 'other');
   if (tIcKey !== icn) { tIcKey = icn; tIc.innerHTML = `<i data-ic="${icn}">${ic(icn)}</i>`; }
   tIc.classList.toggle('has', !!k);
   $('#clrTitle').style.visibility = inTitle.value ? 'visible' : 'hidden';
 }
-sugsEl.addEventListener('click', e => { const b = e.target.closest('.sug'); if (!b) return; const t = KINDS[b.dataset.k].t; inTitle.value = norm(inTitle.value) === norm(t) ? '' : t; syncTitle(); });
+sugsEl.addEventListener('click', e => {
+  const b = e.target.closest('.sug'); if (!b) return; const k = b.dataset.k;
+  if (k === 'other') {                                   // «سایر»: a free-text title; tap again to drop the title
+    if (S.tOther) { S.tOther = false; inTitle.value = ''; inTitle.blur(); }
+    else { S.tOther = true; if (TCHIP(inTitle.value)) inTitle.value = ''; setTimeout(() => { if (S.tOther) inTitle.focus({ preventScroll: true }); }, 340); /* after the field has opened, so the keyboard scroll sees its real height */ }
+  } else { S.tOther = false; const t = KINDS[k].t; inTitle.value = norm(inTitle.value) === norm(t) ? '' : t; if (document.activeElement === inTitle) inTitle.blur(); }
+  syncTitle(); setTimeout(formRefit, 340);
+});
 inTitle.addEventListener('input', syncTitle);
 $('#clrTitle').addEventListener('click', () => { inTitle.value = ''; syncTitle(); inTitle.focus({ preventScroll: true }); });
 inAddr.addEventListener('input', () => { S.addrEdited = true; });
 $('#clrAddr').addEventListener('click', () => { inAddr.value = ''; S.addrEdited = true; inAddr.focus(); });
-[inPlate, inFloor, inUnit, inAddr, inTitle].forEach(inp => inp.addEventListener('keydown', e => { if (e.key === 'Enter') saveForm(); }));
-[inPlate, inFloor, inUnit].forEach(inp => inp.addEventListener('input', () => { const v = fa(en(inp.value).replace(/[^0-9]/g, '')).slice(0, inp === inFloor ? 3 : 5); if (inp.value !== v) inp.value = v; }));   // digits only — typed, pasted or from the pad
+[inPlate, inFU, inAddr, inTitle].forEach(inp => inp.addEventListener('keydown', e => { if (e.key === 'Enter') saveForm(); }));
+inPlate.addEventListener('input', () => { const v = fa(en(inPlate.value).replace(/[^0-9]/g, '')).slice(0, 5); if (inPlate.value !== v) inPlate.value = v; });   // digits only — typed, pasted or from the pad
 $('#fClose').addEventListener('click', () => { if (S && S.mode === 'form' && !S.busy) closeForm(); });
 const fSubFor = g => g ? `${g.district} · برای دقت بیشتر، نقشه را جابه‌جا کنید` : '';
-const lineOf2 = (street, plate, unit, floor) => street + (plate ? '، پلاک ' + fa(plate) : '') + (floor ? '، طبقه ' + fa(floor) : '') + (unit ? '، واحد ' + fa(unit) : '');
+const lineOf2 = (street, plate, fu) => street + (plate ? '، پلاک ' + fa(plate) : '') + (fu ? '، ' + fu : '');
 // form fields ← a saved address (edit) or the pin's own location (new)
 function fillForm(a) {
   $('#fTitle').textContent = a ? 'ویرایش آدرس' : 'جزئیات آدرس';
   S.addrEdited = !!a; S.loaded = !!a;
   inAddr.value = a ? a.street : (S.geo ? S.geo.full : '');
-  inPlate.value = a && a.plate ? fa(a.plate) : ''; inFloor.value = a && a.floor ? fa(a.floor) : ''; inUnit.value = a && a.unit ? fa(a.unit) : '';
-  inTitle.value = a && !isHist(a) ? a.title : ''; syncTitle();
+  inPlate.value = a && a.plate ? fa(a.plate) : ''; inFU.value = a && a.fu ? a.fu : '';
+  inTitle.value = a && !isHist(a) ? a.title : ''; S.tOther = !!(inTitle.value && !TCHIP(inTitle.value)); syncTitle();
 }
 function flashFields(els) { els.forEach(el => el && el.animate([{ backgroundColor: '#FBECE7' }, { backgroundColor: '#F5F5F5' }], { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)' })); }
 // map moved while the details sheet is open
@@ -1545,7 +1567,7 @@ function formFollow(idx) {
   if (S.formKind === 'edit') {                     // left a saved place → it's a new address again
     S.formKind = 'new'; S.editI = undefined; const keep = !S.loaded;
     $('#fTitle').textContent = 'جزئیات آدرس';
-    if (!keep) { inPlate.value = ''; inFloor.value = ''; inUnit.value = ''; inTitle.value = ''; syncTitle(); }
+    if (!keep) { inPlate.value = ''; inFU.value = ''; inTitle.value = ''; S.tOther = false; syncTitle(); }
     S.loaded = false; ctaState();
   }
   inAddr.value = S.geo ? S.geo.full : ''; S.addrEdited = false;   // نشانی follows the pin, still editable
@@ -1555,8 +1577,14 @@ function formFollow(idx) {
 function formKB(on) {
   if (!S || S.mode !== 'form') return;
   const top = on ? Math.max(54, YFORM - (KB_H - 12)) : YFORM; sy.set(top, 300, 32);
-  if (on && KB_T) setTimeout(() => { const r = KB_T.closest('.tf').getBoundingClientRect(), f = formL.getBoundingClientRect(); if (r.bottom > f.bottom - 8) formL.scrollBy({ top: (r.bottom - f.bottom + 16) / SC, behavior: 'smooth' }); if (r.top < f.top) formL.scrollBy({ top: (r.top - f.top - 8) / SC, behavior: 'smooth' }); }, 320);
+  if (on && KB_T) setTimeout(formReveal, 320);
 }
+function formReveal() {                       // keep the focused field fully above the CTA + keyboard
+  if (!KB_T || S.mode !== 'form') return;
+  const r = KB_T.closest('.tf').getBoundingClientRect(), f = formL.getBoundingClientRect();
+  if (r.bottom > f.bottom - 8) formL.scrollBy({ top: (r.bottom - f.bottom + 16) / SC, behavior: 'smooth' }); if (r.top < f.top) formL.scrollBy({ top: (r.top - f.top - 8) / SC, behavior: 'smooth' });
+}
+function formRefit() { if (!S || S.mode !== 'form') return; YFORM = formY(); formKB(modal.classList.contains('kb-on')); setTimeout(formReveal, 340); }   /* the «سایر» field changed the form's height */
 function formY() { const c = document.querySelector('#formL .f-col'); const h = c ? c.offsetHeight : 556; return Math.max(52, BAR_TOP - 12 - h); }
 function openForm(kind, i) {
   if (S.busy) return;
@@ -1581,10 +1609,10 @@ function closeForm() {
 }
 function dropPin(idx) { const a = ALL()[idx], sp = SPINS.find(p => p.a === a); if (sp) sp.el.animate([{ translate: '0 -26px', scale: '.5', opacity: 0 }, { translate: '0 0', scale: '1', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.34,1.56,.64,1)' }); }
 function makeRec(base) {
-  const plate = en(inPlate.value).replace(/[^0-9]/g, ''), floor = en(inFloor.value).replace(/[^0-9]/g, ''), unit = en(inUnit.value).replace(/[^0-9]/g, '');
+  const plate = en(inPlate.value).replace(/[^0-9]/g, ''), fu = inFU.value.trim();
   const g = S.geo || geocode(cam.x, cam.y);
   const street = inAddr.value.trim() || g.full, t = inTitle.value.trim(), [u, v] = toL(cam.x, cam.y);
-  const rec = Object.assign(base || {}, { u, v, x: cam.x, y: cam.y, plate, floor, unit, street, dist: geocode(cam.x, cam.y).district, line: lineOf2(street, plate, unit, floor) });
+  const rec = Object.assign(base || {}, { u, v, x: cam.x, y: cam.y, plate, fu, street, dist: geocode(cam.x, cam.y).district, line: lineOf2(street, plate, fu) });
   if (t) { rec.title = t; rec.kind = kindOfTitle(t); delete rec.type; }
   else { rec.type = 'hist'; rec.title = g.short; rec.kind = ''; }
   return rec;
@@ -1749,7 +1777,7 @@ function kbAct(k) {
   if (k === 'num') { setKBMode(!KB_NUM); return; }
   if (k === 'go') {
     if (t === sIn) { const first = sRes.querySelector('.s-row:not([data-user])'); if (first) first.click(); return; }
-    const order = [inAddr, inPlate, inFloor, inUnit, inTitle], nx = order[order.indexOf(t) + 1];
+    const order = [inAddr, inPlate, inFU].concat(S && S.tOther ? [inTitle] : []), nx = order[order.indexOf(t) + 1];
     if (nx) nx.focus({ preventScroll: true }); else t.blur();
     return;
   }
@@ -1895,7 +1923,8 @@ function frame(now) {
   let sq = 0; if (L < .3 && lift.v < 0) sq = clamp(-lift.v / 26, 0, 1) * .12;
   if (L < 0) sq = Math.max(sq, clamp(-L * .5, 0, .1));
   ss(cpin.style, 'transform', `translate3d(${W / 2}px,${ay}px,0)`);
-  { const k = (performance.now() - ringT0) / 750; const on = k >= 0 && k < 1, e = on ? EO(k) : 1; ss(cpRing.style, 'opacity', on ? (.7 * (1 - k)).toFixed(3) : '0'); ss(cpRing.style, 'transform', `scale(${on ? lerp(.2, 1.6, e).toFixed(3) : 1})`); } ss(cpin.style, 'opacity', pv);
+  { const k = (performance.now() - ringT0) / 1000; const on = k >= 0 && k < 1, e = on ? 1 - Math.pow(1 - k, 2.4) : 1;   /* soft landing ripple: eases in, swells a little, dissolves */
+    ss(cpRing.style, 'opacity', on ? (.62 * Math.min(1, k / .1) * Math.pow(1 - k, 1.5)).toFixed(3) : '0'); ss(cpRing.style, 'transform', `scale(${on ? lerp(.4, 1.2, e).toFixed(3) : 1})`); } ss(cpin.style, 'opacity', pv);
   ss(cpBody.style, 'transform', `translateY(${(-L * 16).toFixed(2)}px) scale(${1 + sq * .6},${1 - sq})`);
   const Lc = clamp(L, 0, 2);
   ss(cpShadow.style, 'transform', `scale(${1 - .38 * clamp(Lc, 0, 1)})`); ss(cpShadow.style, 'opacity', 1 - .5 * clamp(Lc, 0, 1));
