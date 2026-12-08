@@ -406,10 +406,9 @@ body.mob .mg-head{padding-top:max(22px, calc(env(safe-area-inset-top, 0px) + 6px
 .sug.on{border-color:#000;box-shadow:inset 0 0 0 1px #000}
 .sug.on::after{display:none}
 /* «سایر» reveals the free-text title field */
-.tbox-w{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1),opacity .22s,margin-bottom .32s cubic-bezier(.2,.8,.2,1);margin-bottom:-8px}   /* sits between «عنوان» and the chips */
+.tbox-w{max-height:0;overflow:hidden;opacity:0;transition:max-height .32s cubic-bezier(.2,.8,.2,1),opacity .22s,margin-bottom .32s cubic-bezier(.2,.8,.2,1);margin-bottom:-8px}   /* max-height, not a 0fr grid row: Safari kept the 52px box's height in a 0fr track */   /* sits between «عنوان» and the chips */
 #tfTitle .tic{display:none}   /* the custom title field has no icon */
-.tbox-w>.box{min-height:0;overflow:hidden}
-#tfTitle.other .tbox-w{grid-template-rows:1fr;opacity:1;margin-bottom:4px}
+#tfTitle.other .tbox-w{max-height:72px;opacity:1;margin-bottom:4px}
 .tic{width:24px;height:24px;flex:none;color:var(--c4);display:flex;align-items:center;justify-content:center;transition:color .2s}
 .tic.has{color:#000}   /* neutral — no red icon in the title field */
 .tic i[data-ic]{animation:icPop .4s var(--spring)}
