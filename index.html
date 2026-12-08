@@ -169,7 +169,7 @@ body.mob #homeFrame{top:env(safe-area-inset-top,0px);height:calc(100% - env(safe
 #cpin{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none}
 .cp-shadow{position:absolute;left:-9px;top:2px;width:18px;height:2.6px;border-radius:50%;background:rgba(0,0,0,.24);filter:blur(1.2px);will-change:transform,opacity}
 .cp-x{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#1b1a19;opacity:0;will-change:opacity}
-.cp-ring{position:absolute;left:-24px;top:-9px;width:48px;height:18px;border-radius:50%;background:radial-gradient(closest-side,rgba(237,25,68,0) 38%,rgba(237,25,68,.42) 70%,rgba(237,25,68,0) 100%);filter:blur(.8px);opacity:0;will-change:transform,opacity}
+.cp-ring{position:absolute;left:-24px;top:-9px;width:48px;height:18px;border-radius:50%;background:radial-gradient(closest-side,rgba(237,25,68,0) 40%,rgba(237,25,68,.7) 72%,rgba(237,25,68,0) 100%);filter:blur(.6px);opacity:0;will-change:transform,opacity}
 @keyframes ring{0%{opacity:.7;transform:scale(.2)}100%{opacity:0;transform:scale(1.6)}}
 .cp-body{position:absolute;left:-21px;top:-45.9px;width:42px;height:46.2px;transform-origin:21px 45.9px;will-change:transform}
 .cp-body svg{width:42px;height:46.2px}
@@ -1113,7 +1113,7 @@ function settle() {
 }
 function land(idx) {
   S.moving = false; S.sel = idx;
-  lift.set(0, 640, 19);
+  lift.set(0, 980, 33);   /* light drop: quick, one small bounce */
   ringT0 = performance.now();
   S.geoPending = true; pb.classList.add('loading'); ctaState();
   setPinIcon(idx >= 0 ? iconOf(ALL()[idx]) : '');
@@ -1336,7 +1336,7 @@ function openModal() {
   csS.snap(0); if (ai >= 0) { ensureChipVisible(ai); csS.snap(csS.t); }
   sy.snap(YCOL); ls = 0; lsS.snap(0); formS.snap(0);
   S.entT0 = 0;
-  setTimeout(() => lift.set(0, 420, 26), 240);        // the pin lands once the page is mostly open
+  setTimeout(() => lift.set(0, 620, 30), 240);        // the pin lands once the page is mostly open
   setTimeout(() => { ringT0 = performance.now(); }, 470);
   setTimeout(() => { bs.set(1, 380, 24); S.busy = false; }, 520);
   gpsCard.classList.remove('on'); if (JAM) setTimeout(() => { if (JAM && S.mode !== 'closed') gpsCard.classList.add('on'); }, 820);
@@ -1920,11 +1920,11 @@ function frame(now) {
   ss(mapDim.style, 'opacity', (pV * .34).toFixed(3));
   // pin
   const L = lift.x, pv = 1 - clamp(pV * 1.6, 0, 1);
-  let sq = 0; if (L < .3 && lift.v < 0) sq = clamp(-lift.v / 26, 0, 1) * .12;
-  if (L < 0) sq = Math.max(sq, clamp(-L * .5, 0, .1));
+  let sq = 0; if (L < .3 && lift.v < 0) sq = clamp(-lift.v / 30, 0, 1) * .045;   /* a hint of squash, not a heavy thud */
+  if (L < 0) sq = Math.max(sq, clamp(-L * .35, 0, .04));
   ss(cpin.style, 'transform', `translate3d(${W / 2}px,${ay}px,0)`);
   { const k = (performance.now() - ringT0) / 1000; const on = k >= 0 && k < 1, e = on ? 1 - Math.pow(1 - k, 2.4) : 1;   /* soft landing ripple: eases in, swells a little, dissolves */
-    ss(cpRing.style, 'opacity', on ? (.62 * Math.min(1, k / .1) * Math.pow(1 - k, 1.5)).toFixed(3) : '0'); ss(cpRing.style, 'transform', `scale(${on ? lerp(.4, 1.2, e).toFixed(3) : 1})`); } ss(cpin.style, 'opacity', pv);
+    ss(cpRing.style, 'opacity', on ? (.9 * Math.min(1, k / .08) * Math.pow(1 - k, 1.35)).toFixed(3) : '0'); ss(cpRing.style, 'transform', `scale(${on ? lerp(.4, 1.3, e).toFixed(3) : 1})`); } ss(cpin.style, 'opacity', pv);
   ss(cpBody.style, 'transform', `translateY(${(-L * 16).toFixed(2)}px) scale(${1 + sq * .6},${1 - sq})`);
   const Lc = clamp(L, 0, 2);
   ss(cpShadow.style, 'transform', `scale(${1 - .38 * clamp(Lc, 0, 1)})`); ss(cpShadow.style, 'opacity', 1 - .5 * clamp(Lc, 0, 1));
