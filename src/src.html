@@ -294,7 +294,8 @@ body.mob #homeFrame{top:env(safe-area-inset-top,0px);height:calc(100% - env(safe
 .s-chip.mgr:active{transform:scale(.95)}
 .mgr-chip:active{background:#F5F5F5}
 .mgr-chip i[data-ic],.mgr-chip svg,.s-chip.mgr svg{width:18px;height:18px;flex:none;color:#525252}
-.s-chip.mgr{padding:0 12px 0 14px}
+.s-chip.mgr{height:44px;padding:0 16px;gap:8px;font-size:15px;line-height:24px}
+.s-chip.mgr svg{width:20px!important;height:20px!important}
 .s-chip.mgr::after{display:none}
 #mgr{position:absolute;inset:0;z-index:36;background:#fff;display:flex;flex-direction:column;visibility:hidden;overflow:hidden}
 #mgr.on{visibility:visible}
@@ -308,7 +309,7 @@ body.mob .mg-head{padding-top:max(22px, calc(env(safe-area-inset-top, 0px) + 6px
 .mg-sec h3{font-weight:700;font-size:15px;line-height:24px}
 .mg-sec small{font-size:12px;line-height:18px;color:var(--c3);margin-right:auto}
 .mg-list{position:relative}
-.mg-row{position:relative;display:flex;align-items:center;gap:12px;height:72px;padding:0 20px 0 6px;background:#fff;cursor:pointer;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.mg-row{position:relative;display:flex;align-items:center;gap:12px;height:72px;padding:0 6px;background:#fff;cursor:pointer;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
 .mg-row::after{content:"";position:absolute;left:20px;right:20px;bottom:0;height:.5px;background:#DAD7D3}
 .mg-row:last-child::after{display:none}
 .mg-row .ri{flex:none;width:44px;height:44px;border-radius:999px;background:#F5F5F5;border:1px solid #EFEEEB;display:flex;align-items:center;justify-content:center}
@@ -317,6 +318,7 @@ body.mob .mg-head{padding-top:max(22px, calc(env(safe-area-inset-top, 0px) + 6px
 .mg-row .rt{flex:1;min-width:0;display:flex;flex-direction:column}
 .mg-row .rt b{font-weight:700;font-size:15px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mg-row .rt span{font-size:13px;line-height:20px;color:var(--c3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mg-g{margin-left:-6px}   /* the grip sits right of the icon, a little closer to it */
 .mg-m,.mg-g{flex:none;width:40px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--c2)}
 .mg-m svg,.mg-g svg{width:24px;height:24px}
 .mg-m:active,.mg-m.on{background:#F0F0F0}
@@ -404,6 +406,7 @@ body.mob .f-col{padding-top:max(22px, calc(env(safe-area-inset-top, 0px) + 6px))
 .sugs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:4px -16px 0;padding:0 16px;justify-content:flex-start;-webkit-mask-image:linear-gradient(to right,rgba(0,0,0,.12) 0,#000 64px);mask-image:linear-gradient(to right,rgba(0,0,0,.12) 0,#000 64px)}   /* one row, like the card chips */
 .sugs::-webkit-scrollbar{display:none}
 .sug{flex:none}
+.sug[hidden]{display:none}
 .sug{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:0;height:44px;min-width:80px;padding:0 8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border-2);font-weight:500;font-size:15px;line-height:24px;white-space:nowrap;transition:transform .4s var(--spring),border-color .2s,box-shadow .2s}
 .sug .t{padding:0 8px}
 .sug::after{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:var(--inner-light);pointer-events:none}
@@ -493,16 +496,17 @@ body.mob .replay:not(.gpsT){left:12px;transform:none}
 #search .s-box input::placeholder{color:var(--c3)}
 #sRes{position:absolute;top:0;left:0;right:0;bottom:var(--kbB,381px);overflow-y:auto;overscroll-behavior:contain;padding:110px 0 20px;scrollbar-width:none;transition:bottom .46s cubic-bezier(.32,.72,0,1)}
 #sRes::-webkit-scrollbar{display:none}
-.s-chips{display:flex;gap:12px;padding:0 12px;overflow-x:auto;scrollbar-width:none;margin-bottom:24px}
+.s-chips{display:flex;gap:6px;padding:0 12px;overflow-x:auto;scrollbar-width:none;margin-bottom:24px}
 .s-chips::-webkit-scrollbar{display:none}
-.s-chip{position:relative;flex:none;display:flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border-2);font-weight:500;font-size:13px;line-height:20px;white-space:nowrap;transition:transform .35s var(--spring)}
+.s-chip{position:relative;flex:none;display:flex;align-items:center;height:44px;min-width:80px;padding:0 16px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border-2);font-weight:500;font-size:15px;line-height:24px;white-space:nowrap;transition:transform .35s var(--spring)}
 .s-chip::after{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:var(--inner-light);pointer-events:none}
 .s-chip:active{transform:scale(.95)}
-.s-addr{gap:8px}
-.s-chip.addr{gap:6px;padding:0 6px;justify-content:flex-start}
-.s-chip.addr .ci{flex:none;width:20px;height:20px;display:flex}
-.s-chip.addr .ci svg{width:20px;height:20px}
-.s-chip.addr .ts{font-weight:400;color:#737373;margin-right:-2px}
+.s-addr{gap:6px}
+.s-chip.addr{gap:0;padding:0 8px 0 16px;justify-content:flex-start}
+.s-chip.addr .tn{padding-right:8px}
+.s-chip.addr .ci{flex:none;width:24px;height:24px;display:flex}
+.s-chip.addr .ci svg{width:24px;height:24px}
+.s-chip.addr .ts{font-weight:400;color:#737373;padding-right:4px}
 .s-chip.addr.sel{border-color:#000;box-shadow:inset 0 0 0 1px #000}
 .s-chip.addr.sel::after{display:none}
 .s-list{display:flex;flex-direction:column;gap:16px}
@@ -519,7 +523,7 @@ body.mob .replay:not(.gpsT){left:12px;transform:none}
 .s-row .rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .s-row .rt b{display:block;font-weight:500;font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .s-row .rt b mark{background:none;color:inherit;font-weight:700}
-.s-row .rt span{display:block;font-weight:500;font-size:11px;line-height:16px;color:var(--c3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-row .rt span{display:block;font-weight:500;font-size:13px;line-height:20px;color:var(--c3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .s-row .re{font-weight:500;font-size:11px;color:var(--c3);white-space:nowrap}
 .s-div{height:.5px;background:var(--border-terra-2);margin:0 16px}
 .s-h{padding:4px 16px 0;font-weight:700;font-size:13px;line-height:20px;color:#737373}

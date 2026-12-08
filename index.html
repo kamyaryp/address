@@ -294,7 +294,8 @@ body.mob #homeFrame{top:env(safe-area-inset-top,0px);height:calc(100% - env(safe
 .s-chip.mgr:active{transform:scale(.95)}
 .mgr-chip:active{background:#F5F5F5}
 .mgr-chip i[data-ic],.mgr-chip svg,.s-chip.mgr svg{width:18px;height:18px;flex:none;color:#525252}
-.s-chip.mgr{padding:0 12px 0 14px}
+.s-chip.mgr{height:44px;padding:0 16px;gap:8px;font-size:15px;line-height:24px}
+.s-chip.mgr svg{width:20px!important;height:20px!important}
 .s-chip.mgr::after{display:none}
 #mgr{position:absolute;inset:0;z-index:36;background:#fff;display:flex;flex-direction:column;visibility:hidden;overflow:hidden}
 #mgr.on{visibility:visible}
@@ -308,7 +309,7 @@ body.mob .mg-head{padding-top:max(22px, calc(env(safe-area-inset-top, 0px) + 6px
 .mg-sec h3{font-weight:700;font-size:15px;line-height:24px}
 .mg-sec small{font-size:12px;line-height:18px;color:var(--c3);margin-right:auto}
 .mg-list{position:relative}
-.mg-row{position:relative;display:flex;align-items:center;gap:12px;height:72px;padding:0 20px 0 6px;background:#fff;cursor:pointer;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.mg-row{position:relative;display:flex;align-items:center;gap:12px;height:72px;padding:0 6px;background:#fff;cursor:pointer;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
 .mg-row::after{content:"";position:absolute;left:20px;right:20px;bottom:0;height:.5px;background:#DAD7D3}
 .mg-row:last-child::after{display:none}
 .mg-row .ri{flex:none;width:44px;height:44px;border-radius:999px;background:#F5F5F5;border:1px solid #EFEEEB;display:flex;align-items:center;justify-content:center}
@@ -317,6 +318,7 @@ body.mob .mg-head{padding-top:max(22px, calc(env(safe-area-inset-top, 0px) + 6px
 .mg-row .rt{flex:1;min-width:0;display:flex;flex-direction:column}
 .mg-row .rt b{font-weight:700;font-size:15px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mg-row .rt span{font-size:13px;line-height:20px;color:var(--c3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mg-g{margin-left:-6px}   /* the grip sits right of the icon, a little closer to it */
 .mg-m,.mg-g{flex:none;width:40px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--c2)}
 .mg-m svg,.mg-g svg{width:24px;height:24px}
 .mg-m:active,.mg-m.on{background:#F0F0F0}
@@ -404,6 +406,7 @@ body.mob .f-col{padding-top:max(22px, calc(env(safe-area-inset-top, 0px) + 6px))
 .sugs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:4px -16px 0;padding:0 16px;justify-content:flex-start;-webkit-mask-image:linear-gradient(to right,rgba(0,0,0,.12) 0,#000 64px);mask-image:linear-gradient(to right,rgba(0,0,0,.12) 0,#000 64px)}   /* one row, like the card chips */
 .sugs::-webkit-scrollbar{display:none}
 .sug{flex:none}
+.sug[hidden]{display:none}
 .sug{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:0;height:44px;min-width:80px;padding:0 8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border-2);font-weight:500;font-size:15px;line-height:24px;white-space:nowrap;transition:transform .4s var(--spring),border-color .2s,box-shadow .2s}
 .sug .t{padding:0 8px}
 .sug::after{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:var(--inner-light);pointer-events:none}
@@ -493,16 +496,17 @@ body.mob .replay:not(.gpsT){left:12px;transform:none}
 #search .s-box input::placeholder{color:var(--c3)}
 #sRes{position:absolute;top:0;left:0;right:0;bottom:var(--kbB,381px);overflow-y:auto;overscroll-behavior:contain;padding:110px 0 20px;scrollbar-width:none;transition:bottom .46s cubic-bezier(.32,.72,0,1)}
 #sRes::-webkit-scrollbar{display:none}
-.s-chips{display:flex;gap:12px;padding:0 12px;overflow-x:auto;scrollbar-width:none;margin-bottom:24px}
+.s-chips{display:flex;gap:6px;padding:0 12px;overflow-x:auto;scrollbar-width:none;margin-bottom:24px}
 .s-chips::-webkit-scrollbar{display:none}
-.s-chip{position:relative;flex:none;display:flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border-2);font-weight:500;font-size:13px;line-height:20px;white-space:nowrap;transition:transform .35s var(--spring)}
+.s-chip{position:relative;flex:none;display:flex;align-items:center;height:44px;min-width:80px;padding:0 16px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border-2);font-weight:500;font-size:15px;line-height:24px;white-space:nowrap;transition:transform .35s var(--spring)}
 .s-chip::after{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:var(--inner-light);pointer-events:none}
 .s-chip:active{transform:scale(.95)}
-.s-addr{gap:8px}
-.s-chip.addr{gap:6px;padding:0 6px;justify-content:flex-start}
-.s-chip.addr .ci{flex:none;width:20px;height:20px;display:flex}
-.s-chip.addr .ci svg{width:20px;height:20px}
-.s-chip.addr .ts{font-weight:400;color:#737373;margin-right:-2px}
+.s-addr{gap:6px}
+.s-chip.addr{gap:0;padding:0 8px 0 16px;justify-content:flex-start}
+.s-chip.addr .tn{padding-right:8px}
+.s-chip.addr .ci{flex:none;width:24px;height:24px;display:flex}
+.s-chip.addr .ci svg{width:24px;height:24px}
+.s-chip.addr .ts{font-weight:400;color:#737373;padding-right:4px}
 .s-chip.addr.sel{border-color:#000;box-shadow:inset 0 0 0 1px #000}
 .s-chip.addr.sel::after{display:none}
 .s-list{display:flex;flex-direction:column;gap:16px}
@@ -519,7 +523,7 @@ body.mob .replay:not(.gpsT){left:12px;transform:none}
 .s-row .rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .s-row .rt b{display:block;font-weight:500;font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .s-row .rt b mark{background:none;color:inherit;font-weight:700}
-.s-row .rt span{display:block;font-weight:500;font-size:11px;line-height:16px;color:var(--c3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-row .rt span{display:block;font-weight:500;font-size:13px;line-height:20px;color:var(--c3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .s-row .re{font-weight:500;font-size:11px;color:var(--c3);white-space:nowrap}
 .s-div{height:.5px;background:var(--border-terra-2);margin:0 16px}
 .s-h{padding:4px 16px 0;font-weight:700;font-size:13px;line-height:20px;color:#737373}
@@ -995,8 +999,9 @@ function buildItems(flip) {
   old.forEach(o => { [o.ox, o.oy, o.sc, o.pr].forEach(s => { const k = SPRINGS.indexOf(s); if (k >= 0) SPRINGS.splice(k, 1); }); });
 }
 const chipAcc = i => { let acc = 0; for (let j = 0; j < i; j++) acc += ITEMS[j].w + CHIP_G; return acc; };
-const chipsTotal = () => ITEMS.length ? chipAcc(ITEMS.length - 1) + ITEMS[ITEMS.length - 1].w : 0;
-const MGR_T = 'مدیریت آدرس‌ها';
+const chipsTotal = () => { const n = Math.min(ITEMS.length, CHIP_MAX); return n ? chipAcc(n - 1) + ITEMS[n - 1].w : 0; };
+const MGR_T = 'آدرس‌های من';
+const CHIP_MAX = 5;   /* the card (and the search) show at most 5 address chips; «آدرس‌های من» has them all */
 const mgrW = () => measure(MGR_T, '500 15px Digikala') + 20 + 8 + 32 + 2;
 const hasMgr = () => ADDR.length > 0;   // nothing saved → no manage chip
 const maxCS = () => Math.max(0, chipsTotal() + (hasMgr() ? CHIP_G + mgrW() : 0) - (CW - 24));
@@ -1022,7 +1027,7 @@ function rectFor(i) {
   const a = cl01((T - (n - 1 - i) * 6) / 100);                                   // row drops out (fast)
   const b = cl01((T - 50 - i * 22) / 380);                                       // chip pops in, overlapping
   if (a < 1 && b <= 0) { const r = rowRect(i); return { ...r, q: 1, e: 1, f: 1 - eOut(a), s: 1, dy: eOut(a) * 14 }; }
-  return { ...chipRect(i), q: 0, e: 0, f: cl01(b * 2.4), s: .7 + .3 * eBack(b), dy: 0 };
+  return { ...chipRect(i), q: 0, e: 0, f: i < CHIP_MAX ? cl01(b * 2.4) : 0, s: .7 + .3 * eBack(b), dy: 0 };
 }
 function curP() { if (!S) return 0; if (S.mode === 'form') return S.pHold || 0; if (S.mode !== 'select' || S.fromForm) return 0; return clamp((YCOL - sy.x) / (YCOL - YEXP), 0, 1); }
 
@@ -1411,8 +1416,8 @@ const MG_H = 72;
 function renderMgr() {
   const row = (a, saved) => {
     const i = ALL().indexOf(a), sub = isHist(a) && a.when ? `آخرین ارسال ${a.when} · ${a.line}` : a.line;
-    return `<div class="mg-row${S && S.sel === i ? ' sel' : ''}" data-id="${a.id}"><span class="ri">${ic(iconOf(a))}</span><span class="rt"><b></b><span></span></span>`
-      + `<button class="mg-m" type="button" aria-label="گزینه‌ها">${ic('dots')}</button>${saved ? `<span class="mg-g" aria-label="جابه‌جایی">${ic('grip')}</span>` : ''}</div>`;
+    return `<div class="mg-row${S && S.sel === i ? ' sel' : ''}" data-id="${a.id}">${saved ? `<span class="mg-g" aria-label="جابه‌جایی">${ic('grip')}</span>` : ''}<span class="ri">${ic(iconOf(a))}</span><span class="rt"><b></b><span></span></span>`
+      + `<button class="mg-m" type="button" aria-label="گزینه‌ها">${ic('dots')}</button></div>`;
   };
   const L = ALL();
   const h = L.length ? `<div class="mg-list" id="mgSaved">${L.map(a => row(a, true)).join('')}</div>` : `<div class="mg-empty">هنوز آدرسی ندارید.<br>با «افزودن آدرس جدید» اولین آدرس را بسازید.</div>`;
@@ -1530,7 +1535,8 @@ let tIcKey = null;
 function syncTitle() {
   const k = kindOfTitle(inTitle.value), icn = k ? KINDS[k].ic : 'pin';
   const on = S && S.tOther ? 'other' : TCHIP(inTitle.value) || '';
-  sugsEl.querySelectorAll('.sug').forEach(b => b.classList.toggle('on', b.dataset.k === on));
+  const gym = on === 'other' || on === 'gym';   /* باشگاه isn't offered at first: once «سایر» is tapped it takes «سایر»'s place */
+  sugsEl.querySelectorAll('.sug').forEach(b => { b.classList.toggle('on', b.dataset.k === on); b.hidden = b.dataset.k === 'gym' ? !gym : b.dataset.k === 'other' ? gym : false; });
   $('#tfTitle').classList.toggle('other', on === 'other');
   if (tIcKey !== icn) { tIcKey = icn; tIc.innerHTML = `<i data-ic="${icn}">${ic(icn)}</i>`; }
   tIc.classList.toggle('has', !!k);
@@ -1728,7 +1734,7 @@ function renderResults(q) {
   const L = ALL(); let preds = [];
   if (!q) {
     // the card's own chips travel up with the search box and stay as the first row
-    h += `<div class="s-chips s-addr">${L.map((a, i) => `<button class="s-chip addr${S.sel === i ? ' sel' : ''}" type="button" data-saved="${i}" style="width:${ITEMS[i] ? ITEMS[i].w : 120}px"><span class="ci">${ic(iconOf(a))}</span><span class="tn">${a.title}</span><span class="ts"> (${distOf(a)})</span></button>`).join('')}${hasMgr() ? `<button class="s-chip mgr" type="button" data-mgr="1">${ic('pencil')}${MGR_T}</button>` : ''}</div><div class="s-list">`;
+    h += `<div class="s-chips s-addr">${L.slice(0, CHIP_MAX).map((a, i) => `<button class="s-chip addr${S.sel === i ? ' sel' : ''}" type="button" data-saved="${i}" style="width:${ITEMS[i] ? ITEMS[i].w : 120}px"><span class="ci">${ic(iconOf(a))}</span><span class="tn">${a.title}</span><span class="ts"> (${distOf(a)})</span></button>`).join('')}${hasMgr() ? `<button class="s-chip mgr" type="button" data-mgr="1">${ic('pencil')}${MGR_T}</button>` : ''}</div><div class="s-list">`;
     h += JAM ? row('gpsOff', 'موقعیت فعلی من', 'در دسترس نیست · اختلال در GPS', 'data-user="1" style="opacity:.55"', 0) : row('nav', 'موقعیت فعلی من', 'استفاده از GPS', 'data-user="1"', 'blue');
     L.forEach((a, i) => { if (a.when) h += row(iconOf(a), a.title, `آخرین ارسال ${a.when} · ${a.line}`, `data-saved="${i}"`, 0); });   // saved ones are the chips above
     h += `</div>`; preds = RECENT.slice(0, 3);
@@ -1966,7 +1972,7 @@ function frame(now) {
   ss(addRow.style, 'top', (addRowY() - ls) + 'px');
   const mcs = maxCS(); { const fa_ = S.lm ? 1 : clamp(1 - (mcs - csS.x) / 64, 0, 1); /* fade relaxes as the row reaches its end */ const mk = S.lm ? `linear-gradient(to bottom, transparent ${ROW_TOP - 12}px, #000 ${ROW_TOP + 4}px)` /* list scrolls under the header, not over it */ : `linear-gradient(to right, rgba(0,0,0,${(.12 + .88 * fa_).toFixed(2)}) 0, #000 64px)`; if (itemsL._mk !== mk) { itemsL._mk = mk; ss(itemsL.style, 'webkitMaskImage', itemsL.style.maskImage = mk); } }
   if (!sg && (csS.t < 0 || csS.t > mcs)) csS.set(clamp(csS.t, 0, mcs), 260, 30);
-  { const show = hasMgr() && !S.lm && S.mode === 'select', w = mgrW(), lf = ITEMS.length ? rectFor(ITEMS.length - 1).f : 1;
+  { const show = hasMgr() && !S.lm && S.mode === 'select', w = mgrW(), lf = ITEMS.length ? rectFor(Math.min(ITEMS.length, CHIP_MAX) - 1).f : 1;
     ss(mgrChip.style, 'transform', `translate3d(${(CW - 12 - chipsTotal() - (ITEMS.length ? CHIP_G : 0) + csS.x - w).toFixed(1)}px,${CH_TOP}px,0)`);
     ss(mgrChip.style, 'width', w + 'px'); ss(mgrChip.style, 'opacity', show ? (lf * clamp(1 - p * 6, 0, 1)).toFixed(3) : '0'); ss(mgrChip.style, 'pointerEvents', show && p < .1 ? 'auto' : 'none'); }
   ITEMS.forEach((it, i) => {

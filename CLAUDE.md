@@ -77,19 +77,21 @@ node flow7.js                        # each test prints [] (= no page errors) at
   - history = clock-arrow-counterclockwise (regular weight).
   - Optical sizing in the same 24 px box (`svg.ic-homeO` .9, `ic-histO` .94, `ic-starO` 1.03, `ic-workO`/`ic-gymO` 1.06).
 - **Picker card (collapsed):**
-  - grabber → search field (address shown as placeholder text) → chips (title + «(neighbourhood)», single line, left fade that relaxes at the row end) → «مدیریت آدرس‌ها» chip at the very end (only when something is saved) → CTA «ارسال به این آدرس».
+  - grabber → search field (address shown as placeholder text) → chips (title + «(neighbourhood)», single line, left fade that relaxes at the row end) → «آدرس‌های من» chip at the very end (only when something is saved) → CTA «ارسال به این آدرس».
+  - Chips follow Figma «Chip» medium (node 922:18552): 44 px tall, min 80, 15 px text, 24 px icon, 6 px apart, 24 px above the CTA. The search sheet's chips and the form's title chips use the same size.
+  - **At most 5 address chips** (`CHIP_MAX`) in the card and in the search; «آدرس‌های من» lists them all.
   - With no addresses at all, the search sits 16 px above the CTA.
 - **Dragging or wheeling the card up opens the expanded search**, same as tapping the field. There's no expanding list any more.
-- **«آدرس‌های من»** is a full-page sheet opened only from «مدیریت آدرس‌ها»:
+- **«آدرس‌های من»** is a full-page sheet opened only from the «آدرس‌های من» chip:
   - one single list (saved + past deliveries together, no sections, no hint text);
-  - drag handle = two horizontal lines → reorder;
+  - drag handle = two horizontal lines, on the right of the row's icon → reorder;
   - ⋮ → ویرایش (returns to the list) / حذف (toast with undo);
   - tapping a row selects it on the map;
   - footer «افزودن آدرس جدید».
-- **Address details sheet** (follows the map: panning refills نشانی):
+- **Address details sheet** is **full page** (the card grows to the phone's edges):
   - **پلاک:** digits only, with a phone-style number pad; non-digits are stripped.
-  - **«طبقه و واحد»:** one free-text field.
-  - **عنوان:** chips خانه / محل کار / باشگاه / «سایر». «سایر» reveals a free-text field between the «عنوان» label and the chips, with no icon. Tapping the selected chip clears it.
+  - **طبقه** and **واحد:** two separate free-text fields, in one row with پلاک.
+  - **عنوان:** chips خانه / محل کار / «سایر». Tapping «سایر» reveals a free-text field between the «عنوان» label and the chips (no icon), and **باشگاه takes «سایر»'s place**. Tapping the selected chip clears it.
   - **Nothing is required.**
 - **Shared in-app keyboard** (`#kb`): the real inputs are `inputmode="none"`, so the phone's own keyboard never opens. The keyboard only shows when the search sheet is really up, or a form field has focus.
 - **Motion:**
@@ -140,6 +142,6 @@ node flow7.js                        # each test prints [] (= no page errors) at
   - `setModalLive` must stay defined right after `let morphA = [];`.
   - `homeTitle` is declared once, near the top.
 - `ic(name)` returns a bare `<svg class="ic-name">`, so size it with `svg` selectors, not `i[data-ic]`.
-- **The «مدیریت آدرس‌ها» chip** must not have a CSS `transition` on `transform`. Its transform is written every frame, and a running transition swallowed taps.
+- **The «آدرس‌های من» chip** (`.mgr-chip`) must not have a CSS `transition` on `transform`. Its transform is written every frame, and a running transition swallowed taps.
 - **Never use `touch-action:none` on `body`** (it kills native scrolling in the form and search).
 - **Never rely on same-origin access, localStorage or cookies:** doclib runs the page with an opaque origin.

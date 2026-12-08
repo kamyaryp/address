@@ -327,8 +327,9 @@ function buildItems(flip) {
   old.forEach(o => { [o.ox, o.oy, o.sc, o.pr].forEach(s => { const k = SPRINGS.indexOf(s); if (k >= 0) SPRINGS.splice(k, 1); }); });
 }
 const chipAcc = i => { let acc = 0; for (let j = 0; j < i; j++) acc += ITEMS[j].w + CHIP_G; return acc; };
-const chipsTotal = () => ITEMS.length ? chipAcc(ITEMS.length - 1) + ITEMS[ITEMS.length - 1].w : 0;
-const MGR_T = 'مدیریت آدرس‌ها';
+const chipsTotal = () => { const n = Math.min(ITEMS.length, CHIP_MAX); return n ? chipAcc(n - 1) + ITEMS[n - 1].w : 0; };
+const MGR_T = 'آدرس‌های من';
+const CHIP_MAX = 5;   /* the card (and the search) show at most 5 address chips; «آدرس‌های من» has them all */
 const mgrW = () => measure(MGR_T, '500 15px Digikala') + 20 + 8 + 32 + 2;
 const hasMgr = () => ADDR.length > 0;   // nothing saved → no manage chip
 const maxCS = () => Math.max(0, chipsTotal() + (hasMgr() ? CHIP_G + mgrW() : 0) - (CW - 24));
@@ -354,7 +355,7 @@ function rectFor(i) {
   const a = cl01((T - (n - 1 - i) * 6) / 100);                                   // row drops out (fast)
   const b = cl01((T - 50 - i * 22) / 380);                                       // chip pops in, overlapping
   if (a < 1 && b <= 0) { const r = rowRect(i); return { ...r, q: 1, e: 1, f: 1 - eOut(a), s: 1, dy: eOut(a) * 14 }; }
-  return { ...chipRect(i), q: 0, e: 0, f: cl01(b * 2.4), s: .7 + .3 * eBack(b), dy: 0 };
+  return { ...chipRect(i), q: 0, e: 0, f: i < CHIP_MAX ? cl01(b * 2.4) : 0, s: .7 + .3 * eBack(b), dy: 0 };
 }
 function curP() { if (!S) return 0; if (S.mode === 'form') return S.pHold || 0; if (S.mode !== 'select' || S.fromForm) return 0; return clamp((YCOL - sy.x) / (YCOL - YEXP), 0, 1); }
 
@@ -743,8 +744,8 @@ const MG_H = 72;
 function renderMgr() {
   const row = (a, saved) => {
     const i = ALL().indexOf(a), sub = isHist(a) && a.when ? `آخرین ارسال ${a.when} · ${a.line}` : a.line;
-    return `<div class="mg-row${S && S.sel === i ? ' sel' : ''}" data-id="${a.id}"><span class="ri">${ic(iconOf(a))}</span><span class="rt"><b></b><span></span></span>`
-      + `<button class="mg-m" type="button" aria-label="گزینه‌ها">${ic('dots')}</button>${saved ? `<span class="mg-g" aria-label="جابه‌جایی">${ic('grip')}</span>` : ''}</div>`;
+    return `<div class="mg-row${S && S.sel === i ? ' sel' : ''}" data-id="${a.id}">${saved ? `<span class="mg-g" aria-label="جابه‌جایی">${ic('grip')}</span>` : ''}<span class="ri">${ic(iconOf(a))}</span><span class="rt"><b></b><span></span></span>`
+      + `<button class="mg-m" type="button" aria-label="گزینه‌ها">${ic('dots')}</button></div>`;
   };
   const L = ALL();
   const h = L.length ? `<div class="mg-list" id="mgSaved">${L.map(a => row(a, true)).join('')}</div>` : `<div class="mg-empty">هنوز آدرسی ندارید.<br>با «افزودن آدرس جدید» اولین آدرس را بسازید.</div>`;
@@ -862,7 +863,8 @@ let tIcKey = null;
 function syncTitle() {
   const k = kindOfTitle(inTitle.value), icn = k ? KINDS[k].ic : 'pin';
   const on = S && S.tOther ? 'other' : TCHIP(inTitle.value) || '';
-  sugsEl.querySelectorAll('.sug').forEach(b => b.classList.toggle('on', b.dataset.k === on));
+  const gym = on === 'other' || on === 'gym';   /* باشگاه isn't offered at first: once «سایر» is tapped it takes «سایر»'s place */
+  sugsEl.querySelectorAll('.sug').forEach(b => { b.classList.toggle('on', b.dataset.k === on); b.hidden = b.dataset.k === 'gym' ? !gym : b.dataset.k === 'other' ? gym : false; });
   $('#tfTitle').classList.toggle('other', on === 'other');
   if (tIcKey !== icn) { tIcKey = icn; tIc.innerHTML = `<i data-ic="${icn}">${ic(icn)}</i>`; }
   tIc.classList.toggle('has', !!k);
@@ -1060,7 +1062,7 @@ function renderResults(q) {
   const L = ALL(); let preds = [];
   if (!q) {
     // the card's own chips travel up with the search box and stay as the first row
-    h += `<div class="s-chips s-addr">${L.map((a, i) => `<button class="s-chip addr${S.sel === i ? ' sel' : ''}" type="button" data-saved="${i}" style="width:${ITEMS[i] ? ITEMS[i].w : 120}px"><span class="ci">${ic(iconOf(a))}</span><span class="tn">${a.title}</span><span class="ts"> (${distOf(a)})</span></button>`).join('')}${hasMgr() ? `<button class="s-chip mgr" type="button" data-mgr="1">${ic('pencil')}${MGR_T}</button>` : ''}</div><div class="s-list">`;
+    h += `<div class="s-chips s-addr">${L.slice(0, CHIP_MAX).map((a, i) => `<button class="s-chip addr${S.sel === i ? ' sel' : ''}" type="button" data-saved="${i}" style="width:${ITEMS[i] ? ITEMS[i].w : 120}px"><span class="ci">${ic(iconOf(a))}</span><span class="tn">${a.title}</span><span class="ts"> (${distOf(a)})</span></button>`).join('')}${hasMgr() ? `<button class="s-chip mgr" type="button" data-mgr="1">${ic('pencil')}${MGR_T}</button>` : ''}</div><div class="s-list">`;
     h += JAM ? row('gpsOff', 'موقعیت فعلی من', 'در دسترس نیست · اختلال در GPS', 'data-user="1" style="opacity:.55"', 0) : row('nav', 'موقعیت فعلی من', 'استفاده از GPS', 'data-user="1"', 'blue');
     L.forEach((a, i) => { if (a.when) h += row(iconOf(a), a.title, `آخرین ارسال ${a.when} · ${a.line}`, `data-saved="${i}"`, 0); });   // saved ones are the chips above
     h += `</div>`; preds = RECENT.slice(0, 3);
@@ -1298,7 +1300,7 @@ function frame(now) {
   ss(addRow.style, 'top', (addRowY() - ls) + 'px');
   const mcs = maxCS(); { const fa_ = S.lm ? 1 : clamp(1 - (mcs - csS.x) / 64, 0, 1); /* fade relaxes as the row reaches its end */ const mk = S.lm ? `linear-gradient(to bottom, transparent ${ROW_TOP - 12}px, #000 ${ROW_TOP + 4}px)` /* list scrolls under the header, not over it */ : `linear-gradient(to right, rgba(0,0,0,${(.12 + .88 * fa_).toFixed(2)}) 0, #000 64px)`; if (itemsL._mk !== mk) { itemsL._mk = mk; ss(itemsL.style, 'webkitMaskImage', itemsL.style.maskImage = mk); } }
   if (!sg && (csS.t < 0 || csS.t > mcs)) csS.set(clamp(csS.t, 0, mcs), 260, 30);
-  { const show = hasMgr() && !S.lm && S.mode === 'select', w = mgrW(), lf = ITEMS.length ? rectFor(ITEMS.length - 1).f : 1;
+  { const show = hasMgr() && !S.lm && S.mode === 'select', w = mgrW(), lf = ITEMS.length ? rectFor(Math.min(ITEMS.length, CHIP_MAX) - 1).f : 1;
     ss(mgrChip.style, 'transform', `translate3d(${(CW - 12 - chipsTotal() - (ITEMS.length ? CHIP_G : 0) + csS.x - w).toFixed(1)}px,${CH_TOP}px,0)`);
     ss(mgrChip.style, 'width', w + 'px'); ss(mgrChip.style, 'opacity', show ? (lf * clamp(1 - p * 6, 0, 1)).toFixed(3) : '0'); ss(mgrChip.style, 'pointerEvents', show && p < .1 ? 'auto' : 'none'); }
   ITEMS.forEach((it, i) => {
