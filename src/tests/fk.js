@@ -12,7 +12,7 @@ const {chromium}=require('playwright');
  await p.click('#inPlate'); await p.waitForTimeout(900); console.log('form focus', JSON.stringify(await kb())); await ph.screenshot({path:'fk2.png'});
  await p.click('#kbRows .k[data-k="۱"]'); await p.click('#kbRows .k[data-k="۲"]'); console.log('plate=', await p.inputValue('#inPlate'));
  await p.click('#kbRows .k[data-k="go"]'); await p.waitForTimeout(300); console.log('active', await p.evaluate(()=>document.activeElement.id));
- await p.click('#inTitle'); await p.waitForTimeout(500); await p.click('#kbRows .k[data-k="ب"]'); console.log('title=', await p.inputValue('#inTitle'));
+ await p.click('#sugs .sug[data-k="other"]'); await p.waitForTimeout(600); await p.click('#inTitle'); await p.waitForTimeout(500);   /* the title field only shows under «سایر» */ await p.click('#kbRows .k[data-k="ب"]'); console.log('title=', await p.inputValue('#inTitle'));
  await ph.screenshot({path:'fk3.png'});
  await p.evaluate(()=>document.activeElement.blur()); await p.waitForTimeout(900); console.log('blurred', JSON.stringify(await kb()));
  console.log(JSON.stringify(errs)); await b.close();

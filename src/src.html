@@ -275,7 +275,7 @@ body.mob #homeFrame{top:env(safe-area-inset-top,0px);height:calc(100% - env(safe
 .it.rowsel .it-act{opacity:1}
 .it.rowsel .it-icbg{background:#000;border-color:#000}
 .it-ic i[data-ic]{position:absolute;left:50%;top:50%;margin:-12px 0 0 -12px}
-.it-t{position:absolute;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;line-height:20px;font-weight:500}
+.it-t{position:absolute;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;line-height:24px;font-weight:500}
 .it-t .ts{font-weight:400;color:#737373}
 .it-s{display:none;position:absolute;font-size:11px;line-height:16px;color:#737373;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .it-a{position:absolute;font-size:13px;line-height:20px;color:#737373;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -288,6 +288,8 @@ body.mob #homeFrame{top:env(safe-area-inset-top,0px);height:calc(100% - env(safe
 #rowMenu.on{opacity:1;transform:none;pointer-events:auto}
 /* ---- «مدیریت آدرس‌ها»: chip at the end of the saved chips, and the full-page manager (v39) ---- */
 .mgr-chip,.s-chip.mgr{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 14px;border-radius:999px;background:#fff;border:1px dashed #C9C6C1;color:#3D3D3D;font-weight:500;font-size:13px;line-height:20px;white-space:nowrap;cursor:pointer}
+.mgr-chip{height:44px;padding:0 16px;gap:8px;font-size:15px;line-height:24px}   /* same size as the address chips (Figma «Chip», medium) */
+.mgr-chip i[data-ic],.mgr-chip svg{width:20px!important;height:20px!important}
 .mgr-chip{position:absolute;left:0;top:0;pointer-events:auto}   /* no transform transition: its transform is written every frame, and a running transition swallowed taps */
 .s-chip.mgr:active{transform:scale(.95)}
 .mgr-chip:active{background:#F5F5F5}
@@ -354,7 +356,8 @@ body.mob .mg-head{padding-top:max(22px, calc(env(safe-area-inset-top, 0px) + 6px
 #formL{position:absolute;left:0;right:0;top:0;opacity:0;pointer-events:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
 #formL::-webkit-scrollbar{display:none}
 #modal.form #formL{pointer-events:auto}
-.f-col{display:flex;flex-direction:column;gap:14px;padding:22px 0 4px}
+.f-col{display:flex;flex-direction:column;gap:14px;padding:52px 0 16px}   /* full page: the header clears the status bar */
+body.mob .f-col{padding-top:max(22px, calc(env(safe-area-inset-top, 0px) + 6px))}
 .f-h{padding:0 16px 2px}
 .f-top{display:flex;align-items:center;gap:12px;min-height:44px}
 .f-top h2{flex:1;min-width:0;font-weight:700;font-size:19px;line-height:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -377,7 +380,7 @@ body.mob .mg-head{padding-top:max(22px, calc(env(safe-area-inset-top, 0px) + 6px
 .tf .box .clr{width:20px;height:20px;color:var(--c4);flex:none}
 .shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97)}
 @keyframes shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-5px)}40%,60%{transform:translateX(5px)}}
-.tf2{display:flex;gap:12px}
+.tf2{display:flex;gap:8px}
 .tf2 .tf{flex:1;min-width:0}
 .chips{display:flex;gap:8px;flex-wrap:nowrap}
 .chips .chip{flex:1;min-width:0;padding:0 6px}
@@ -398,10 +401,13 @@ body.mob .mg-head{padding-top:max(22px, calc(env(safe-area-inset-top, 0px) + 6px
 .del:active{background:rgba(237,25,68,.06)}
 #toast.has-act{pointer-events:auto}
 #toastAct{margin-right:8px;padding:0 4px;height:28px;font-weight:700;font-size:13px;color:#FF8FA6}
-.sugs{display:flex;gap:8px;flex-wrap:wrap;padding:0;margin-top:4px;justify-content:flex-start}
-.sug{position:relative;display:inline-flex;align-items:center;gap:2px;height:32px;min-width:72px;padding:0 10px 0 12px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border-2);font-weight:500;font-size:13px;line-height:20px;transition:transform .4s var(--spring),border-color .2s,box-shadow .2s}
+.sugs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:4px -16px 0;padding:0 16px;justify-content:flex-start;-webkit-mask-image:linear-gradient(to right,rgba(0,0,0,.12) 0,#000 64px);mask-image:linear-gradient(to right,rgba(0,0,0,.12) 0,#000 64px)}   /* one row, like the card chips */
+.sugs::-webkit-scrollbar{display:none}
+.sug{flex:none}
+.sug{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:0;height:44px;min-width:80px;padding:0 8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border-2);font-weight:500;font-size:15px;line-height:24px;white-space:nowrap;transition:transform .4s var(--spring),border-color .2s,box-shadow .2s}
+.sug .t{padding:0 8px}
 .sug::after{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:var(--inner-light);pointer-events:none}
-.sug i[data-ic]{width:20px;height:20px}
+.sug i[data-ic]{width:24px;height:24px;flex:none}
 .sug:active{transform:scale(.95)}
 .sug.on{border-color:#000;box-shadow:inset 0 0 0 1px #000}
 .sug.on::after{display:none}
@@ -621,7 +627,8 @@ body.mob .replay:not(.gpsT){left:12px;transform:none}
         <div class="fx fx-a" id="fx1"><div class="tf" id="tfAddr"><span class="tt">نشانی</span><div class="box"><input id="inAddr" inputmode="none" type="text" autocomplete="off"><button class="clr" type="button" id="clrAddr" aria-label="پاک کردن"><i data-ic="x"></i></button></div></div></div>
         <div class="fx fx-a" id="fx2"><div class="tf2">
           <div class="tf" id="tfPlate"><span class="tt">پلاک</span><div class="box"><input id="inPlate" inputmode="none" data-num="1" type="text" placeholder="مثلاً ۱۲" autocomplete="off"></div></div>
-          <div class="tf" id="tfFU"><span class="tt">طبقه و واحد</span><div class="box"><input id="inFU" inputmode="none" type="text" placeholder="مثلاً طبقه ۲، واحد ۴" autocomplete="off"></div></div>
+          <div class="tf" id="tfFloor"><span class="tt">طبقه</span><div class="box"><input id="inFloor" inputmode="none" type="text" placeholder="مثلاً ۲" autocomplete="off"></div></div>
+          <div class="tf" id="tfUnit"><span class="tt">واحد</span><div class="box"><input id="inUnit" inputmode="none" type="text" placeholder="مثلاً ۴" autocomplete="off"></div></div>
         </div></div>
         <div class="fx fx-a" id="fx3"><div class="tf" id="tfTitle"><span class="tt">عنوان</span><div class="tbox-w" id="tBoxW"><div class="box"><span class="tic" id="tIc"></span><input id="inTitle" inputmode="none" type="text" placeholder="عنوان دلخواه، مثلاً خانه مادربزرگ" autocomplete="off"><button class="clr" type="button" id="clrTitle" aria-label="پاک کردن عنوان"><i data-ic="x"></i></button></div></div>
           <div class="sugs" id="sugs"></div></div></div>

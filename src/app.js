@@ -208,8 +208,8 @@ const locBtn = $('#locBtn'), hintEl = $('#hint'), toastEl = $('#toast'), formL =
 
 /* ---------------- geometry ---------------- */
 let W = 390, H = 844, SC = 1;
-const DOCK = 90, NAVB = 116, CH_TOP = 110, CARD_H = 32, ROW_TOP = 104, ROW_H = 76, ROW_P = 76, Z0 = .7, ZMIN = .5, ZMAX = 2.4;
-const colY = () => H - 72 - (ITEMS.length ? CH_TOP + CARD_H + 16 : 42 + 52 + 16);   // no chips → search sits 16px above the CTA
+const DOCK = 90, NAVB = 116, CH_TOP = 110, CARD_H = 44, CHIP_G = 6, ROW_TOP = 104, ROW_H = 76, ROW_P = 76, Z0 = .7, ZMIN = .5, ZMAX = 2.4;
+const colY = () => H - 72 - (ITEMS.length ? CH_TOP + CARD_H + 24 : 42 + 52 + 16);   // no chips → search sits 16px above the CTA
 let YCOL = 590, YEXP = 124, YFORM = 284, BAR_TOP = 772, CW = 374;
 let SB = 0, PHONE_R = 48, IS_MOB = false;   // home-indicator inset on phones; the frame's corner radius (concentric with the 40px card at 8px)
 function safeBottom() { const d = document.createElement('div'); d.style.cssText = 'position:fixed;bottom:0;height:0;padding-bottom:env(safe-area-inset-bottom)'; document.body.appendChild(d); const v = parseFloat(getComputedStyle(d).paddingBottom) || 0; d.remove(); return v; }
@@ -285,7 +285,7 @@ const onMap = a => !isHist(a) || !!a.when;
 let S = null;
 const cam = { x: 1200, y: 1200, z: Z0 };
 const zBase = () => JAM ? Z0 * 1.35 : Z0;   // GPS jammed → start a little closer
-const fuOf = (floor, unit) => [floor ? 'طبقه ' + fa(floor) : '', unit ? 'واحد ' + fa(unit) : ''].filter(Boolean).join('، ');   // sample data → the merged «طبقه و واحد» text
+const fuOf = (floor, unit) => [floor ? 'طبقه ' + fa(floor) : '', unit ? 'واحد ' + fa(unit) : ''].filter(Boolean).join('، ');   // «طبقه ۲، واحد ۴» in the address line
 const lineOf = (street, plate, fu) => street + '، پلاک ' + fa(plate) + (fu ? '، ' + fu : '');
 function prepAddr(a) {
   [a.x, a.y] = toW(a.u, a.v); const g = geocode(a.x, a.y); a.street = g.full; a.dist = g.district;
@@ -298,7 +298,7 @@ function prepAddr(a) {
 const mctx = document.createElement('canvas').getContext('2d');
 const measure = (t, f = '500 13px Digikala') => { mctx.font = f; return Math.ceil(mctx.measureText(t).width); };
 const distOf = a => a.dist || (a.dist = geocode(a.x, a.y).district);          // short summary: the neighbourhood
-const chipW = a => Math.max(72, measure(a.title) + measure(` (${distOf(a)})`, '400 13px Digikala') + 46);
+const chipW = a => Math.max(80, measure(a.title, '500 15px Digikala') + measure(` (${distOf(a)})`, '400 15px Digikala') + 58);   /* 8 + icon 24 + 8 | text | 8 + 8, plus the border */
 let ITEMS = [];
 const nS = () => ADDR.length;
 function buildItems(flip) {
@@ -326,12 +326,12 @@ function buildItems(flip) {
   if (flip) { const p = curP(); ITEMS.forEach((it, i) => { const r = rectFor(i, p); if (it.flipFrom) { it.ox.snap(it.flipFrom.x - r.x); it.oy.snap(it.flipFrom.y - r.y); it.ox.set(0); it.oy.set(0); } if (it.born) { it.sc.snap(.35); it.sc.set(1, 380, 16); } }); }
   old.forEach(o => { [o.ox, o.oy, o.sc, o.pr].forEach(s => { const k = SPRINGS.indexOf(s); if (k >= 0) SPRINGS.splice(k, 1); }); });
 }
-const chipAcc = i => { let acc = 0; for (let j = 0; j < i; j++) acc += ITEMS[j].w + 8; return acc; };
+const chipAcc = i => { let acc = 0; for (let j = 0; j < i; j++) acc += ITEMS[j].w + CHIP_G; return acc; };
 const chipsTotal = () => ITEMS.length ? chipAcc(ITEMS.length - 1) + ITEMS[ITEMS.length - 1].w : 0;
 const MGR_T = 'مدیریت آدرس‌ها';
-const mgrW = () => measure(MGR_T) + 18 + 6 + 26 + 2;
+const mgrW = () => measure(MGR_T, '500 15px Digikala') + 20 + 8 + 32 + 2;
 const hasMgr = () => ADDR.length > 0;   // nothing saved → no manage chip
-const maxCS = () => Math.max(0, chipsTotal() + (hasMgr() ? 8 + mgrW() : 0) - (CW - 24));
+const maxCS = () => Math.max(0, chipsTotal() + (hasMgr() ? CHIP_G + mgrW() : 0) - (CW - 24));
 const addRowY = () => ROW_TOP + ITEMS.length * ROW_P;
 // chips ⇄ list is a state swap with choreographed pops (S.lm flips at a drag threshold, S.lmT = when):
 //   → list:  the search pops out and the title pops in; the chips pop out right→left, then the rows rise in from below, top first.
@@ -850,11 +850,11 @@ fillIcons(mgrEl);
 const SUG = ['home', 'work', 'gym'];   // + «سایر» (free text)
 const TCHIP = k => SUG.find(x => norm(KINDS[x].t) === norm(k || ''));
 const sugsEl = $('#sugs');
-sugsEl.innerHTML = SUG.map(k => `<button class="sug" type="button" data-k="${k}"><i data-ic="${KINDS[k].ic}"></i>${KINDS[k].t}</button>`).join('') + `<button class="sug" type="button" data-k="other"><i data-ic="starO"></i>سایر</button>`;
+sugsEl.innerHTML = SUG.map(k => `<button class="sug" type="button" data-k="${k}"><i data-ic="${KINDS[k].ic}"></i><span class="t">${KINDS[k].t}</span></button>`).join('') + `<button class="sug" type="button" data-k="other"><i data-ic="starO"></i><span class="t">سایر</span></button>`;
 fillIcons(sugsEl);
-const inAddr = $('#inAddr'), inPlate = $('#inPlate'), inFU = $('#inFU'), inTitle = $('#inTitle'), tIc = $('#tIc');
-[inAddr, inPlate, inFU, inTitle].forEach(el => {
-  el.addEventListener('focus', () => { KB_T = el; if (modal.classList.contains('kb-on')) setTimeout(formReveal, 60); setKBMode(el.dataset.num ? 'pad' : false); setPreds(el === inFU ? ['طبقه ', 'واحد ', 'همکف'] : []); });
+const inAddr = $('#inAddr'), inPlate = $('#inPlate'), inFloor = $('#inFloor'), inUnit = $('#inUnit'), inTitle = $('#inTitle'), tIc = $('#tIc');
+[inAddr, inPlate, inFloor, inUnit, inTitle].forEach(el => {
+  el.addEventListener('focus', () => { KB_T = el; if (modal.classList.contains('kb-on')) setTimeout(formReveal, 60); setKBMode(el.dataset.num ? 'pad' : false); setPreds(el === inFloor ? ['همکف', 'زیرزمین'] : []); });
   el.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== KB_T) KB_T = null; }, 0));
 });
 const kindOfTitle = t => { t = norm(t || ''); const k = SUG.find(k => norm(KINDS[k].t) === t); return k || (/باشگاه|ورزش|gym/i.test(t) ? 'gym' : t ? 'star' : ''); };
@@ -880,7 +880,7 @@ inTitle.addEventListener('input', syncTitle);
 $('#clrTitle').addEventListener('click', () => { inTitle.value = ''; syncTitle(); inTitle.focus({ preventScroll: true }); });
 inAddr.addEventListener('input', () => { S.addrEdited = true; });
 $('#clrAddr').addEventListener('click', () => { inAddr.value = ''; S.addrEdited = true; inAddr.focus(); });
-[inPlate, inFU, inAddr, inTitle].forEach(inp => inp.addEventListener('keydown', e => { if (e.key === 'Enter') saveForm(); }));
+[inPlate, inFloor, inUnit, inAddr, inTitle].forEach(inp => inp.addEventListener('keydown', e => { if (e.key === 'Enter') saveForm(); }));
 inPlate.addEventListener('input', () => { const v = fa(en(inPlate.value).replace(/[^0-9]/g, '')).slice(0, 5); if (inPlate.value !== v) inPlate.value = v; });   // digits only — typed, pasted or from the pad
 $('#fClose').addEventListener('click', () => { if (S && S.mode === 'form' && !S.busy) closeForm(); });
 const fSubFor = g => g ? `${g.district} · برای دقت بیشتر، نقشه را جابه‌جا کنید` : '';
@@ -890,7 +890,7 @@ function fillForm(a) {
   $('#fTitle').textContent = a ? 'ویرایش آدرس' : 'جزئیات آدرس';
   S.addrEdited = !!a; S.loaded = !!a;
   inAddr.value = a ? a.street : (S.geo ? S.geo.full : '');
-  inPlate.value = a && a.plate ? fa(a.plate) : ''; inFU.value = a && a.fu ? a.fu : '';
+  inPlate.value = a && a.plate ? fa(a.plate) : ''; inFloor.value = a && a.floor != null && a.floor !== '' ? fa(a.floor) : ''; inUnit.value = a && a.unit != null && a.unit !== '' ? fa(a.unit) : '';
   inTitle.value = a && !isHist(a) ? a.title : ''; S.tOther = !!(inTitle.value && !TCHIP(inTitle.value)); syncTitle();
 }
 function flashFields(els) { els.forEach(el => el && el.animate([{ backgroundColor: '#FBECE7' }, { backgroundColor: '#F5F5F5' }], { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)' })); }
@@ -906,7 +906,7 @@ function formFollow(idx) {
   if (S.formKind === 'edit') {                     // left a saved place → it's a new address again
     S.formKind = 'new'; S.editI = undefined; const keep = !S.loaded;
     $('#fTitle').textContent = 'جزئیات آدرس';
-    if (!keep) { inPlate.value = ''; inFU.value = ''; inTitle.value = ''; S.tOther = false; syncTitle(); }
+    if (!keep) { inPlate.value = ''; inFloor.value = ''; inUnit.value = ''; inTitle.value = ''; S.tOther = false; syncTitle(); }
     S.loaded = false; ctaState();
   }
   inAddr.value = S.geo ? S.geo.full : ''; S.addrEdited = false;   // نشانی follows the pin, still editable
@@ -915,7 +915,7 @@ function formFollow(idx) {
 // form + keyboard: the sheet rises so the focused field stays visible, the CTA rides on top of the keyboard
 function formKB(on) {
   if (!S || S.mode !== 'form') return;
-  const top = on ? Math.max(54, YFORM - (KB_H - 12)) : YFORM; sy.set(top, 300, 32);
+  sy.set(YFORM, 300, 32);   /* full page already: the form area shrinks above the keyboard instead */
   if (on && KB_T) setTimeout(formReveal, 320);
 }
 function formReveal() {                       // keep the focused field fully above the CTA + keyboard
@@ -924,7 +924,7 @@ function formReveal() {                       // keep the focused field fully ab
   if (r.bottom > f.bottom - 8) formL.scrollBy({ top: (r.bottom - f.bottom + 16) / SC, behavior: 'smooth' }); if (r.top < f.top) formL.scrollBy({ top: (r.top - f.top - 8) / SC, behavior: 'smooth' });
 }
 function formRefit() { if (!S || S.mode !== 'form') return; YFORM = formY(); formKB(modal.classList.contains('kb-on')); setTimeout(formReveal, 340); }   /* the «سایر» field changed the form's height */
-function formY() { const c = document.querySelector('#formL .f-col'); const h = c ? c.offsetHeight : 556; return Math.max(52, BAR_TOP - 12 - h); }
+function formY() { return 0; }   /* the details sheet is full page */
 function openForm(kind, i) {
   if (S.busy) return;
   const a = kind === 'edit' ? ALL()[i] : null;
@@ -949,10 +949,10 @@ function closeForm() {
 }
 function dropPin(idx) { const a = ALL()[idx], sp = SPINS.find(p => p.a === a); if (sp) sp.el.animate([{ translate: '0 -26px', scale: '.5', opacity: 0 }, { translate: '0 0', scale: '1', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.34,1.56,.64,1)' }); }
 function makeRec(base) {
-  const plate = en(inPlate.value).replace(/[^0-9]/g, ''), fu = inFU.value.trim();
+  const plate = en(inPlate.value).replace(/[^0-9]/g, ''), floor = inFloor.value.trim(), unit = inUnit.value.trim(), fu = fuOf(floor, unit);
   const g = S.geo || geocode(cam.x, cam.y);
   const street = inAddr.value.trim() || g.full, t = inTitle.value.trim(), [u, v] = toL(cam.x, cam.y);
-  const rec = Object.assign(base || {}, { u, v, x: cam.x, y: cam.y, plate, fu, street, dist: geocode(cam.x, cam.y).district, line: lineOf2(street, plate, fu) });
+  const rec = Object.assign(base || {}, { u, v, x: cam.x, y: cam.y, plate, floor, unit, fu, street, dist: geocode(cam.x, cam.y).district, line: lineOf2(street, plate, fu) });
   if (t) { rec.title = t; rec.kind = kindOfTitle(t); delete rec.type; }
   else { rec.type = 'hist'; rec.title = g.short; rec.kind = ''; }
   return rec;
@@ -1117,7 +1117,7 @@ function kbAct(k) {
   if (k === 'num') { setKBMode(!KB_NUM); return; }
   if (k === 'go') {
     if (t === sIn) { const first = sRes.querySelector('.s-row:not([data-user])'); if (first) first.click(); return; }
-    const order = [inAddr, inPlate, inFU].concat(S && S.tOther ? [inTitle] : []), nx = order[order.indexOf(t) + 1];
+    const order = [inAddr, inPlate, inFloor, inUnit].concat(S && S.tOther ? [inTitle] : []), nx = order[order.indexOf(t) + 1];
     if (nx) nx.focus({ preventScroll: true }); else t.blur();
     return;
   }
@@ -1226,6 +1226,7 @@ sRes.addEventListener('click', e => {
 /* ---------------- render loop ---------------- */
 let lastT = performance.now(), lastMapT = '', liveUntil = 0, wasLive = false;
 const fxEls = [...document.querySelectorAll('.fx-a')];
+const cGrab = document.querySelector('#sheet > .grab');
 // write a style only when it changed — the loop runs every frame and unchanged writes still cost style/layer work
 const ss = (st, k, v) => { const c = st.__c || (st.__c = {}); if (c[k] !== v) { c[k] = v; st[k] = v; } };
 function frame(now) {
@@ -1255,6 +1256,7 @@ function frame(now) {
   const inner = Math.max(0, BAR_TOP - 12 - sy.x - kbL.x);
   ss(selLEl.style, 'height', inner + 'px');
   { const q = S.mode === 'form' ? 0 : p, r = 255, g = 255, b2 = 255, al = lerp(IS_MOB ? .97 : .94, 1, Math.max(q, fp, clamp(S.jv || 0, 0, 1))); cardA = al; /* opaque while the GPS banner sits behind it */ ss(sheetBg.style, 'opacity', al.toFixed(3)); }
+  { const k = clamp(fp, 0, 1), o = (-8 * k).toFixed(2) + 'px'; ss(sheetBg.style, 'left', o); ss(sheetBg.style, 'right', o); ss(sheetBg.style, 'bottom', o); ss(sheetBg.style, 'borderRadius', lerp(40, PHONE_R, k).toFixed(2) + 'px'); ss(cGrab.style, 'opacity', (1 - clamp(k * 2, 0, 1)).toFixed(3)); }   /* details sheet: the card grows to the phone's edges */
   ss(dock.style, 'transform', `translate3d(0,${(Math.max(0, sy.x - YCOL) - kbL.x).toFixed(2)}px,0)`);
   const pV = S.mode === 'form' ? (S.pHold || 0) * (1 - fp) : p;
   ss(mapDim.style, 'opacity', (pV * .34).toFixed(3));
@@ -1297,7 +1299,7 @@ function frame(now) {
   const mcs = maxCS(); { const fa_ = S.lm ? 1 : clamp(1 - (mcs - csS.x) / 64, 0, 1); /* fade relaxes as the row reaches its end */ const mk = S.lm ? `linear-gradient(to bottom, transparent ${ROW_TOP - 12}px, #000 ${ROW_TOP + 4}px)` /* list scrolls under the header, not over it */ : `linear-gradient(to right, rgba(0,0,0,${(.12 + .88 * fa_).toFixed(2)}) 0, #000 64px)`; if (itemsL._mk !== mk) { itemsL._mk = mk; ss(itemsL.style, 'webkitMaskImage', itemsL.style.maskImage = mk); } }
   if (!sg && (csS.t < 0 || csS.t > mcs)) csS.set(clamp(csS.t, 0, mcs), 260, 30);
   { const show = hasMgr() && !S.lm && S.mode === 'select', w = mgrW(), lf = ITEMS.length ? rectFor(ITEMS.length - 1).f : 1;
-    ss(mgrChip.style, 'transform', `translate3d(${(CW - 12 - chipsTotal() - (ITEMS.length ? 8 : 0) + csS.x - w).toFixed(1)}px,${CH_TOP}px,0)`);
+    ss(mgrChip.style, 'transform', `translate3d(${(CW - 12 - chipsTotal() - (ITEMS.length ? CHIP_G : 0) + csS.x - w).toFixed(1)}px,${CH_TOP}px,0)`);
     ss(mgrChip.style, 'width', w + 'px'); ss(mgrChip.style, 'opacity', show ? (lf * clamp(1 - p * 6, 0, 1)).toFixed(3) : '0'); ss(mgrChip.style, 'pointerEvents', show && p < .1 ? 'auto' : 'none'); }
   ITEMS.forEach((it, i) => {
     const r = rectFor(i), e = r.e;
@@ -1305,7 +1307,7 @@ function frame(now) {
     it.last = { x, y, w: r.w, h: r.h };
     const st = it.el.style;
     ss(st, 'left', x.toFixed(2) + 'px'); ss(st, 'top', y.toFixed(2) + 'px'); ss(st, 'width', r.w.toFixed(2) + 'px'); ss(st, 'height', r.h.toFixed(2) + 'px');
-    ss(st, 'borderRadius', lerp(16, 20, e).toFixed(2) + 'px');
+    ss(st, 'borderRadius', lerp(22, 20, e).toFixed(2) + 'px');
     const en_ = entK(i + 1), s = it.sc.x * it.pr.x;
     ss(st, 'transform', `translateY(${((1 - en_) * 18).toFixed(2)}px) scale(${(s * r.s).toFixed(4)})`);
     ss(st, 'opacity', (en_ * clamp(it.sc.x * 1.4 - .3, 0, 1) * r.f).toFixed(3)); ss(st, 'pointerEvents', r.f < .3 ? 'none' : '');
@@ -1315,11 +1317,11 @@ function frame(now) {
     it.el.classList.toggle('sel', on);
     it.el.classList.toggle('rowsel', on && e === 1);
     ss(it.dv.style, 'right', '4px'); ss(it.dv.style, 'opacity', sstep(.5, 1, r.q) * (i === n - 1 || on || S.sel === i + 1 ? 0 : 1));
-    const isz = lerp(20, 44, e), gsz = lerp(20, 24, e), icx = r.w - lerp(16, 26, e), icy = lerp(16, ROW_H / 2, e);
+    const isz = lerp(24, 44, e), gsz = 24, icx = r.w - lerp(20, 26, e), icy = lerp(CARD_H / 2, ROW_H / 2, e);
     ss(it.icw.style, 'width', it.icw.style.height = isz + 'px'); ss(it.icw.style, 'left', (icx - isz / 2) + 'px'); ss(it.icw.style, 'top', (icy - isz / 2) + 'px');
     if (it._g !== gsz) { it._g = gsz; ss(it.gl.style, 'width', it.gl.style.height = gsz + 'px'); ss(it.gl.style, 'margin', (-gsz / 2) + 'px 0 0 ' + (-gsz / 2) + 'px'); }
     ss(it.icbg.style, 'opacity', e); ss(it.icw.style, 'color', on && e === 1 ? '#fff' : '#000');
-    ss(it.t.style, 'right', lerp(32, 60, e) + 'px'); ss(it.t.style, 'left', lerp(10, 44, e) + 'px'); ss(it.t.style, 'top', lerp(6, 14, e) + 'px'); ss(it.t.style, 'fontWeight', Math.round(lerp(500, 700, e))); ss(it.ts.style, 'opacity', 1 - sstep(0, .35, r.q)); ss(it.t.style, 'fontSize', lerp(13, 15, e) + 'px'); ss(it.t.style, 'lineHeight', lerp(20, 24, e) + 'px');
+    ss(it.t.style, 'right', lerp(40, 60, e) + 'px'); ss(it.t.style, 'left', lerp(16, 44, e) + 'px'); ss(it.t.style, 'top', lerp(10, 14, e) + 'px'); ss(it.t.style, 'fontWeight', Math.round(lerp(500, 700, e))); ss(it.ts.style, 'opacity', 1 - sstep(0, .35, r.q)); 
     
     const ae = sstep(.45, 1, r.q); ss(it.ad.style, 'right', '60px'); ss(it.ad.style, 'left', '44px'); ss(it.ad.style, 'top', (42 + (1 - ae) * 8) + 'px'); ss(it.ad.style, 'opacity', ae);
     const eo = sstep(.6, 1, r.q), ept = r.q > .9 ? 'auto' : 'none';
