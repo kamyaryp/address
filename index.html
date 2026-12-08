@@ -406,9 +406,10 @@ body.mob .mg-head{padding-top:max(22px, calc(env(safe-area-inset-top, 0px) + 6px
 .sug.on{border-color:#000;box-shadow:inset 0 0 0 1px #000}
 .sug.on::after{display:none}
 /* «سایر» reveals the free-text title field */
-.tbox-w{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1),opacity .22s,margin-top .32s cubic-bezier(.2,.8,.2,1);margin-top:-8px}
+.tbox-w{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1),opacity .22s,margin-bottom .32s cubic-bezier(.2,.8,.2,1);margin-bottom:-8px}   /* sits between «عنوان» and the chips */
+#tfTitle .tic{display:none}   /* the custom title field has no icon */
 .tbox-w>.box{min-height:0;overflow:hidden}
-#tfTitle.other .tbox-w{grid-template-rows:1fr;opacity:1;margin-top:0}
+#tfTitle.other .tbox-w{grid-template-rows:1fr;opacity:1;margin-bottom:4px}
 .tic{width:24px;height:24px;flex:none;color:var(--c4);display:flex;align-items:center;justify-content:center;transition:color .2s}
 .tic.has{color:#000}   /* neutral — no red icon in the title field */
 .tic i[data-ic]{animation:icPop .4s var(--spring)}
@@ -623,8 +624,8 @@ body.mob .replay:not(.gpsT){left:12px;transform:none}
           <div class="tf" id="tfPlate"><span class="tt">پلاک</span><div class="box"><input id="inPlate" inputmode="none" data-num="1" type="text" placeholder="مثلاً ۱۲" autocomplete="off"></div></div>
           <div class="tf" id="tfFU"><span class="tt">طبقه و واحد</span><div class="box"><input id="inFU" inputmode="none" type="text" placeholder="مثلاً طبقه ۲، واحد ۴" autocomplete="off"></div></div>
         </div></div>
-        <div class="fx fx-a" id="fx3"><div class="tf" id="tfTitle"><span class="tt">عنوان</span><div class="sugs" id="sugs"></div>
-          <div class="tbox-w" id="tBoxW"><div class="box"><span class="tic" id="tIc"></span><input id="inTitle" inputmode="none" type="text" placeholder="عنوان دلخواه، مثلاً خانه مادربزرگ" autocomplete="off"><button class="clr" type="button" id="clrTitle" aria-label="پاک کردن عنوان"><i data-ic="x"></i></button></div></div></div></div>
+        <div class="fx fx-a" id="fx3"><div class="tf" id="tfTitle"><span class="tt">عنوان</span><div class="tbox-w" id="tBoxW"><div class="box"><span class="tic" id="tIc"></span><input id="inTitle" inputmode="none" type="text" placeholder="عنوان دلخواه، مثلاً خانه مادربزرگ" autocomplete="off"><button class="clr" type="button" id="clrTitle" aria-label="پاک کردن عنوان"><i data-ic="x"></i></button></div></div>
+          <div class="sugs" id="sugs"></div></div></div>
       </div></div>
     </div>
 
@@ -1595,6 +1596,7 @@ function openForm(kind, i) {
   $('#fSub').textContent = fSubFor(a ? geocode(a.x, a.y) : S.geo);
   formL.scrollTop = 0; YFORM = formY();
   sy.set(YFORM, 240, 29); lsS.set(0, 240, 29); formS.set(1, 200, 26);
+  if (S.tOther) setTimeout(formRefit, 360);   /* the «سایر» field opens with the form: size the sheet once it has its height */
   if (a) { S.sel = i; flyTo(a.x, a.y, 1.45, null, () => land(i), true); }
   else zoomTo(Math.max(cam.z, 1.45), 520);
   bs.set(0, 500, 40);
