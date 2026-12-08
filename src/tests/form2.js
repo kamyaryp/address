@@ -1,7 +1,7 @@
 const ROOT = 'file://' + require('path').resolve(__dirname, '..', '..') + '/';   // repo root (index.html)
 const {chromium,devices}=require('playwright');
 (async()=>{const b=await chromium.launch(); const ctx=await b.newContext({...devices['iPhone 13']}); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-await p.goto(ROOT+'index.html?open'); await p.waitForFunction(()=>window.READY); await p.waitForTimeout(2800);
+await p.goto(ROOT+'index.html?open&kb=app'); await p.waitForFunction(()=>window.READY); await p.waitForTimeout(2800);
 const idx=n=>p.evaluate(n=>__app.ADDR.map(a=>a.title).indexOf(n),n);
 const all=n=>p.evaluate(n=>{const L=[...__app.ADDR,...__app.HIST]; return 0},n);
 // edit «محل کار»

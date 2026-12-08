@@ -41,7 +41,7 @@ node flow7.js                        # each test prints [] (= no page errors) at
 | `flow7`, `flow8`, `flow9`, `del`, `ff`, `pins3`, `lst`, `sr` | main flows |
 | `st`, `st2` | search sheet |
 | `lm`, `lc` | chip choreography |
-| `fk`, `kbbug4` | keyboard |
+| `fk`, `kbbug4`, `kbn` | keyboard (in-app; `kbn` = phones' own keyboard) |
 | `v29`, `fit` | frame sizing |
 | `home` | home → picker → title written back |
 | `jank` | mobile drags / resize / ✕ |
@@ -93,7 +93,10 @@ node flow7.js                        # each test prints [] (= no page errors) at
   - **طبقه** and **واحد:** two separate free-text fields, in one row with پلاک.
   - **عنوان:** chips خانه / محل کار / «سایر». Tapping «سایر» reveals a free-text field between the «عنوان» label and the chips (no icon), and **باشگاه takes «سایر»'s place**. Tapping the selected chip clears it.
   - **Nothing is required.**
-- **Shared in-app keyboard** (`#kb`): the real inputs are `inputmode="none"`, so the phone's own keyboard never opens. The keyboard only shows when the search sheet is really up, or a form field has focus.
+- **Keyboard:**
+  - **Phones (touch, iOS / Android): the phone's own keyboard** (`NATIVE_KB`, `body.nkb`). Inputs get real `inputmode`s (پلاک = `numeric`), focus happens inside the tap (iOS ignores later focus), and the CTA / search list ride above it using `visualViewport` (`VV_KB`). Enter moves to the next field.
+  - **Desktop frame: the in-app keyboard** (`#kb`, inputs `inputmode="none"`). It only shows when the search sheet is really up, or a form field has focus. Its **suggestion bar opens only once typing has started** and there is something to suggest (`predSync`, `#kb.nopred`).
+  - `?kb=app` forces the in-app keyboard on a phone (tests `form2`, `lc`, `kbbug4` use it; `kbn` covers the native path).
 - **Motion:**
   - The picker and «آدرس‌های من» enter and leave as **bottom sheets with rounded top corners while moving**. The home behind only dims and **never scales**.
   - The pin landing is light (small bounce, almost no squash), with a small, **thin, solid** ring ripple (no blur).

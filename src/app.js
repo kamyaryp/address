@@ -857,6 +857,7 @@ const inAddr = $('#inAddr'), inPlate = $('#inPlate'), inFloor = $('#inFloor'), i
 [inAddr, inPlate, inFloor, inUnit, inTitle].forEach(el => {
   el.addEventListener('focus', () => { KB_T = el; if (modal.classList.contains('kb-on')) setTimeout(formReveal, 60); setKBMode(el.dataset.num ? 'pad' : false); setPreds(el === inFloor ? ['همکف', 'زیرزمین'] : []); });
   el.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== KB_T) KB_T = null; }, 0));
+  el.addEventListener('input', () => predSync());
 });
 const kindOfTitle = t => { t = norm(t || ''); const k = SUG.find(k => norm(KINDS[k].t) === t); return k || (/باشگاه|ورزش|gym/i.test(t) ? 'gym' : t ? 'star' : ''); };
 let tIcKey = null;
@@ -874,7 +875,7 @@ sugsEl.addEventListener('click', e => {
   const b = e.target.closest('.sug'); if (!b) return; const k = b.dataset.k;
   if (k === 'other') {                                   // «سایر»: a free-text title; tap again to drop the title
     if (S.tOther) { S.tOther = false; inTitle.value = ''; inTitle.blur(); }
-    else { S.tOther = true; if (TCHIP(inTitle.value)) inTitle.value = ''; setTimeout(() => { if (S.tOther) inTitle.focus({ preventScroll: true }); }, 340); /* after the field has opened, so the keyboard scroll sees its real height */ }
+    else { S.tOther = true; if (TCHIP(inTitle.value)) inTitle.value = ''; if (NATIVE_KB) inTitle.focus({ preventScroll: true }); /* iOS raises its keyboard only for a focus inside the tap */ else setTimeout(() => { if (S.tOther) inTitle.focus({ preventScroll: true }); }, 340); /* after the field has opened, so the keyboard scroll sees its real height */ }
   } else { S.tOther = false; const t = KINDS[k].t; inTitle.value = norm(inTitle.value) === norm(t) ? '' : t; if (document.activeElement === inTitle) inTitle.blur(); }
   syncTitle(); setTimeout(formRefit, 340);
 });
@@ -882,7 +883,7 @@ inTitle.addEventListener('input', syncTitle);
 $('#clrTitle').addEventListener('click', () => { inTitle.value = ''; syncTitle(); inTitle.focus({ preventScroll: true }); });
 inAddr.addEventListener('input', () => { S.addrEdited = true; });
 $('#clrAddr').addEventListener('click', () => { inAddr.value = ''; S.addrEdited = true; inAddr.focus(); });
-[inPlate, inFloor, inUnit, inAddr, inTitle].forEach(inp => inp.addEventListener('keydown', e => { if (e.key === 'Enter') saveForm(); }));
+[inPlate, inFloor, inUnit, inAddr, inTitle].forEach(inp => inp.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (NATIVE_KB) { e.preventDefault(); kbAct('go'); } else saveForm(); }));
 inPlate.addEventListener('input', () => { const v = fa(en(inPlate.value).replace(/[^0-9]/g, '')).slice(0, 5); if (inPlate.value !== v) inPlate.value = v; });   // digits only — typed, pasted or from the pad
 $('#fClose').addEventListener('click', () => { if (S && S.mode === 'form' && !S.busy) closeForm(); });
 const fSubFor = g => g ? `${g.district} · برای دقت بیشتر، نقشه را جابه‌جا کنید` : '';
@@ -1050,7 +1051,17 @@ const sIn = $('#sIn'), sRes = $('#sRes'), sClr = $('#sClr');
 const hl = (t, q) => { if (!q) return t; const i = norm(t).indexOf(q); if (i < 0) return t; return t.slice(0, i) + '<mark>' + t.slice(i, i + q.length) + '</mark>' + t.slice(i + q.length); };
 const RECENT = ['پونک شمالی', 'بلوار سردار جنگل', 'مترو مرزداران', 'بوستان پرواز', 'خیابان بهار'];
 const kbPred = $('#kbPred'), kbRows = $('#kbRows');
-function setPreds(list) { kbPred.querySelectorAll('button').forEach((b, i) => { b.textContent = list[i] || ''; b.dataset.t = list[i] || ''; }); }
+const kbEl = $('#kb');
+let PREDS = [];
+function setPreds(list) { PREDS = list || []; predSync(); }
+// the suggestion bar opens only once typing has started (and there is something to suggest); the keys stay put, the keyboard just grows at the top
+function predSync() {
+  const t = kbTarget(), v = t ? t.value.trim() : '';
+  const list = !v ? [] : t === sIn ? PREDS : PREDS.filter(p => p.startsWith(v) && p !== v);
+  kbPred.querySelectorAll('button').forEach((b, i) => { b.textContent = list[i] || ''; b.dataset.t = list[i] || ''; });
+  const off = !list.length; if (kbEl.classList.contains('nopred') !== off) { kbEl.classList.toggle('nopred', off); sheetGeo(); }
+}
+const kbHeight = () => KB_H - (kbEl.classList.contains('nopred') ? 44 : 0);
 function sChipFade(el) {                       // same rule as the card: the left fade fades away at the end of the row
   if (!el) return; const max = el.scrollWidth - el.clientWidth, rem = Math.max(0, max - Math.abs(el.scrollLeft) - 1), a = max <= 0 ? 1 : .12 + .88 * (1 - Math.min(1, rem / 64));
   const mk = a >= .999 ? 'none' : `linear-gradient(to right, rgba(0,0,0,${a.toFixed(2)}) 0, #000 64px)`; el.style.webkitMaskImage = el.style.maskImage = mk;
@@ -1089,8 +1100,21 @@ sIn.addEventListener('input', () => { sRes.style.setProperty('--d0', '0ms'); ren
 // the in-app keyboard does the typing; the real input only takes focus (for the caret + a desktop keyboard) once the
 // search page is fully open, and never on touch screens — otherwise the phone's own keyboard pops up over the collapsed card
 const TOUCH = matchMedia('(pointer: coarse)').matches;
-if (TOUCH) sIn.readOnly = true;
-function softFocus() { if (TOUCH || !sEl.classList.contains('on') || sEl.classList.contains('closing') || sEl.classList.contains('nokb')) return; sIn.focus({ preventScroll: true }); }
+// phones (iOS / Android) type with their own keyboard; the in-app one is only for the desktop frame (?kb=app forces it on a phone — tests)
+const NATIVE_KB = TOUCH && !/[?&]kb=app\b/.test(location.search);
+if (TOUCH && !NATIVE_KB) sIn.readOnly = true;
+if (NATIVE_KB) {
+  document.body.classList.add('nkb');
+  [inAddr, inFloor, inUnit, inTitle].forEach(el => el.setAttribute('inputmode', 'text'));
+  inPlate.setAttribute('inputmode', 'numeric'); inPlate.setAttribute('pattern', '[0-9]*');
+  sIn.setAttribute('inputmode', 'search'); sIn.setAttribute('enterkeyhint', 'search');
+  [inAddr, inPlate, inFloor, inUnit].forEach(el => el.setAttribute('enterkeyhint', 'next')); inTitle.setAttribute('enterkeyhint', 'done');
+}
+let VV_KB = 0;   // how much of the page the phone's keyboard covers (visual viewport vs layout viewport)
+function vvKB() { const v = window.visualViewport; return NATIVE_KB && v ? Math.max(0, Math.round(innerHeight - v.height - v.offsetTop)) : 0; }
+if (NATIVE_KB && window.visualViewport) { const up = () => { const k = vvKB(); if (k !== VV_KB) { VV_KB = k; sheetGeo(); } }; visualViewport.addEventListener('resize', up); visualViewport.addEventListener('scroll', up); }
+sIn.addEventListener('keydown', e => { if (e.key === 'Enter' && NATIVE_KB) { e.preventDefault(); sIn.blur(); kbAct('go'); } });
+function softFocus() { if ((TOUCH && !NATIVE_KB) || !sEl.classList.contains('on') || sEl.classList.contains('closing') || sEl.classList.contains('nokb')) return; sIn.focus({ preventScroll: true }); }
 sClr.addEventListener('click', () => { sIn.value = ''; renderResults(''); softFocus(); });
 // keyboard (iOS Persian, as in the Figma frame) — types into the field
 let KB_T = null, KB_NUM = false;   // the form input the keyboard types into (search uses sIn)
@@ -1134,9 +1158,9 @@ function kbAct(k) {
 function kbSync() {
   const c = sEl.classList, inSearch = c.contains('on') && !c.contains('opening') && !c.contains('nokb') && !c.contains('closing');
   const inForm = !!(S && S.mode === 'form' && KB_T && document.activeElement === KB_T);
-  const on = inSearch || inForm;
+  const on = (inSearch || inForm) && !NATIVE_KB;
   if (modal.classList.contains('kb-on') !== on) { modal.classList.toggle('kb-on', on); modal.classList.toggle('kb-fast', !on); }
-  const lift = inForm ? KB_H - 12 : 0; if (kbL.t !== lift) { kbL.set(lift); formKB(inForm); }
+  const lift = inForm ? (NATIVE_KB ? Math.max(0, VV_KB - 12 - SB) : kbHeight() - 12) : 0; if (kbL.t !== lift) { kbL.set(lift); formKB(inForm); }
 }
 kbRows.addEventListener('pointerdown', e => { const b = e.target.closest('.k'); if (!b) return; e.preventDefault(); b.classList.add('down'); kbAct(b.dataset.k); });
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => kbRows.addEventListener(ev, () => kbRows.querySelectorAll('.k.down').forEach(b => setTimeout(() => b.classList.remove('down'), 80))));
@@ -1169,7 +1193,7 @@ function sheetTick(now) {
   if (k >= 1) { SSH.tw = null; tw.done && tw.done(); }
 }
 function sKill() { SSH.tw = null; }
-function sheetGeo() { sEl.style.setProperty('--kbB0', '0px'); sEl.style.setProperty('--kbB', KB_H + 'px'); }
+function sheetGeo() { sEl.style.setProperty('--kbB0', (NATIVE_KB ? VV_KB : 0) + 'px'); sEl.style.setProperty('--kbB', (NATIVE_KB ? VV_KB : kbHeight()) + 'px'); }
 function openSearch() {
   if (!S || S.mode !== 'select' || S.busy || sBusy) return;
   sheetGeo(); clearTimeout(openSearch.t);
@@ -1179,6 +1203,7 @@ function openSearch() {
   toastEl.classList.remove('on'); hintEl.classList.remove('on'); renderResults('');
   const chips = sRes.querySelector('.s-addr'); if (chips) chips.scrollLeft = -csS.x;   // same scroll as the card
   sEl.classList.add('on'); modal.classList.add('searching');
+  if (NATIVE_KB) sIn.focus({ preventScroll: true });   /* phones: inside the tap, so iOS / Android raise their keyboard with the sheet */
   fullBox.r = PHONE_R; sheetTo(cardBox(), fullBox, 560, OPEN_EZ, () => { kbAllow(); softFocus(); });
   requestAnimationFrame(() => requestAnimationFrame(() => sEl.classList.add('ready')));
   openSearch.t = setTimeout(kbAllow, 320 * TS());   // keyboard follows the sheet — only once it's really up
