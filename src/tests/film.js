@@ -1,0 +1,38 @@
+const ROOT = 'file://' + require('path').resolve(__dirname, '..', '..') + '/';   // repo root (index.html)
+// slow-motion filmstrip of home → picker (and back). usage: SLOW=12 N=36 node film.js [mob|desk] [open|close] [tag]
+const {chromium,devices}=require('playwright'); const fs=require('fs');
+require('fs').mkdirSync('film',{recursive:true});
+const SLOW=Number(process.env.SLOW||12);
+(async()=>{
+ const dev=process.argv[2]||'mob', what=process.argv[3]||'open', tag=process.argv[4]||'';
+ const b=await chromium.launch();
+ const ctx=await b.newContext(dev==='mob'?{...devices['iPhone 13']}:{viewport:{width:900,height:900}});
+ const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+ await p.addInitScript(()=>{ window.__slow=1; const pn=performance.now.bind(performance); let base=null, vb=0;
+   window.__setSlow=s=>{ vb=performance.now(); base=pn(); window.__slow=s; };
+   performance.now=()=>{ if(base===null) return pn(); return vb+(pn()-base)/window.__slow; };
+   const raf=window.requestAnimationFrame.bind(window); window.requestAnimationFrame=f=>raf(()=>f(performance.now()));
+   const st=window.setTimeout.bind(window); window.setTimeout=(f,d,...a)=>st(f,(d||0)*window.__slow,...a);
+ });
+ await p.goto(ROOT+(process.env.FILE||'index.html')+(what==='open'?'':'?open')); await p.waitForFunction(()=>window.READY); await p.waitForTimeout(what==='open'?2500:3500);
+ const SETUP={unlist:()=>__app.sy.set(__app.YS().YEXP,380,36), unsearch:()=>document.querySelector('#pb').click(), unform:()=>__app.openForm('new'), unmgr:()=>document.querySelector('.mgr-chip').click()};
+ if(SETUP[what]){ await p.evaluate(SETUP[what]); await p.waitForTimeout(1500); }
+ const cdp=await ctx.newCDPSession(p); await cdp.send('Animation.enable');
+ await cdp.send('Animation.setPlaybackRate',{playbackRate:1/SLOW});
+ await p.evaluate(s=>__setSlow(s),SLOW);
+ const shots=[]; const t0=Date.now();
+ if(what==='open'){ await p.frameLocator('#homeFrame').locator('.sh__locBtn, .home__loc').first().evaluate(el=>el.click()); }
+ else if(what==='close') { await p.evaluate(()=>document.querySelector('#navClose').click()); }
+ else if(what==='list') { await p.evaluate(()=>__app.sy.set(__app.YS().YEXP,380,36)); }
+ else if(what==='unlist') { await p.evaluate(()=>document.querySelector('#lhClose').click()); }
+ else if(what==='search') { await p.evaluate(()=>document.querySelector('#pb').click()); }
+ else if(what==='unsearch') { await p.evaluate(()=>document.querySelector('#sBack').click()); }
+ else if(what==='form') { await p.evaluate(()=>__app.openForm('new')); }
+ else if(what==='unform') { await p.evaluate(()=>document.querySelector('#fClose').click()); }
+ else if(what==='mgr') { await p.evaluate(()=>document.querySelector('.mgr-chip').click()); }
+ else if(what==='unmgr') { await p.evaluate(()=>document.querySelector('#mgClose').click()); }
+ else if(what==='chip') { await p.evaluate(()=>document.querySelectorAll('#items .it')[0].click()); }
+ if(process.env.SKIP) await p.waitForTimeout(Number(process.env.SKIP)*SLOW);
+ for(let i=0;i<Number(process.env.N||36);i++){ const t=(Date.now()-t0)/SLOW; const f=`film/${dev}_${what}${tag}_${String(i).padStart(2,'0')}.png`; await p.screenshot({path:f}); const st=await p.evaluate(()=>{const r=document.querySelector('#cpin').getBoundingClientRect(); const sh=document.querySelector('#sheet').getBoundingClientRect(); return {pin:Math.round(r.top), sy:Math.round(__app.sy.x), sheetTop:Math.round(sh.top), cam:[__app.cam.x|0,__app.cam.y|0,__app.cam.z.toFixed(2)], clip:document.querySelector('#modal').style.clipPath.slice(0,40), mo:document.querySelector('#modal').style.opacity}}); shots.push([f,t,st]); if(process.env.LOG) console.log(t.toFixed(0), JSON.stringify(st)); }
+ fs.writeFileSync(`film/${dev}_${what}${tag}.json`,JSON.stringify(shots)); console.log('errors',JSON.stringify(errs)); await b.close();
+})();

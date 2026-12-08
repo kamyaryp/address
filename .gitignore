@@ -1,0 +1,9 @@
+# build cache
+src/.cache/
+# test output (screenshots, films, traces)
+src/tests/*.png
+src/tests/film/
+src/tests/*.json
+!src/tests/package.json
+src/tests/node_modules/
+.DS_Store

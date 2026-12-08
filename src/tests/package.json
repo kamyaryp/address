@@ -1,0 +1,8 @@
+{
+  "name": "address-flow-tests",
+  "private": true,
+  "description": "Playwright checks for the Address Flow prototype. Run from this folder: node <test>.js",
+  "devDependencies": {
+    "playwright": "^1.48.0"
+  }
+}

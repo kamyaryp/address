@@ -1,0 +1,145 @@
+# Address Flow — Digikala Jet address picker prototype
+
+A single-file HTML prototype of a **map-first, full-page address picker** for the Digikala Jet q-commerce app. It sits on top of an embedded copy of the Jet home page: tapping «تحویل به …» on the home opens the picker.
+
+- **Live:** GitHub Pages from this repo (`index.html`) and doclib: https://doclib.alamut.digikala.com/@k.yazdanpanah/address-fdu2ua37/raw
+- **Owner:** Kamyar, the product designer. He writes in **Persian**. Reply in Persian, keep it short, and end each change with a suggested **Persian commit message**.
+- **He commits and pushes himself** (GitHub Desktop). Don't commit or push unless he asks.
+- He checks on **desktop Safari** and on his **phone**. Things that only break in Safari have bitten us several times (see Gotchas).
+
+## Layout
+
+```
+index.html                 ← BUILD OUTPUT (≈2.7 MB, everything inlined). Never edit by hand.
+src/
+  src.html                 markup + all CSS (placeholders: __FONT__ __STATUS__ __FAV_SVG__ __ICON192__ __ICON180__ __MANIFEST__ __JS__)
+  app.js                   all logic (contains __HOME__ — only runs once built)
+  figicons/fig_icons.js    icon set (P map); app.js adds more icons to P
+  assets/                  Digikala font, status-bar svg, favicon + touch/manifest icons
+  vendor/jet-home/         prebuilt Jet home prototype by bitarafsajad (github.com/bitarafsajad/dk-prototyping, folder jet-home)
+  tools/vendor_home.py     packs vendor/jet-home into one HTML string (CSS inline, assets → data URIs, JS chunks → blob: ES modules)
+  build.py                 builds ../index.html
+  tests/                   Playwright scripts + motion QA tools
+```
+
+## Build & test
+
+```bash
+python3 src/build.py                 # → index.html
+cd src/tests && npm i && npx playwright install chromium   # once
+node flow7.js                        # each test prints [] (= no page errors) at the end
+```
+
+- **Every change:** edit `src/…`, run `python3 src/build.py`, then run the relevant tests.
+- `node --check src/app.js` catches syntax errors, but only the built `index.html` actually runs (`__HOME__`).
+- **Tests open `index.html?open`.** `?open` is a test/demo hook that auto-opens the picker; the real page starts on the home.
+
+### Main suite
+
+| Tests | What they cover |
+|---|---|
+| `flow7`, `flow8`, `flow9`, `del`, `ff`, `pins3`, `lst`, `sr` | main flows |
+| `st`, `st2` | search sheet |
+| `lm`, `lc` | chip choreography |
+| `fk`, `kbbug4` | keyboard |
+| `v29`, `fit` | frame sizing |
+| `home` | home → picker → title written back |
+| `jank` | mobile drags / resize / ✕ |
+| `mgr`, `mgr2`, `empty` | «آدرس‌های من» |
+| `form2` | address details |
+| `boot`, `early` | splash / first paint |
+| `drop`, `ring` | pin landing |
+| `icons` | optical icon sizes |
+| `blur`, `exp` | blur band / expanded screenshots |
+
+### Sandboxed host check (doclib)
+
+1. Run `python3 sbserve.py &`. It serves the repo root with `Content-Security-Policy: sandbox …`.
+2. Run `node sb.js`.
+3. Stop the server.
+
+### Motion QA
+
+- `SLOW=10 N=24 node film.js mob open [tag]` films a transition in slow motion.
+  - Actions: `open`, `close`, `search`, `unsearch`, `form`, `unform`, `chip`, `mgr`, `unmgr`.
+  - It patches `performance.now` / `setTimeout` and slows CSS/WAAPI animations through CDP.
+- Then:
+  - `python3 sheet.py mob_open[tag]` makes a contact sheet;
+  - `python3 glitch.py mob_open[tag]` auto-detects one-frame flashes.
+- `openperf.js` gives frame times for open/close (iPhone 13, CPU ×4). It clicks in-page; Playwright `tap()` adds its own main-thread work.
+
+## Product rules (accumulated — keep them)
+
+- **Never mention delivery time anywhere.** No vendors on the map. No coverage concept.
+- **Map pins:** only saved addresses and places delivered to before («ارسال‌های قبلی»).
+- **Icons** (Figma «Assets» set, outline in chips/lists):
+  - خانه = house, محل کار = briefcase, باشگاه = dumbbell, other saved = star;
+  - history = clock-arrow-counterclockwise (regular weight).
+  - Optical sizing in the same 24 px box (`svg.ic-homeO` .9, `ic-histO` .94, `ic-starO` 1.03, `ic-workO`/`ic-gymO` 1.06).
+- **Picker card (collapsed):**
+  - grabber → search field (address shown as placeholder text) → chips (title + «(neighbourhood)», single line, left fade that relaxes at the row end) → «مدیریت آدرس‌ها» chip at the very end (only when something is saved) → CTA «ارسال به این آدرس».
+  - With no addresses at all, the search sits 16 px above the CTA.
+- **Dragging or wheeling the card up opens the expanded search**, same as tapping the field. There's no expanding list any more.
+- **«آدرس‌های من»** is a full-page sheet opened only from «مدیریت آدرس‌ها»:
+  - one single list (saved + past deliveries together, no sections, no hint text);
+  - drag handle = two horizontal lines → reorder;
+  - ⋮ → ویرایش (returns to the list) / حذف (toast with undo);
+  - tapping a row selects it on the map;
+  - footer «افزودن آدرس جدید».
+- **Address details sheet** (follows the map: panning refills نشانی):
+  - **پلاک:** digits only, with a phone-style number pad; non-digits are stripped.
+  - **«طبقه و واحد»:** one free-text field.
+  - **عنوان:** chips خانه / محل کار / باشگاه / «سایر». «سایر» reveals a free-text field between the «عنوان» label and the chips, with no icon. Tapping the selected chip clears it.
+  - **Nothing is required.**
+- **Shared in-app keyboard** (`#kb`): the real inputs are `inputmode="none"`, so the phone's own keyboard never opens. The keyboard only shows when the search sheet is really up, or a form field has focus.
+- **Motion:**
+  - The picker and «آدرس‌های من» enter and leave as **bottom sheets with rounded top corners while moving**. The home behind only dims and **never scales**.
+  - The pin landing is light (small bounce, almost no squash), with a small, **thin, solid** ring ripple (no blur).
+  - Chips ⇄ search: the card grows to full page and shrinks back smoothly from every side.
+- **Frame:**
+  - Black stage; the desktop phone is 390 px wide, radius 48, and its height follows the window: `clamp(560, innerHeight − 48, 932)`.
+  - Phones (≤ 600 px): fullscreen, app-like (standalone meta + manifest).
+  - The phone ✕ sits 22 px from the top and side.
+  - Splash (red + white smile) shows until the embedded home has rendered.
+
+## Architecture notes
+
+- **`frame()`** is the single rAF loop that drives the sheet (`sy` spring), chips/rows (`rectFor`), the camera, pins and the keyboard lift.
+  - Write per-frame styles through **`ss(style, key, value)`**, a cache that skips unchanged writes.
+  - Springs come from `spr()`; one-shot tweens from `tween()`.
+  - Use one clock: `performance.now()`.
+- **Data:**
+  - `ADDR` (saved) and `HIST` (past deliveries) both live in **`ALL()` = concat sorted by `ord`**; reordering renumbers `ord`.
+  - **`S.sel` is an index into `ALL()`.**
+  - `buildItems()` rebuilds the chips and re-renders the manager when it's open; `buildPins()` rebuilds the map pins.
+- **Embedded home:** a `srcdoc` iframe, reached **only through `postMessage`**.
+  - doclib serves pages sandboxed (opaque origin), so `contentDocument` is null there.
+  - `HOME_BRIDGE` (injected into the home's `<head>`):
+    - intercepts «تحویل به» → `{t:'open'}`;
+    - reports `ready` / `rect` / `shown`;
+    - receives the title (+roll animation) and `bump`.
+- **Home ⇄ picker:** `pageMorph()` runs WAAPI animations — a modal slide, a home dim, and a border-radius on the modal while it moves. **All of them are cancelled when it finishes.**
+  - The picker stays painted while closed (`opacity:0` + `inert`), so opening never repaints the map from scratch.
+- **Search:** a JS-driven sheet tween (`sheetTo` / `sheetTick`) from `cardBox()` to `fullBox`.
+- **Manager:** `#mgr`, opened by `openMgr()` / `closeMgr()` and animated by `slideSheet()`. Rows are reordered by pointer-dragging the grip.
+- **Test hooks:** `window.__app` (`S`, `sy`, `cam`, `YS()`, `openModal`, `openForm`, `selectSaved`, `csS`, `ADDR`, `HIST`, `buildItems`, `buildPins`, `cs`, `lm()`…) and `window.__P` (icons).
+
+## Gotchas (learned the hard way)
+
+- **Safari:**
+  - Never leave `transform`, `will-change`, or `border-radius` + `overflow` on an ancestor of the backdrop-blur + mask elements (`#modal` → `#fabBg`) at rest. Safari drops the masks and you get a hard-edged blur band.
+  - That's why `#fabBg` moves with `top` on desktop (and with `transform` only on phones, where there is no blur).
+  - **Collapsible bits use `max-height`, not `grid-template-rows: 0fr`.** Safari kept the full height in a `0fr` track.
+- **Flashes:** starting a CSS animation/transition near the card re-layers it and shows a blank frame. Pre-promote layers (`will-change` in CSS) or drive the effect from `frame()`.
+- **Don't toggle `visibility` on `#modal`.**
+- **Don't animate `clip-path`, `height` or `background` per frame on big layers.**
+- **First paint:** the main script runs after ~2.7 MB of markup, so anything visible before it must be correct in pure CSS (phone centring and size, splash). The inline script right after `<body>` sets `body.mob`.
+- **Never put a `// comment` inside a one-line `{ … }` block in `app.js`.** It has eaten closing braces before; use `/* */`.
+- **TDZ:** functions that run early (e.g. `buildItems`) must reach late `const`s through `window.__MG` / `window.__mgrChip`, not `typeof X`.
+- **Element order:**
+  - `setModalLive` must stay defined right after `let morphA = [];`.
+  - `homeTitle` is declared once, near the top.
+- `ic(name)` returns a bare `<svg class="ic-name">`, so size it with `svg` selectors, not `i[data-ic]`.
+- **The «مدیریت آدرس‌ها» chip** must not have a CSS `transition` on `transform`. Its transform is written every frame, and a running transition swallowed taps.
+- **Never use `touch-action:none` on `body`** (it kills native scrolling in the form and search).
+- **Never rely on same-origin access, localStorage or cookies:** doclib runs the page with an opaque origin.
