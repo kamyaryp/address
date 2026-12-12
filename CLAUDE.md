@@ -76,9 +76,9 @@ node flow7.js                        # each test prints [] (= no page errors) at
   - خانه = house, محل کار = briefcase, باشگاه = dumbbell, other saved = star;
   - history = clock-arrow-counterclockwise (regular weight).
   - Optical sizing in the same 24 px box (`svg.ic-homeO` .9, `ic-histO` .94, `ic-starO` 1.03, `ic-workO`/`ic-gymO` 1.06).
-- **Picker header:** the title «انتخاب آدرس» sits opposite the ✕.
-- **Centre pin:** its red head widens into a capsule that holds the label **inside the pin** («ارسال به خانه» next to its icon; for a bare map point the street / alley / square name from `geocode().short`, like a past delivery, with no dot). While the map is moving it shrinks back to a circle. There is no separate bubble (`#bubble` is hidden; `#cpPill` / `#cpT` are written from `frame()`).
-- **CTA hides while the map moves** (`ctaV` spring in `frame()`: fades and drops a little, no taps), and comes back when the pin lands.
+- **Picker card title:** «انتخاب آدرس» (`#cTitle`) under the grabber, above the search (`TT` = 34 px pushes the search and chips down; the search sheet carries the same title and fades it as it opens).
+- **Centre pin:** its red head widens into a capsule that holds the label **inside the pin** («ارسال به خانه» next to its icon; for a bare map point the street / alley / square name from `geocode().short`, like a past delivery, with no dot). While the map is moving it shrinks back to a circle. There is no separate bubble (`#bubble` is hidden). `#cpPill` / `#cpT` are written from `frame()` by the `pillS` spring, which widens evenly on both sides with a soft overshoot.
+- **CTA hides while the map moves** (`ctaV` spring in `frame()`), and the card's content slides down into its place (`S.cd`, up to `CTA_DROP` = 64 px; the sheet, ⌖ button and GPS banner follow). Everything comes back when the pin lands.
 - **Picker card (collapsed):**
   - grabber → search field (address shown as placeholder text) → chips (title + «(neighbourhood)», single line, left fade that relaxes at the row end) → «آدرس‌های من» chip at the very end (only when something is saved) → CTA «ارسال به این آدرس».
   - Chips follow Figma «Chip» medium (node 922:18552): 44 px tall, min 80, 15 px text, 24 px icon, 6 px apart, 24 px above the CTA. The search sheet's chips and the form's title chips use the same size.
