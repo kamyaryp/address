@@ -384,8 +384,9 @@ function setBubble() {
   const name = a ? a.title : g.short;   /* the label lives inside the pin: «ارسال به خانه» / «ارسال به خیابان …» (named like a past delivery) */
   S.pillDot = !a;   /* a bare map point: no glyph, so the dot gives way to the text */
   bubbleT.textContent = 'ارسال به ' + name;
-  cpT.innerHTML = ''; cpT.append('ارسال به '); const bb = document.createElement('b'); bb.textContent = name; cpT.append(bb);
-  S.pillW = (a ? 50 : 28) + Math.min(200, measure('ارسال به ') + measure(name, '700 13px Digikala'));
+  cpT.innerHTML = ''; const l1 = document.createElement('span'); l1.append('ارسال به '); const bb = document.createElement('b'); bb.textContent = name; l1.append(bb); cpT.append(l1);
+  const two = !!S.panHint; cpT.classList.toggle('two', two); if (two) { const l2 = document.createElement('small'); l2.textContent = PAN_HINT; cpT.append(l2); }
+  S.pillW = (a ? 50 : 28) + Math.min(220, Math.max(measure('ارسال به ') + measure(name, '700 13px Digikala'), two ? measure(PAN_HINT, '400 11px Digikala') : 0));
   cpT.style.right = (a ? 36 : 14) + 'px';
 }
 
@@ -442,7 +443,7 @@ function flyTo(x, y, z1, dur, cb, keepSel) {
   if (d > 6) startMove(keepSel);
 }
 function zoomTo(z1, dur = 340) { zt = { z0: cam.z, z1: clamp(z1, ZMIN, ZMAX), t0: performance.now(), dur }; }
-function panDone() { if (S && S.panHint) { S.panHint = false; if (hintEl.textContent === PAN_HINT) hintEl.classList.remove('on'); } }
+function panDone() { if (S && S.panHint) { S.panHint = false; setBubble(); } }   /* the hint lives in the pin's label (second line) until the first pan */
 function startMove(silent) {
   if (!S.moving) { S.moving = true; lift.set(1, 520, 34); bs.set(0, 520, 40); }
   S.geoPending = false; clearTimeout(S.geoT);
@@ -687,7 +688,7 @@ function openModal() {
   setTimeout(() => { ringT0 = performance.now(); }, 470);
   setTimeout(() => { bs.set(1, 380, 24); S.busy = false; }, 520);
   gpsCard.classList.remove('on'); if (JAM) setTimeout(() => { if (JAM && S.mode !== 'closed') gpsCard.classList.add('on'); }, 820);
-  if (!S.hinted) { S.hinted = true; S.panHint = true; setTimeout(() => { if (S.panHint && S.mode === 'select' && !S.moving) hint(PAN_HINT, Infinity); }, 1500); }
+  if (!S.hinted) { S.hinted = true; S.panHint = true; setBubble(); }
   pageMorph(r, true, () => { home.style.visibility = 'hidden'; });
 }
 /* home ⇄ picker: the picker slides up from the bottom like a sheet and slides back down on close; the home only dims behind it.
@@ -1082,7 +1083,7 @@ function renderResults(q) {
     // the card's own chips travel up with the search box and stay as the first row
     h += `<div class="s-chips s-addr">${L.slice(0, CHIP_MAX).map((a, i) => `<button class="s-chip addr${S.sel === i ? ' sel' : ''}" type="button" data-saved="${i}" style="width:${ITEMS[i] ? ITEMS[i].w : 120}px"><span class="ci">${ic(iconOf(a))}</span><span class="tn">${a.title}</span><span class="ts"> (${distOf(a)})</span></button>`).join('')}${hasMgr() ? `<button class="s-chip mgr" type="button" data-mgr="1">${ic('pencil')}${MGR_T}</button>` : ''}</div><div class="s-list">`;
     h += JAM ? row('gpsOff', 'موقعیت فعلی من', 'در دسترس نیست · اختلال در GPS', 'data-user="1" style="opacity:.55"', 0) : row('nav', 'موقعیت فعلی من', 'استفاده از GPS', 'data-user="1"', 'blue');
-    L.forEach((a, i) => { if (a.when) h += row(iconOf(a), a.title, `آخرین ارسال ${a.when} · ${a.line}`, `data-saved="${i}"`, 0); });   // saved ones are the chips above
+    L.slice(0, CHIP_MAX).forEach((a, i) => { h += row(iconOf(a), a.title, a.when ? `آخرین ارسال ${a.when} · ${a.line}` : a.line, `data-saved="${i}"`, 0); });   // the same addresses as the chips above, as rows
     h += `</div>`; preds = RECENT.slice(0, 3);
   } else {
     const res = [];
@@ -1231,7 +1232,7 @@ function closeSearch() {
   sEl.classList.remove('opening', 'ready'); sEl.classList.add('closing'); modal.classList.add('sclose');
   sheetTo(from, cardBox(), 680, CLOSE_EZ, () => {   // the sheet now sits exactly on the card: swap without a frame of difference
     modal.classList.remove('searching', 'sclose');
-    requestAnimationFrame(() => { sEl.classList.remove('on', 'closing', 'nokb'); sKill(); sBusy = false; if (S.panHint && S.mode === 'select' && !S.moving) hint(PAN_HINT, Infinity); });
+    requestAnimationFrame(() => { sEl.classList.remove('on', 'closing', 'nokb'); sKill(); sBusy = false; });
   });
 }
 // keyboard can be dismissed: tap empty space or start scrolling; tap the field to bring it back

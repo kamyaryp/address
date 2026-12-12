@@ -175,8 +175,11 @@ body.mob #homeFrame{top:env(safe-area-inset-top,0px);height:calc(100% - env(safe
 .cp-body svg{width:42px;height:46.2px}
 
 .cp-pill{position:absolute;left:0;top:0;width:42px;height:42px;border-radius:21px;background:#ED1944;overflow:hidden}   /* the pin's head: a circle that widens into a capsule holding «ارسال به …» */
-.cp-t{position:absolute;right:36px;top:11px;max-width:200px;overflow:hidden;text-overflow:ellipsis;font-weight:500;font-size:13px;line-height:20px;color:#fff;white-space:nowrap;direction:rtl;opacity:0}
+.cp-t{position:absolute;right:36px;top:11px;max-width:220px;overflow:hidden;text-overflow:ellipsis;font-weight:500;font-size:13px;line-height:20px;color:#fff;white-space:nowrap;direction:rtl;opacity:0}
 .cp-t b{font-weight:700}
+.cp-t > span,.cp-t small{display:block;overflow:hidden;text-overflow:ellipsis}
+.cp-t.two{top:5px;line-height:18px}
+.cp-t small{font-size:11px;line-height:14px;font-weight:400;opacity:.88}   /* first-run hint «برای تغییر محل، نقشه را بکشید» inside the pin */
 .cp-ic{position:absolute;right:12px;top:12px;width:18px;height:18px;color:#fff;display:flex;align-items:center;justify-content:center}
 .cp-ic > *{position:absolute;transition:opacity .25s,transform .35s var(--spring)}
 .cp-ic .dot{width:8px;height:8px;border-radius:4px;background:#fff}
