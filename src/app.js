@@ -382,12 +382,13 @@ function setBubble() {
   if (bIc.dataset.k !== k) { bIc.dataset.k = k; bIc.innerHTML = ic(k); }
   bubble.classList.toggle('hist', isHist(a));
   const name = a ? a.title : g.short;   /* the label lives inside the pin: «ارسال به خانه» / «ارسال به خیابان …» (named like a past delivery) */
-  S.pillDot = !a;   /* a bare map point: no glyph, so the dot gives way to the text */
   bubbleT.textContent = 'ارسال به ' + name;
-  cpT.innerHTML = ''; const l1 = document.createElement('span'); l1.append('ارسال به '); const bb = document.createElement('b'); bb.textContent = name; l1.append(bb); cpT.append(l1);
-  const two = !!S.panHint; cpT.classList.toggle('two', two); if (two) { const l2 = document.createElement('small'); l2.textContent = PAN_HINT; cpT.append(l2); }
-  S.pillW = (a ? 50 : 28) + Math.min(220, Math.max(measure('ارسال به ') + measure(name, '700 13px Digikala'), two ? measure(PAN_HINT, '400 11px Digikala') : 0));
-  cpT.style.right = (a ? 36 : 14) + 'px';
+  const hintOnly = !!S.panHint; cpin.classList.toggle('hint', hintOnly);   /* before the first pan: a black pin with only «برای تغییر محل، نقشه را بکشید» */
+  const glyph = !!a && !hintOnly; S.pillDot = !glyph;   /* no glyph → the dot gives way to the text */
+  cpT.innerHTML = '';
+  if (hintOnly) { cpT.textContent = PAN_HINT; S.pillW = 28 + Math.min(220, measure(PAN_HINT, '500 13px Digikala')); }
+  else { cpT.append('ارسال به '); const bb = document.createElement('b'); bb.textContent = name; cpT.append(bb); S.pillW = (glyph ? 50 : 28) + Math.min(220, measure('ارسال به ') + measure(name, '700 13px Digikala')); }
+  cpT.style.right = (glyph ? 36 : 14) + 'px';
 }
 
 /* ---------------- pin block (collapsed sheet) & CTA ---------------- */
@@ -1080,8 +1081,8 @@ function renderResults(q) {
   const row = (icn, t, s, attr, red, extra, v) => `<button class="s-row${v ? ' v' : ''}${icn ? '' : ' t'}" type="button" ${attr} style="animation-delay:calc(var(--d0, 0ms) + ${(k++) * 22}ms)">${icn ? `<span class="ri${red === 'blue' ? ' blue' : ''}">${ic(icn)}</span>` : ''}<span class="rt"><b>${t}</b>${s ? `<span>${s}</span>` : ''}</span>${extra || ''}</button>`;
   const L = ALL(); let preds = [];
   if (!q) {
-    // the card's own chips travel up with the search box and stay as the first row
-    h += `<div class="s-chips s-addr">${L.slice(0, CHIP_MAX).map((a, i) => `<button class="s-chip addr${S.sel === i ? ' sel' : ''}" type="button" data-saved="${i}" style="width:${ITEMS[i] ? ITEMS[i].w : 120}px"><span class="ci">${ic(iconOf(a))}</span><span class="tn">${a.title}</span><span class="ts"> (${distOf(a)})</span></button>`).join('')}${hasMgr() ? `<button class="s-chip mgr" type="button" data-mgr="1">${ic('pencil')}${MGR_T}</button>` : ''}</div><div class="s-list">`;
+    // the addresses are listed as rows below, so the chip row keeps only «آدرس‌های من»
+    h += `${hasMgr() ? `<div class="s-chips s-addr"><button class="s-chip mgr" type="button" data-mgr="1">${ic('pencil')}${MGR_T}</button></div>` : ''}<div class="s-list">`;
     h += JAM ? row('gpsOff', 'موقعیت فعلی من', 'در دسترس نیست · اختلال در GPS', 'data-user="1" style="opacity:.55"', 0) : row('nav', 'موقعیت فعلی من', 'استفاده از GPS', 'data-user="1"', 'blue');
     L.slice(0, CHIP_MAX).forEach((a, i) => { h += row(iconOf(a), a.title, a.when ? `آخرین ارسال ${a.when} · ${a.line}` : a.line, `data-saved="${i}"`, 0); });   // the same addresses as the chips above, as rows
     h += `</div>`; preds = RECENT.slice(0, 3);
