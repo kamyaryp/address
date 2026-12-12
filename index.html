@@ -1060,10 +1060,12 @@ function setBubble() {
   const a = S.sel >= 0 ? ALL()[S.sel] : null, k = a ? iconOf(a) : 'pin';
   if (bIc.dataset.k !== k) { bIc.dataset.k = k; bIc.innerHTML = ic(k); }
   bubble.classList.toggle('hist', isHist(a));
-  const name = a ? a.title : 'اینجا';   /* the label lives inside the pin: «ارسال به خانه» */
+  const name = a ? a.title : g.short;   /* the label lives inside the pin: «ارسال به خانه» / «ارسال به خیابان …» (named like a past delivery) */
+  S.pillDot = !a;   /* a bare map point: no glyph, so the dot gives way to the text */
   bubbleT.textContent = 'ارسال به ' + name;
   cpT.innerHTML = ''; cpT.append('ارسال به '); const bb = document.createElement('b'); bb.textContent = name; cpT.append(bb);
-  S.pillW = 50 + Math.min(200, measure('ارسال به ') + measure(name, '700 13px Digikala'));
+  S.pillW = (a ? 50 : 28) + Math.min(200, measure('ارسال به ') + measure(name, '700 13px Digikala'));
+  cpT.style.right = (a ? 36 : 14) + 'px';
 }
 
 /* ---------------- pin block (collapsed sheet) & CTA ---------------- */
@@ -1985,7 +1987,7 @@ function frame(now) {
   ss(cpShadow.style, 'transform', `scale(${1 - .38 * clamp(Lc, 0, 1)})`); ss(cpShadow.style, 'opacity', 1 - .5 * clamp(Lc, 0, 1));
   ss(cpX.style, 'opacity', clamp(L, 0, 1) * (L < 2 ? 1 : 0));
   { const k = clamp(bs.x, 0, 1.08) * (1 - fp), w = Math.max(42, 42 + ((S.pillW || 42) - 42) * k);   /* head: circle ⇄ capsule */
-    ss(cpPill.style, 'width', w.toFixed(2) + 'px'); ss(cpPill.style, 'left', (21 - w / 2).toFixed(2) + 'px'); ss(cpT.style, 'opacity', clamp((k - .45) / .55, 0, 1).toFixed(3)); }
+    ss(cpPill.style, 'width', w.toFixed(2) + 'px'); ss(cpPill.style, 'left', (21 - w / 2).toFixed(2) + 'px'); const to = clamp((k - .45) / .55, 0, 1); ss(cpT.style, 'opacity', to.toFixed(3)); ss(cpIc.firstElementChild.style, 'opacity', S.pillDot ? clamp(1 - k * 1.6, 0, 1).toFixed(3) : ''); }
   const B = bs.x; ss(bubble.style, 'opacity', clamp(B * 1.6, 0, 1) * (1 - fp)); ss(bubble.style, 'transform', `translateY(${(-L * 16 + (1 - B) * 10).toFixed(2)}px) scale(${(.55 + .45 * B).toFixed(3)})`);
   { const tg = JAM && S.mode === 'select' ? 1 : 0; if (jamS.t !== tg) jamS.set(tg); }
   const jv = clamp(jamS.x, 0, 1.2) * (1 - sstep(0, .35, p)) * (1 - fp); S.jv = jv;

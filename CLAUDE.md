@@ -77,7 +77,7 @@ node flow7.js                        # each test prints [] (= no page errors) at
   - history = clock-arrow-counterclockwise (regular weight).
   - Optical sizing in the same 24 px box (`svg.ic-homeO` .9, `ic-histO` .94, `ic-starO` 1.03, `ic-workO`/`ic-gymO` 1.06).
 - **Picker header:** the title «انتخاب آدرس» sits opposite the ✕.
-- **Centre pin:** its red head widens into a capsule that holds the label **inside the pin** («ارسال به خانه», or «ارسال به اینجا» for a point on the map) next to the icon. While the map is moving it shrinks back to a circle. There is no separate bubble (`#bubble` is hidden; `#cpPill` / `#cpT` are written from `frame()`).
+- **Centre pin:** its red head widens into a capsule that holds the label **inside the pin** («ارسال به خانه» next to its icon; for a bare map point the street / alley / square name from `geocode().short`, like a past delivery, with no dot). While the map is moving it shrinks back to a circle. There is no separate bubble (`#bubble` is hidden; `#cpPill` / `#cpT` are written from `frame()`).
 - **CTA hides while the map moves** (`ctaV` spring in `frame()`: fades and drops a little, no taps), and comes back when the pin lands.
 - **Picker card (collapsed):**
   - grabber → search field (address shown as placeholder text) → chips (title + «(neighbourhood)», single line, left fade that relaxes at the row end) → «آدرس‌های من» chip at the very end (only when something is saved) → CTA «ارسال به این آدرس».
