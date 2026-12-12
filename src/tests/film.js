@@ -1,5 +1,5 @@
 const ROOT = 'file://' + require('path').resolve(__dirname, '..', '..') + '/';   // repo root (index.html)
-// slow-motion filmstrip of home → picker (and back). usage: SLOW=12 N=36 node film.js [mob|desk] [open|close] [tag]
+// slow-motion filmstrip of home → picker (and back). usage: SLOW=12 N=36 node film.js [mob|desk] [open|close|…|pan] [tag]
 const {chromium,devices}=require('playwright'); const fs=require('fs');
 require('fs').mkdirSync('film',{recursive:true});
 const SLOW=Number(process.env.SLOW||12);
@@ -31,6 +31,7 @@ const SLOW=Number(process.env.SLOW||12);
  else if(what==='unform') { await p.evaluate(()=>document.querySelector('#fClose').click()); }
  else if(what==='mgr') { await p.evaluate(()=>document.querySelector('.mgr-chip').click()); }
  else if(what==='unmgr') { await p.evaluate(()=>document.querySelector('#mgClose').click()); }
+ else if(what==='pan') { const r=await p.evaluate(()=>{const b=document.querySelector('#phone').getBoundingClientRect(); return [b.x+b.width/2, b.y+b.height*.35]}); await p.mouse.move(r[0],r[1]); await p.mouse.down(); for(let i=1;i<=12;i++){ await p.mouse.move(r[0]-i*6,r[1]+i*4); } await p.mouse.up(); }
  else if(what==='chip') { await p.evaluate(()=>document.querySelectorAll('#items .it')[0].click()); }
  if(process.env.SKIP) await p.waitForTimeout(Number(process.env.SKIP)*SLOW);
  for(let i=0;i<Number(process.env.N||36);i++){ const t=(Date.now()-t0)/SLOW; const f=`film/${dev}_${what}${tag}_${String(i).padStart(2,'0')}.png`; await p.screenshot({path:f}); const st=await p.evaluate(()=>{const r=document.querySelector('#cpin').getBoundingClientRect(); const sh=document.querySelector('#sheet').getBoundingClientRect(); return {pin:Math.round(r.top), sy:Math.round(__app.sy.x), sheetTop:Math.round(sh.top), cam:[__app.cam.x|0,__app.cam.y|0,__app.cam.z.toFixed(2)], clip:document.querySelector('#modal').style.clipPath.slice(0,40), mo:document.querySelector('#modal').style.opacity}}); shots.push([f,t,st]); if(process.env.LOG) console.log(t.toFixed(0), JSON.stringify(st)); }

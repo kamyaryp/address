@@ -200,7 +200,7 @@ function geocode(wx, wy) {
 const phone = $('#phone'), home = $('#home'), homeDim = $('#homeDim'), modal = $('#modal'), mapWrap = $('#mapWrap'), world = $('#world'), pinsL = $('#pins'), mapDim = $('#mapDim');
 const sheet = $('#sheet'), sheetBg = $('#sheetBg'), dock = $('#dock'), cta = $('#cta'), ctaL = $('#ctaL');
 const cpin = $('#cpin'), cpBody = $('#cpBody'), cpShadow = $('#cpShadow'), cpX = $('#cpX'), cpRing = $('#cpRing'), cpIc = $('#cpIc');
-const bubble = $('#bubble'), bubbleT = $('#bubbleT');
+const bubble = $('#bubble'), bubbleT = $('#bubbleT'), cpPill = $('#cpPill'), cpT = $('#cpT');
 const selLEl = $('#selL'), sEl = $('#search'), fabBg = $('#fabBg'), gpsCard = $('#gpsCard'), gpsT = $('#gpsT');
 let JAM = /[?&]gps=off/.test(location.search);
 const itemsL = $('#items'), lh = $('#lh'), pb = $('#pb'), pic = $('#pic'), ptEl = $('#pt'), psEl = $('#ps'), addRow = $('#addRow'), chipFade = $('#chipFade'), cnt = $('#cnt');
@@ -250,6 +250,7 @@ const jamS = spr(0, 260, 24);
 const lsS = spr(0, 240, 30);        // list scroll spring: momentum after a flick, soft return from the ends
 const kbL = spr(0, 300, 30);         // details form: how far the CTA/sheet ride up above the in-app keyboard       // GPS banner behind the card top (0 hidden → 1 out)
 const bs = spr(0, 420, 30);         // bubble presence
+const ctaV = spr(1, 420, 32);       // CTA presence: it leaves while the map is being moved
 const csS = spr(0, 260, 30);        // chip row scroll (RTL, + reveals items to the left)
 const formS = spr(0, 210, 27);      // form presence
 let ls = 0;                         // list scroll when expanded (follows lsS unless a finger holds it)
@@ -379,7 +380,10 @@ function setBubble() {
   const a = S.sel >= 0 ? ALL()[S.sel] : null, k = a ? iconOf(a) : 'pin';
   if (bIc.dataset.k !== k) { bIc.dataset.k = k; bIc.innerHTML = ic(k); }
   bubble.classList.toggle('hist', isHist(a));
-  bubbleT.textContent = a ? a.title : g.short;
+  const name = a ? a.title : 'اینجا';   /* the label lives inside the pin: «ارسال به خانه» */
+  bubbleT.textContent = 'ارسال به ' + name;
+  cpT.innerHTML = ''; cpT.append('ارسال به '); const bb = document.createElement('b'); bb.textContent = name; cpT.append(bb);
+  S.pillW = 50 + Math.min(200, measure('ارسال به ') + measure(name, '700 13px Digikala'));
 }
 
 /* ---------------- pin block (collapsed sheet) & CTA ---------------- */
@@ -1284,6 +1288,8 @@ function frame(now) {
   ss(selLEl.style, 'height', inner + 'px');
   { const q = S.mode === 'form' ? 0 : p, r = 255, g = 255, b2 = 255, al = lerp(IS_MOB ? .97 : .94, 1, Math.max(q, fp, clamp(S.jv || 0, 0, 1))); cardA = al; /* opaque while the GPS banner sits behind it */ ss(sheetBg.style, 'opacity', al.toFixed(3)); }
   { const k = clamp(fp, 0, 1), o = (-8 * k).toFixed(2) + 'px'; ss(sheetBg.style, 'left', o); ss(sheetBg.style, 'right', o); ss(sheetBg.style, 'bottom', o); ss(sheetBg.style, 'borderRadius', lerp(40, PHONE_R, k).toFixed(2) + 'px'); ss(cGrab.style, 'opacity', (1 - clamp(k * 2, 0, 1)).toFixed(3)); }   /* details sheet: the card grows to the phone's edges */
+  { const tg = S.mode === 'select' && S.moving && !S.list ? 0 : 1; if (ctaV.t !== tg) ctaV.set(tg, tg ? 360 : 520, tg ? 26 : 40);   /* back with a little spring, away quickly */
+    const v = clamp(ctaV.x, 0, 1.05); ss(cta.style, 'opacity', v > .999 ? '' : clamp(v, 0, 1).toFixed(3)); ss(cta.style, 'transform', Math.abs(v - 1) < .001 ? '' : `translateY(${((1 - v) * 14).toFixed(2)}px) scale(${(.94 + .06 * v).toFixed(4)})`); ss(cta.style, 'pointerEvents', v < .5 ? 'none' : ''); }
   ss(dock.style, 'transform', `translate3d(0,${(Math.max(0, sy.x - YCOL) - kbL.x).toFixed(2)}px,0)`);
   const pV = S.mode === 'form' ? (S.pHold || 0) * (1 - fp) : p;
   ss(mapDim.style, 'opacity', (pV * .34).toFixed(3));
@@ -1298,6 +1304,8 @@ function frame(now) {
   const Lc = clamp(L, 0, 2);
   ss(cpShadow.style, 'transform', `scale(${1 - .38 * clamp(Lc, 0, 1)})`); ss(cpShadow.style, 'opacity', 1 - .5 * clamp(Lc, 0, 1));
   ss(cpX.style, 'opacity', clamp(L, 0, 1) * (L < 2 ? 1 : 0));
+  { const k = clamp(bs.x, 0, 1.08) * (1 - fp), w = Math.max(42, 42 + ((S.pillW || 42) - 42) * k);   /* head: circle ⇄ capsule */
+    ss(cpPill.style, 'width', w.toFixed(2) + 'px'); ss(cpPill.style, 'left', (21 - w / 2).toFixed(2) + 'px'); ss(cpT.style, 'opacity', clamp((k - .45) / .55, 0, 1).toFixed(3)); }
   const B = bs.x; ss(bubble.style, 'opacity', clamp(B * 1.6, 0, 1) * (1 - fp)); ss(bubble.style, 'transform', `translateY(${(-L * 16 + (1 - B) * 10).toFixed(2)}px) scale(${(.55 + .45 * B).toFixed(3)})`);
   { const tg = JAM && S.mode === 'select' ? 1 : 0; if (jamS.t !== tg) jamS.set(tg); }
   const jv = clamp(jamS.x, 0, 1.2) * (1 - sstep(0, .35, p)) * (1 - fp); S.jv = jv;

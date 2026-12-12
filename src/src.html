@@ -174,19 +174,24 @@ body.mob #homeFrame{top:env(safe-area-inset-top,0px);height:calc(100% - env(safe
 .cp-body{position:absolute;left:-21px;top:-45.9px;width:42px;height:46.2px;transform-origin:21px 45.9px;will-change:transform}
 .cp-body svg{width:42px;height:46.2px}
 
-.cp-ic{position:absolute;left:12px;top:12.2px;width:18px;height:18px;color:#fff;display:flex;align-items:center;justify-content:center}
+.cp-pill{position:absolute;left:0;top:0;width:42px;height:42px;border-radius:21px;background:#ED1944;overflow:hidden}   /* the pin's head: a circle that widens into a capsule holding «ارسال به …» */
+.cp-t{position:absolute;right:36px;top:11px;max-width:200px;overflow:hidden;text-overflow:ellipsis;font-weight:500;font-size:13px;line-height:20px;color:#fff;white-space:nowrap;direction:rtl;opacity:0}
+.cp-t b{font-weight:700}
+.cp-ic{position:absolute;right:12px;top:12px;width:18px;height:18px;color:#fff;display:flex;align-items:center;justify-content:center}
 .cp-ic > *{position:absolute;transition:opacity .25s,transform .35s var(--spring)}
 .cp-ic .dot{width:8px;height:8px;border-radius:4px;background:#fff}
 .cp-ic i[data-ic]{width:18px;height:18px}
 .cp-ic .off{opacity:0;transform:scale(.4)}
-.bubble{display:none}
-.bubble-in{position:relative;display:flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 12px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border-2);box-shadow:var(--elev);direction:rtl}
+.bubble{display:none!important;position:absolute;left:0;bottom:56px;width:0;display:flex;justify-content:center;transform-origin:50% 100%;pointer-events:none;opacity:0;will-change:transform,opacity}   /* «ارسال به …» above the pin; a 0-wide box keeps the pill centred */
+.bubble-in{position:relative;flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:#fff;border:1px solid var(--border-2);box-shadow:0 4px 12px rgba(0,0,0,.12);direction:rtl;white-space:nowrap}
 .bubble-in::after{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:var(--inner-light);pointer-events:none}
-.bubble-in::before{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:12px;margin-left:-6px;background:var(--surface-2);border-right:1px solid var(--border-2);border-bottom:1px solid var(--border-2);transform:rotate(45deg);border-bottom-right-radius:3px}
+.bubble .bolt{display:none!important}
+.bubble-in::before{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:12px;margin-left:-6px;background:#fff;border-right:1px solid var(--border-2);border-bottom:1px solid var(--border-2);transform:rotate(45deg);border-bottom-right-radius:3px}
 .bubble .bolt{width:20px;height:20px;color:var(--brand);transition:color .2s}
 .bubble.hist .bolt{color:var(--c3)}
 .bubble .bt{max-width:220px;overflow:hidden;text-overflow:ellipsis}
-.bubble .bt{font-weight:700;font-size:13px;line-height:20px;display:flex;align-items:center;gap:4px}
+.bubble .bt{font-weight:400;font-size:13px;line-height:20px;display:block;color:#000}
+.bubble .bt b{font-weight:700}
 .bubble .bt .sub{font-weight:400;color:var(--c3)}
 .bubble.out .bolt{color:var(--c4)}
 .bubble.out .bt{color:var(--c2)}
@@ -199,7 +204,7 @@ body.mob #homeFrame{top:env(safe-area-inset-top,0px);height:calc(100% - env(safe
 #topGrad{position:absolute;left:0;right:0;top:0;height:116px;pointer-events:none;background:linear-gradient(to bottom,#E9E9E9 0,rgba(233,233,233,0) 100%)}
 #nav{position:absolute;top:44px;left:0;right:0;height:72px;padding:8px 16px 12px;display:flex;align-items:center;gap:12px;z-index:12}
 #navBack{opacity:0;pointer-events:none;transform:scale(.6);transition:opacity .25s,transform .4s var(--spring)}
-#navTitle{position:absolute;right:76px;top:14px;font-weight:500;font-size:17px;line-height:32px;opacity:0;transform:translateX(-10px);transition:opacity .3s,transform .4s var(--ease-out);pointer-events:none}
+#navTitle{position:absolute;right:20px;top:19px;font-weight:700;font-size:19px;line-height:30px;pointer-events:none;text-shadow:0 0 12px #E9E9E9,0 0 4px #E9E9E9}   /* the picker's title, opposite the ✕ */
 #nav .sfield{flex:1;height:52px;padding:0 4px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.1));transition:opacity .25s,transform .4s var(--ease-out);cursor:text}
 #nav .sfield .ph{font-size:15px;color:var(--c3)}
 #navClose{width:52px;height:52px;box-shadow:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.1))}
@@ -428,7 +433,7 @@ body.mob .f-col{padding-top:max(22px, calc(env(safe-area-inset-top, 0px) + 6px))
 
 /* dock */
 #dock{position:absolute;left:20px;right:20px;bottom:calc(20px + var(--sb, 0px));z-index:9;height:52px}
-#cta{width:100%}
+#cta{width:100%;will-change:transform,opacity}   /* faded out from frame() while the map moves */
 #cta.dis{background:var(--brand-dis);cursor:default}
 #cta.dis:active{transform:none}
 
@@ -602,7 +607,7 @@ body.nkb #kb{display:none}   /* phones use their own keyboard */
       <span class="cp-x" id="cpX"></span>
       <div class="cp-body" id="cpBody">
         <svg viewBox="0 0 36 39.6" fill="none" preserveAspectRatio="none"><defs><linearGradient id="pinRed" x1="18" y1="0" x2="18" y2="39.6" gradientUnits="userSpaceOnUse"><stop stop-color="#F44468"/><stop offset="1" stop-color="#C8123A"/></linearGradient><filter id="pinIn" x="0" y="-2" width="36" height="43.6" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="b"/><feBlend in="SourceGraphic" in2="b" result="s"/><feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="h"/><feOffset dy="2"/><feGaussianBlur stdDeviation="4"/><feComposite in2="h" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.35 0"/><feBlend in2="s" result="e1"/><feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="h2"/><feOffset dy="-2"/><feGaussianBlur stdDeviation="4"/><feComposite in2="h2" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.3 0"/><feBlend in2="e1"/></filter></defs><path fill="#ED1944" d="M36 17.9965C36 26.276 30.4053 33.2581 22.7782 35.3505C21.6083 35.673 20.5658 36.3555 19.8759 37.3604L18.5335 39.3178C18.2785 39.6928 17.7235 39.6928 17.461 39.3178L16.1786 37.4504C15.4811 36.4305 14.4537 35.688 13.2613 35.358C5.0192 33.1231 -0.875472 25.1586 0.106974 16.0016C1.00692 7.72203 7.64406 1.0474 15.9236 0.117451C26.7905 -1.10498 36 7.37705 36 18.004V17.9965Z"/></svg>
-        <div class="cp-ic" id="cpIc"><span class="dot"></span></div>
+        <div class="cp-pill" id="cpPill"><div class="cp-ic" id="cpIc"><span class="dot"></span></div><span class="cp-t" id="cpT"></span></div>
       </div>
       <div class="bubble" id="bubble"><div class="bubble-in"><i data-ic="bolt" class="bolt"></i><span class="bt" id="bubbleT"></span></div></div>
     </div>
@@ -611,7 +616,7 @@ body.nkb #kb{display:none}   /* phones use their own keyboard */
     <div id="nav">
       <button class="btn btn--elev btn--icon" id="navClose" type="button" aria-label="بستن"><i data-ic="x"></i></button>
       <button class="btn btn--elev btn--icon" id="navBack" type="button" aria-label="بازگشت"><i data-ic="arrowR"></i></button>
-      <span id="navTitle">جزئیات آدرس</span>
+      <h1 id="navTitle">انتخاب آدرس</h1>
     </div>
     <button class="btn btn--elev btn--icon" id="locBtn" type="button" aria-label="موقعیت فعلی من"><i data-ic="nav"></i></button>
     <div id="hint"></div>
