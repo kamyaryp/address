@@ -174,12 +174,15 @@ body.mob #homeFrame{top:env(safe-area-inset-top,0px);height:calc(100% - env(safe
 .cp-body{position:absolute;left:-21px;top:-45.9px;width:42px;height:46.2px;transform-origin:21px 45.9px;will-change:transform}
 .cp-body svg{width:42px;height:46.2px}
 
-.cp-ic{position:absolute;left:12px;top:12.2px;width:18px;height:18px;color:#fff;display:flex;align-items:center;justify-content:center}
+.cp-pill{position:absolute;left:0;top:0;width:42px;height:42px;border-radius:21px;background:#ED1944;overflow:hidden}   /* the pin's head: a circle that widens into a capsule holding «ارسال به …» */
+.cp-t{position:absolute;right:36px;top:11px;max-width:200px;overflow:hidden;text-overflow:ellipsis;font-weight:500;font-size:13px;line-height:20px;color:#fff;white-space:nowrap;direction:rtl;opacity:0}
+.cp-t b{font-weight:700}
+.cp-ic{position:absolute;right:12px;top:12px;width:18px;height:18px;color:#fff;display:flex;align-items:center;justify-content:center}
 .cp-ic > *{position:absolute;transition:opacity .25s,transform .35s var(--spring)}
 .cp-ic .dot{width:8px;height:8px;border-radius:4px;background:#fff}
 .cp-ic i[data-ic]{width:18px;height:18px}
 .cp-ic .off{opacity:0;transform:scale(.4)}
-.bubble{position:absolute;left:0;bottom:56px;width:0;display:flex;justify-content:center;transform-origin:50% 100%;pointer-events:none;opacity:0;will-change:transform,opacity}   /* «ارسال به …» above the pin; a 0-wide box keeps the pill centred */
+.bubble{display:none!important;position:absolute;left:0;bottom:56px;width:0;display:flex;justify-content:center;transform-origin:50% 100%;pointer-events:none;opacity:0;will-change:transform,opacity}   /* «ارسال به …» above the pin; a 0-wide box keeps the pill centred */
 .bubble-in{position:relative;flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:#fff;border:1px solid var(--border-2);box-shadow:0 4px 12px rgba(0,0,0,.12);direction:rtl;white-space:nowrap}
 .bubble-in::after{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:var(--inner-light);pointer-events:none}
 .bubble .bolt{display:none!important}
@@ -604,7 +607,7 @@ body.nkb #kb{display:none}   /* phones use their own keyboard */
       <span class="cp-x" id="cpX"></span>
       <div class="cp-body" id="cpBody">
         <svg viewBox="0 0 36 39.6" fill="none" preserveAspectRatio="none"><defs><linearGradient id="pinRed" x1="18" y1="0" x2="18" y2="39.6" gradientUnits="userSpaceOnUse"><stop stop-color="#F44468"/><stop offset="1" stop-color="#C8123A"/></linearGradient><filter id="pinIn" x="0" y="-2" width="36" height="43.6" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="b"/><feBlend in="SourceGraphic" in2="b" result="s"/><feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="h"/><feOffset dy="2"/><feGaussianBlur stdDeviation="4"/><feComposite in2="h" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.35 0"/><feBlend in2="s" result="e1"/><feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="h2"/><feOffset dy="-2"/><feGaussianBlur stdDeviation="4"/><feComposite in2="h2" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.3 0"/><feBlend in2="e1"/></filter></defs><path fill="#ED1944" d="M36 17.9965C36 26.276 30.4053 33.2581 22.7782 35.3505C21.6083 35.673 20.5658 36.3555 19.8759 37.3604L18.5335 39.3178C18.2785 39.6928 17.7235 39.6928 17.461 39.3178L16.1786 37.4504C15.4811 36.4305 14.4537 35.688 13.2613 35.358C5.0192 33.1231 -0.875472 25.1586 0.106974 16.0016C1.00692 7.72203 7.64406 1.0474 15.9236 0.117451C26.7905 -1.10498 36 7.37705 36 18.004V17.9965Z"/></svg>
-        <div class="cp-ic" id="cpIc"><span class="dot"></span></div>
+        <div class="cp-pill" id="cpPill"><div class="cp-ic" id="cpIc"><span class="dot"></span></div><span class="cp-t" id="cpT"></span></div>
       </div>
       <div class="bubble" id="bubble"><div class="bubble-in"><i data-ic="bolt" class="bolt"></i><span class="bt" id="bubbleT"></span></div></div>
     </div>
@@ -877,7 +880,7 @@ function geocode(wx, wy) {
 const phone = $('#phone'), home = $('#home'), homeDim = $('#homeDim'), modal = $('#modal'), mapWrap = $('#mapWrap'), world = $('#world'), pinsL = $('#pins'), mapDim = $('#mapDim');
 const sheet = $('#sheet'), sheetBg = $('#sheetBg'), dock = $('#dock'), cta = $('#cta'), ctaL = $('#ctaL');
 const cpin = $('#cpin'), cpBody = $('#cpBody'), cpShadow = $('#cpShadow'), cpX = $('#cpX'), cpRing = $('#cpRing'), cpIc = $('#cpIc');
-const bubble = $('#bubble'), bubbleT = $('#bubbleT');
+const bubble = $('#bubble'), bubbleT = $('#bubbleT'), cpPill = $('#cpPill'), cpT = $('#cpT');
 const selLEl = $('#selL'), sEl = $('#search'), fabBg = $('#fabBg'), gpsCard = $('#gpsCard'), gpsT = $('#gpsT');
 let JAM = /[?&]gps=off/.test(location.search);
 const itemsL = $('#items'), lh = $('#lh'), pb = $('#pb'), pic = $('#pic'), ptEl = $('#pt'), psEl = $('#ps'), addRow = $('#addRow'), chipFade = $('#chipFade'), cnt = $('#cnt');
@@ -1057,7 +1060,10 @@ function setBubble() {
   const a = S.sel >= 0 ? ALL()[S.sel] : null, k = a ? iconOf(a) : 'pin';
   if (bIc.dataset.k !== k) { bIc.dataset.k = k; bIc.innerHTML = ic(k); }
   bubble.classList.toggle('hist', isHist(a));
-  bubbleT.innerHTML = ''; bubbleT.append('ارسال به '); const bb = document.createElement('b'); bb.textContent = a ? a.title : 'اینجا'; bubbleT.append(bb);
+  const name = a ? a.title : 'اینجا';   /* the label lives inside the pin: «ارسال به خانه» */
+  bubbleT.textContent = 'ارسال به ' + name;
+  cpT.innerHTML = ''; cpT.append('ارسال به '); const bb = document.createElement('b'); bb.textContent = name; cpT.append(bb);
+  S.pillW = 50 + Math.min(200, measure('ارسال به ') + measure(name, '700 13px Digikala'));
 }
 
 /* ---------------- pin block (collapsed sheet) & CTA ---------------- */
@@ -1978,6 +1984,8 @@ function frame(now) {
   const Lc = clamp(L, 0, 2);
   ss(cpShadow.style, 'transform', `scale(${1 - .38 * clamp(Lc, 0, 1)})`); ss(cpShadow.style, 'opacity', 1 - .5 * clamp(Lc, 0, 1));
   ss(cpX.style, 'opacity', clamp(L, 0, 1) * (L < 2 ? 1 : 0));
+  { const k = clamp(bs.x, 0, 1.08) * (1 - fp), w = Math.max(42, 42 + ((S.pillW || 42) - 42) * k);   /* head: circle ⇄ capsule */
+    ss(cpPill.style, 'width', w.toFixed(2) + 'px'); ss(cpPill.style, 'left', (21 - w / 2).toFixed(2) + 'px'); ss(cpT.style, 'opacity', clamp((k - .45) / .55, 0, 1).toFixed(3)); }
   const B = bs.x; ss(bubble.style, 'opacity', clamp(B * 1.6, 0, 1) * (1 - fp)); ss(bubble.style, 'transform', `translateY(${(-L * 16 + (1 - B) * 10).toFixed(2)}px) scale(${(.55 + .45 * B).toFixed(3)})`);
   { const tg = JAM && S.mode === 'select' ? 1 : 0; if (jamS.t !== tg) jamS.set(tg); }
   const jv = clamp(jamS.x, 0, 1.2) * (1 - sstep(0, .35, p)) * (1 - fp); S.jv = jv;
