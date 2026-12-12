@@ -200,7 +200,7 @@ function geocode(wx, wy) {
 const phone = $('#phone'), home = $('#home'), homeDim = $('#homeDim'), modal = $('#modal'), mapWrap = $('#mapWrap'), world = $('#world'), pinsL = $('#pins'), mapDim = $('#mapDim');
 const sheet = $('#sheet'), sheetBg = $('#sheetBg'), dock = $('#dock'), cta = $('#cta'), ctaL = $('#ctaL');
 const cpin = $('#cpin'), cpBody = $('#cpBody'), cpShadow = $('#cpShadow'), cpX = $('#cpX'), cpRing = $('#cpRing'), cpIc = $('#cpIc');
-const bubble = $('#bubble'), bubbleT = $('#bubbleT'), cpPill = $('#cpPill'), cpT = $('#cpT');
+const cTitle = $('#cTitle'), bubble = $('#bubble'), bubbleT = $('#bubbleT'), cpPill = $('#cpPill'), cpT = $('#cpT');
 const selLEl = $('#selL'), sEl = $('#search'), fabBg = $('#fabBg'), gpsCard = $('#gpsCard'), gpsT = $('#gpsT');
 let JAM = /[?&]gps=off/.test(location.search);
 const itemsL = $('#items'), lh = $('#lh'), pb = $('#pb'), pic = $('#pic'), ptEl = $('#pt'), psEl = $('#ps'), addRow = $('#addRow'), chipFade = $('#chipFade'), cnt = $('#cnt');
@@ -208,8 +208,8 @@ const locBtn = $('#locBtn'), hintEl = $('#hint'), toastEl = $('#toast'), formL =
 
 /* ---------------- geometry ---------------- */
 let W = 390, H = 844, SC = 1;
-const DOCK = 90, NAVB = 116, CH_TOP = 110, CARD_H = 44, CHIP_G = 6, ROW_TOP = 104, ROW_H = 76, ROW_P = 76, Z0 = .7, ZMIN = .5, ZMAX = 2.4;
-const colY = () => H - 72 - (ITEMS.length ? CH_TOP + CARD_H + 24 : 42 + 52 + 16);   // no chips → search sits 16px above the CTA
+const DOCK = 90, NAVB = 116, TT = 34, CTA_DROP = 64, CH_TOP = 110 + TT, CARD_H = 44, CHIP_G = 6, ROW_TOP = 104, ROW_H = 76, ROW_P = 76, Z0 = .7, ZMIN = .5, ZMAX = 2.4;
+const colY = () => H - 72 - (ITEMS.length ? CH_TOP + CARD_H + 24 : 42 + TT + 52 + 16);   // no chips → search sits 16px above the CTA
 let YCOL = 590, YEXP = 124, YFORM = 284, BAR_TOP = 772, CW = 374;
 let SB = 0, PHONE_R = 48, IS_MOB = false;   // home-indicator inset on phones; the frame's corner radius (concentric with the 40px card at 8px)
 function safeBottom() { const d = document.createElement('div'); d.style.cssText = 'position:fixed;bottom:0;height:0;padding-bottom:env(safe-area-inset-bottom)'; document.body.appendChild(d); const v = parseFloat(getComputedStyle(d).paddingBottom) || 0; d.remove(); return v; }
@@ -250,7 +250,8 @@ const jamS = spr(0, 260, 24);
 const lsS = spr(0, 240, 30);        // list scroll spring: momentum after a flick, soft return from the ends
 const kbL = spr(0, 300, 30);         // details form: how far the CTA/sheet ride up above the in-app keyboard       // GPS banner behind the card top (0 hidden → 1 out)
 const bs = spr(0, 420, 30);         // bubble presence
-const ctaV = spr(1, 420, 32);       // CTA presence: it leaves while the map is being moved
+const ctaV = spr(1, 300, 30);
+const pillS = spr(0, 300, 23);      // pin head: circle (0) ⇄ capsule with the label (1)       // CTA presence: it leaves while the map is being moved
 const csS = spr(0, 260, 30);        // chip row scroll (RTL, + reveals items to the left)
 const formS = spr(0, 210, 27);      // form presence
 let ls = 0;                         // list scroll when expanded (follows lsS unless a finger holds it)
@@ -1175,20 +1176,20 @@ kbPred.addEventListener('pointerdown', e => e.preventDefault());
 // card → search: the card itself grows into the full page (Apple-Maps style). The search field and the chips ride
 // along inside it at the same card-local spots; on the way back it shrinks from every side and lands on the card.
 // Driven by frame() with inline styles: what's drawn and what the code believes are always the same thing.
-const sBoxEl = $('#sBox'), sBackEl = $('#sBack'), sSheet = $('#sSheet'), sNav = $('#search .s-nav'), sGrab = $('#sSheet .grab');
+const sBoxEl = $('#sBox'), sBackEl = $('#sBack'), sSheet = $('#sSheet'), sNav = $('#search .s-nav'), sGrab = $('#sSheet .grab'), sTitle = $('#sSheet .ctitle');
 const sIn0 = $('#sIn0'), sPh = $('#sPh');
 const SPH = 'سفارشت به کجا ارسال بشه؟', KB_H = 335, NAV_DROP = 10;
 const OPEN_EZ = bez(.32, .72, 0, 1), CLOSE_EZ = bez(.45, 0, .15, 1);
 const TS = () => window.__TS || 1;   // test hook: stretch timers/tweens for frame-by-frame checks
 let sBusy = false, cardA = .9;
 const SSH = { cur: null, tw: null };
-const cardBox = () => ({ top: sy.x, left: 8, right: 8, bottom: 8, a: cardA, drop: 0, g: 1, r: 40 });
+const cardBox = () => ({ top: sy.x + (S && S.cd || 0), left: 8, right: 8, bottom: 8, a: cardA, drop: TT, g: 1, r: 40 });   /* drop TT: the card's search sits under its title */
 const fullBox = { top: 0, left: 0, right: 0, bottom: 0, a: 1, drop: NAV_DROP, g: 0, r: 48 };
 function setPH(t) { sPh.textContent = t; }
 function applySheet(c) {
   const st = sSheet.style; st.top = c.top.toFixed(2) + 'px'; st.left = c.left.toFixed(2) + 'px'; st.right = c.right.toFixed(2) + 'px'; st.bottom = c.bottom.toFixed(2) + 'px';
   st.backgroundColor = `rgba(255,255,255,${c.a.toFixed(3)})`; st.borderRadius = (c.r != null ? c.r : 40).toFixed(2) + 'px';
-  const tf = `translateY(${c.drop.toFixed(2)}px)`; sNav.style.transform = tf; sRes.style.transform = tf; sGrab.style.opacity = c.g.toFixed(3);
+  const tf = `translateY(${c.drop.toFixed(2)}px)`; sNav.style.transform = tf; sRes.style.transform = tf; sGrab.style.opacity = c.g.toFixed(3); sTitle.style.opacity = clamp(c.g * 1.6 - .6, 0, 1).toFixed(3);
 }
 function sheetTo(from, to, dur, ease, done) { SSH.cur = { ...from }; SSH.tw = { from, to, t0: performance.now(), dur: dur * TS(), ease, done }; applySheet(from); }
 function sheetTick(now) {
@@ -1284,14 +1285,16 @@ function frame(now) {
   sheetTick(performance.now()); kbSync();
   if (!sg || sg.axis !== 'y') ls = Math.max(0, lsS.x);
   const p = curP(), fp = clamp(formS.x, 0, 1);
-  // sheet
-  ss(sheet.style, 'transform', `translate3d(0,${sy.x.toFixed(2)}px,0)`); ss(sheet.style, 'height', Math.max(0, H - 8 - sy.x) + 'px'); if (IS_MOB) ss(fabBg.style, 'transform', `translate3d(0,${(sy.x - 48).toFixed(1)}px,0)`); else ss(fabBg.style, 'top', (sy.x - 48).toFixed(1) + 'px');   /* desktop: moved by top — Safari drops backdrop-blur masks in a transformed layer; phones have no blur there, so a cheap GPU move */
+  // sheet — while the map moves the CTA steps aside and the card's content settles down into its place (S.cd)
+  { const tg = S.mode === 'select' && S.moving && !S.list ? 0 : 1; if (ctaV.t !== tg) ctaV.set(tg, tg ? 300 : 340, tg ? 30 : 34); }
+  const cd = (1 - clamp(ctaV.x, 0, 1)) * CTA_DROP * (1 - clamp(p * 3, 0, 1)) * (1 - fp); S.cd = cd; const syv = sy.x + cd;
+  ss(sheet.style, 'transform', `translate3d(0,${syv.toFixed(2)}px,0)`); ss(sheet.style, 'height', Math.max(0, H - 8 - syv) + 'px'); if (IS_MOB) ss(fabBg.style, 'transform', `translate3d(0,${(syv - 48).toFixed(1)}px,0)`); else ss(fabBg.style, 'top', (syv - 48).toFixed(1) + 'px');
+  ss(cTitle.style, 'opacity', (1 - clamp(Math.max(p * 3, fp * 2), 0, 1)).toFixed(3));   /* desktop: moved by top — Safari drops backdrop-blur masks in a transformed layer; phones have no blur there, so a cheap GPU move */
   const inner = Math.max(0, BAR_TOP - 12 - sy.x - kbL.x);
   ss(selLEl.style, 'height', inner + 'px');
   { const q = S.mode === 'form' ? 0 : p, r = 255, g = 255, b2 = 255, al = lerp(IS_MOB ? .97 : .94, 1, Math.max(q, fp, clamp(S.jv || 0, 0, 1))); cardA = al; /* opaque while the GPS banner sits behind it */ ss(sheetBg.style, 'opacity', al.toFixed(3)); }
   { const k = clamp(fp, 0, 1), o = (-8 * k).toFixed(2) + 'px'; ss(sheetBg.style, 'left', o); ss(sheetBg.style, 'right', o); ss(sheetBg.style, 'bottom', o); ss(sheetBg.style, 'borderRadius', lerp(40, PHONE_R, k).toFixed(2) + 'px'); ss(cGrab.style, 'opacity', (1 - clamp(k * 2, 0, 1)).toFixed(3)); }   /* details sheet: the card grows to the phone's edges */
-  { const tg = S.mode === 'select' && S.moving && !S.list ? 0 : 1; if (ctaV.t !== tg) ctaV.set(tg, tg ? 360 : 520, tg ? 26 : 40);   /* back with a little spring, away quickly */
-    const v = clamp(ctaV.x, 0, 1.05); ss(cta.style, 'opacity', v > .999 ? '' : clamp(v, 0, 1).toFixed(3)); ss(cta.style, 'transform', Math.abs(v - 1) < .001 ? '' : `translateY(${((1 - v) * 14).toFixed(2)}px) scale(${(.94 + .06 * v).toFixed(4)})`); ss(cta.style, 'pointerEvents', v < .5 ? 'none' : ''); }
+  {     const v = clamp(ctaV.x, 0, 1.05); ss(cta.style, 'opacity', v > .999 ? '' : clamp(v, 0, 1).toFixed(3)); ss(cta.style, 'transform', Math.abs(v - 1) < .001 ? '' : `translateY(${((1 - v) * 14).toFixed(2)}px) scale(${(.94 + .06 * v).toFixed(4)})`); ss(cta.style, 'pointerEvents', v < .5 ? 'none' : ''); }
   ss(dock.style, 'transform', `translate3d(0,${(Math.max(0, sy.x - YCOL) - kbL.x).toFixed(2)}px,0)`);
   const pV = S.mode === 'form' ? (S.pHold || 0) * (1 - fp) : p;
   ss(mapDim.style, 'opacity', (pV * .34).toFixed(3));
@@ -1306,14 +1309,15 @@ function frame(now) {
   const Lc = clamp(L, 0, 2);
   ss(cpShadow.style, 'transform', `scale(${1 - .38 * clamp(Lc, 0, 1)})`); ss(cpShadow.style, 'opacity', 1 - .5 * clamp(Lc, 0, 1));
   ss(cpX.style, 'opacity', clamp(L, 0, 1) * (L < 2 ? 1 : 0));
-  { const k = clamp(bs.x, 0, 1.08) * (1 - fp), w = Math.max(42, 42 + ((S.pillW || 42) - 42) * k);   /* head: circle ⇄ capsule */
+  { const tg = bs.t > .5 && fp < .5 ? 1 : 0; if (pillS.t !== tg) pillS.set(tg, tg ? 300 : 520, tg ? 23 : 44);   /* opens with a soft, even overshoot; closes briskly */
+    const k = Math.max(0, pillS.x), w = Math.max(42, 42 + ((S.pillW || 42) - 42) * k);   /* head: circle ⇄ capsule */
     ss(cpPill.style, 'width', w.toFixed(2) + 'px'); ss(cpPill.style, 'left', (21 - w / 2).toFixed(2) + 'px'); const to = clamp((k - .45) / .55, 0, 1); ss(cpT.style, 'opacity', to.toFixed(3)); ss(cpIc.firstElementChild.style, 'opacity', S.pillDot ? clamp(1 - k * 1.6, 0, 1).toFixed(3) : ''); }
   const B = bs.x; ss(bubble.style, 'opacity', clamp(B * 1.6, 0, 1) * (1 - fp)); ss(bubble.style, 'transform', `translateY(${(-L * 16 + (1 - B) * 10).toFixed(2)}px) scale(${(.55 + .45 * B).toFixed(3)})`);
   { const tg = JAM && S.mode === 'select' ? 1 : 0; if (jamS.t !== tg) jamS.set(tg); }
   const jv = clamp(jamS.x, 0, 1.2) * (1 - sstep(0, .35, p)) * (1 - fp); S.jv = jv;
-  ss(gpsCard.style, 'top', (sy.x - 46 * jv).toFixed(1) + 'px'); ss(gpsCard.style, 'opacity', jv > .01 ? 1 : 0);
+  ss(gpsCard.style, 'top', (syv - 46 * jv).toFixed(1) + 'px'); ss(gpsCard.style, 'opacity', jv > .01 ? 1 : 0);
   if (menuFor && (Math.abs(menuFor.ls - ls) > 2 || p < .9)) closeRowMenu();
-  ss(locBtn.style, 'transform', `translate3d(0,${(sy.x - 58 - 46 * jv).toFixed(1)}px,0)`); ss(locBtn.style, 'opacity', clamp(1 - pV * 3, 0, 1) * (1 - fp)); ss(locBtn.style, 'pointerEvents', pV < .2 && fp < .2 ? 'auto' : 'none');
+  ss(locBtn.style, 'transform', `translate3d(0,${(syv - 58 - 46 * jv).toFixed(1)}px,0)`); ss(locBtn.style, 'opacity', clamp(1 - pV * 3, 0, 1) * (1 - fp)); ss(locBtn.style, 'pointerEvents', pV < .2 && fp < .2 ? 'auto' : 'none');
   // selection layer
   const selL = selLEl; ss(selL.style, 'opacity', 1 - clamp(fp * 1.7, 0, 1)); ss(selL.style, 'pointerEvents', fp > .3 ? 'none' : '');
   ss(formL.style, 'opacity', clamp(fp * 1.4 - .25, 0, 1)); ss(formL.style, 'height', inner + 'px');
