@@ -7,7 +7,7 @@ await p.evaluate(()=>{ const c=__app.cs; });
 const c=await ctx.newCDPSession(p); const touch=async(type,x,y)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
 const drag=async(x0,y0,x1,y1,steps,dt)=>{await touch('touchStart',x0,y0); for(let i=1;i<=steps;i++){await touch('touchMove',x0+(x1-x0)*i/steps,y0+(y1-y0)*i/steps); await p.waitForTimeout(dt);} await touch('touchEnd');};
 const Y=await p.evaluate(()=>__app.YS());
-const chipY = Y.YCOL + 110 + 16;
+const chipY = Y.YCOL + 144 + 16;   // chips sit at CH_TOP = 144 (under the card title)
 for(let k=0;k<5;k++){ await drag(40,chipY,370,chipY,6,12); await p.waitForTimeout(250);} await p.waitForTimeout(900);
 await p.screenshot({path:'m1_chips_end.png'});
 // tap the manage chip
