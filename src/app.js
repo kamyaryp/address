@@ -438,7 +438,7 @@ function setCta(label, enabled) {
 }
 function ctaState() {
   if (!S) return;
-  if (S.mode === 'form') { setCta(S.formKind === 'edit' ? 'ذخیره تغییرات' : 'ارسال به این آدرس', true); return; }
+  if (S.mode === 'form') { setCta(S.formKind === 'edit' ? 'ذخیره تغییرات' : 'تایید آدرس', true); return; }
   if (S.list) { setCta('افزودن آدرس جدید', true); return; }
   const busy = S.moving || S.geoPending || !S.geo;
   setCta('تایید آدرس', !busy);

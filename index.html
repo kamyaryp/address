@@ -655,7 +655,7 @@ body.nkb #kb{display:none}   /* phones use their own keyboard */
       </div></div>
     </div>
 
-    <div id="dock"><button class="btn btn--primary" id="cta" type="button"><span class="lbl" id="ctaL">ارسال به این آدرس</span><i data-ic="check" class="ok"></i></button></div>
+    <div id="dock"><button class="btn btn--primary" id="cta" type="button"><span class="lbl" id="ctaL">تایید آدرس</span><i data-ic="check" class="ok"></i></button></div>
 
     <section id="mgr" aria-label="آدرس‌های من" inert>
       <div class="mg-head"><h2>آدرس‌های من</h2><button class="btn btn--ghost btn--icon" id="mgClose" type="button" aria-label="بستن"><i data-ic="x"></i></button></div>
@@ -1126,10 +1126,10 @@ function setCta(label, enabled) {
 }
 function ctaState() {
   if (!S) return;
-  if (S.mode === 'form') { setCta(S.formKind === 'edit' ? 'ذخیره تغییرات' : 'ارسال به این آدرس', true); return; }
+  if (S.mode === 'form') { setCta(S.formKind === 'edit' ? 'ذخیره تغییرات' : 'تایید آدرس', true); return; }
   if (S.list) { setCta('افزودن آدرس جدید', true); return; }
   const busy = S.moving || S.geoPending || !S.geo;
-  setCta('ارسال به این آدرس', !busy);
+  setCta('تایید آدرس', !busy);
 }
 
 /* ---------------- toast / hint ---------------- */
@@ -2094,7 +2094,7 @@ function reset() {
   resetSearch(); toastEl.classList.remove('on'); formS.snap(0); hintEl.classList.remove('on'); cta.classList.remove('done');
   setHomeAddr('محل کار');
   buildItems(false); buildPins();
-  ctaCur = ''; ctaL.textContent = 'ارسال به این آدرس';
+  ctaCur = ''; ctaL.textContent = 'تایید آدرس';
 }
 function autoOpen() {
   const td = $('#tapdot'), r = locRect();
