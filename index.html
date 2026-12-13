@@ -1129,7 +1129,7 @@ function flyTo(x, y, z1, dur, cb, keepSel) {
   const d = Math.hypot(x - cam.x, y - cam.y) * cam.z;
   if (dur == null) dur = clamp(380 + d * .55, 380, 1100);
   fly = { x0: cam.x, y0: cam.y, z0: cam.z, x1: x, y1: y, z1: z1 || cam.z, t0: performance.now(), dur, cb, dip: clamp(d / 1800, 0, .38) };
-  if (d > 6) startMove(keepSel);
+  if (d > 6) { startMove(keepSel); panDone(); }   /* a chip / search / ⌖ pick counts as the first move too */
 }
 function zoomTo(z1, dur = 340) { zt = { z0: cam.z, z1: clamp(z1, ZMIN, ZMAX), t0: performance.now(), dur }; }
 function panDone() { if (S && S.panHint) { S.panHint = false; setBubble(); } }   /* the hint lives in the pin's label (second line) until the first pan */
@@ -1976,7 +1976,7 @@ function frame(now) {
   if (!sg || sg.axis !== 'y') ls = Math.max(0, lsS.x);
   const p = curP(), fp = clamp(formS.x, 0, 1);
   // sheet — while the map moves the CTA steps aside and the card's content settles down into its place (S.cd)
-  { const tg = S.mode === 'select' && S.moving && !S.list ? 0 : 1; if (ctaV.t !== tg) ctaV.set(tg, tg ? 300 : 340, tg ? 30 : 34); }
+  { const tg = S.mode === 'select' && !S.list && (S.moving || S.geoPending || !S.geo || S.panHint || !S.hinted) ? 0 : 1;   /* no CTA until the map has been moved once and the spot is located */ if (ctaV.t !== tg) ctaV.set(tg, tg ? 300 : 340, tg ? 30 : 34); }
   const cd = (1 - clamp(ctaV.x, 0, 1)) * CTA_DROP * (1 - clamp(p * 3, 0, 1)) * (1 - fp); S.cd = cd; const syv = sy.x + cd;
   ss(sheet.style, 'transform', `translate3d(0,${syv.toFixed(2)}px,0)`); ss(sheet.style, 'height', Math.max(0, H - 8 - syv) + 'px'); if (IS_MOB) ss(fabBg.style, 'transform', `translate3d(0,${(syv - 48).toFixed(1)}px,0)`); else ss(fabBg.style, 'top', (syv - 48).toFixed(1) + 'px');
   ss(cTitle.style, 'opacity', (1 - clamp(Math.max(p * 3, fp * 2), 0, 1)).toFixed(3));   /* desktop: moved by top — Safari drops backdrop-blur masks in a transformed layer; phones have no blur there, so a cheap GPU move */
