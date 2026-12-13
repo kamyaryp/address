@@ -1191,7 +1191,7 @@ function kbSync() {
   const inForm = !!(S && S.mode === 'form' && KB_T && document.activeElement === KB_T);
   const on = (inSearch || inForm) && !NATIVE_KB;
   if (modal.classList.contains('kb-on') !== on) { modal.classList.toggle('kb-on', on); modal.classList.toggle('kb-fast', !on); }
-  const lift = inForm ? (NATIVE_KB ? Math.max(0, VV_KB - 12 - SB) : kbHeight() - 12) : 0; if (kbL.t !== lift) { kbL.set(lift); formKB(inForm); }
+  const lift = inForm ? (NATIVE_KB ? Math.max(0, VV_KB - SB) : kbHeight()) : 0;   /* CTA sits 20px above the keyboard — the same as its side margin */ if (kbL.t !== lift) { kbL.set(lift); formKB(inForm); }
 }
 kbRows.addEventListener('pointerdown', e => { const b = e.target.closest('.k'); if (!b) return; e.preventDefault(); b.classList.add('down'); kbAct(b.dataset.k); });
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => kbRows.addEventListener(ev, () => kbRows.querySelectorAll('.k.down').forEach(b => setTimeout(() => b.classList.remove('down'), 80))));
