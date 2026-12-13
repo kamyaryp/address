@@ -109,6 +109,7 @@ On the desktop stage there is also a «Usability flags» panel under «GPS jammi
   - **پلاک:** digits only, with a phone-style number pad; non-digits are stripped.
   - **طبقه** and **واحد:** two separate free-text fields, in one row with پلاک.
   - **عنوان:** chips خانه / محل کار / «سایر». Tapping «سایر» reveals a free-text field between the «عنوان» label and the chips (no icon), and **باشگاه takes «سایر»'s place**. Tapping the selected chip clears it.
+  - **No placeholders** in the details fields (پلاک / طبقه / واحد / عنوان / recipient). Example values mean nothing; a field shows only what's really known (e.g. نشانی from the pin).
   - **Nothing is required** — except the recipient fields below, once their box is ticked.
   - **Recipient (flag `recv`):** checkbox «گیرنده شخص دیگری است» → «نام و نام خانوادگی گیرنده» + «شماره همراه گیرنده» (digits only, must be `09` + 9 digits). Both required: «تایید آدرس» shows inline errors and doesn't save until they're filled. Saved as `a.rcv = {name, tel}`.
 - **Keyboard:**
