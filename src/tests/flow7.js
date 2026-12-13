@@ -15,7 +15,7 @@ const {chromium}=require('playwright');
  await p.click('#fClose'); await p.waitForTimeout(900); await shot('y6_closed');
  await p.click('#cta'); await p.waitForTimeout(1000); await p.click('#cta'); await p.waitForTimeout(1800); await shot('y7_home_untitled');
  console.log(await p.evaluate(()=>__app.ADDR.length+' titled, sel '+__app.S.homeId));
- await p.frameLocator('#homeFrame').locator('.sh__locBtn').first().click(); await p.waitForTimeout(1800); await shot('y8_reopen');
+ await p.frameLocator('#homeFrame').locator('.aq__edit, .sh__locBtn, .home__loc').locator('visible=true').first().click(); await p.waitForTimeout(1800); await shot('y8_reopen');
  await p.close();
  p=await b.newPage({viewport:{width:420,height:600}}); p.on('pageerror',e=>errs.push(e.message));
  await p.goto(ROOT+'index.html?open'); await p.waitForFunction(()=>window.READY); await p.waitForTimeout(2600);

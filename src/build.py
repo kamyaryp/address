@@ -22,6 +22,7 @@ os.makedirs(P('.cache'), exist_ok=True)
 subprocess.run([sys.executable, P('tools', 'vendor_home.py'), P('vendor', 'jet-home'), P('.cache', 'home_embed.html')], check=True, stdout=subprocess.DEVNULL)
 home = json.dumps(open(P('.cache', 'home_embed.html'), encoding='utf-8').read()).replace('</', '<\\/')
 js = (open(P('figicons', 'fig_icons.js'), encoding='utf-8').read() + open(P('app.js'), encoding='utf-8').read()).replace('__HOME__', home)
+js = js.replace('__HOMEMAP__', 'data:image/jpeg;base64,' + b64(P('assets', 'home_map.jpg')))   # map backdrop of the home's «تحویل به …؟» card
 
 fav = 'data:image/svg+xml,' + urllib.parse.quote(open(P('assets', 'fav.svg'), encoding='utf-8').read().strip())
 png = lambda f: 'data:image/png;base64,' + b64(P('assets', f))

@@ -44,6 +44,7 @@ node flow7.js                        # each test prints [] (= no page errors) at
 | `fk`, `kbbug4`, `kbn` | keyboard (in-app; `kbn` = phones' own keyboard) |
 | `v29`, `fit` | frame sizing |
 | `home` | home → picker → title written back |
+| `ask` | home «تحویل به …؟» card: start, chip pick, Replay, pencil, ✕, confirm |
 | `jank` | mobile drags / resize / ✕ |
 | `mgr`, `mgr2`, `empty` | «آدرس‌های من» |
 | `form2` | address details |
@@ -62,7 +63,7 @@ node flow7.js                        # each test prints [] (= no page errors) at
 ### Motion QA
 
 - `SLOW=10 N=24 node film.js mob open [tag]` films a transition in slow motion.
-  - Actions: `open`, `close`, `search`, `unsearch`, `form`, `unform`, `chip`, `mgr`, `unmgr`, `pan` (drags the map).
+  - Actions: `open`, `close`, `search`, `unsearch`, `form`, `unform`, `chip`, `mgr`, `unmgr`, `pan` (drags the map), `ask` (taps a chip on the home card).
   - It patches `performance.now` / `setTimeout` and slows CSS/WAAPI animations through CDP.
 - Then:
   - `python3 sheet.py mob_open[tag]` makes a contact sheet;
@@ -89,6 +90,11 @@ On the desktop stage there is also a «Usability flags» panel under «GPS jammi
   - خانه = house, محل کار = briefcase, باشگاه = dumbbell, other saved = star;
   - history = clock-arrow-counterclockwise (regular weight).
   - Optical sizing in the same 24 px box (`svg.ic-homeO` .9, `ic-histO` .94, `ic-starO` 1.03, `ic-workO`/`ic-gymO` 1.06).
+- **Home address card («تحویل به …؟», Figma 1029:5489):** shown on **every app start** (and on Replay) under the home's search field, in place of the «تحویل به» line:
+  - map-thumbnail card (`assets/home_map.jpg` → `__HOMEMAP__`), pin icon + «تحویل به {first address}؟», a round pencil button (opens the picker), and a row of the same ≤5 addresses as the picker chips (first = title only, the rest «title، neighbourhood»), the first one selected (red + ✓).
+  - Tapping a chip picks it **at once** (no picker): the chip turns red, then the card folds away and the usual «تحویل به / {title}، {neighbourhood}» line (state B, Figma 899:12612) rolls in. Confirming in the picker does the same. ✕ in the picker keeps the card.
+  - The picker opens on the suggested address; tapping the chip already under the pin still counts as a choice (ends the pan hint, CTA shows).
+  - With no addresses at all there is no card.
 - **Picker card title:** «انتخاب آدرس» (`#cTitle`) under the grabber, above the search (`TT` = 34 px pushes the search and chips down; the search sheet carries the same title and fades it as it opens).
 - **Centre pin:** its red head widens into a capsule that holds the label **inside the pin** («ارسال به خانه» next to its icon; for a bare map point the street / alley / square name from `geocode().short`, like a past delivery, with no dot). While the map is moving it shrinks back to a circle. **Before the first pan** the pin is black, with no glyph, and its label is only «برای تغییر محل، نقشه را بکشید» (`#cpin.hint`, `S.panHint`); there is no separate hint toast. There is no separate bubble (`#bubble` is hidden). `#cpPill` / `#cpT` are written from `frame()` by the `pillS` spring, which widens evenly on both sides with a plain ease-out (critically damped, **no bounce**).
 - **No CTA until the map has been moved once** (a pan, or a chip / search / ⌖ pick through `flyTo`) **and the spot is located**: hidden before the first move, while moving, and while geocoding (`S.geoPending`). It never shows disabled. While it's hidden (`ctaV` spring in `frame()`), the card's content slides down into its place (`S.cd`, up to `CTA_DROP` = 64 px; the sheet, ⌖ button and GPS banner follow). Everything comes back when the pin lands.
@@ -146,7 +152,8 @@ On the desktop stage there is also a «Usability flags» panel under «GPS jammi
   - `HOME_BRIDGE` (injected into the home's `<head>`):
     - intercepts «تحویل به» → `{t:'open'}`;
     - reports `ready` / `rect` / `shown`;
-    - receives the title (+roll animation) and `bump`.
+    - receives the title (+roll animation) and `bump`;
+  - owns the «تحویل به …؟» card (`.aq`, `html.ask`): `{t:'ask', title, chips, sel}` builds it, `{t:'pick', id}` comes back from a chip, a `title` with `roll` folds it first. App side: `ASK`, `sendAsk()`, `homeLabel()`.
 - **Home ⇄ picker:** `pageMorph()` runs WAAPI animations — a modal slide, a home dim, and a border-radius on the modal while it moves. **All of them are cancelled when it finishes.**
   - The picker stays painted while closed (`opacity:0` + `inert`), so opening never repaints the map from scratch.
 - **Search:** a JS-driven sheet tween (`sheetTo` / `sheetTick`) from `cardBox()` to `fullBox`.

@@ -7,7 +7,7 @@ const {chromium}=require('playwright');
  const ph=await p.$('#phone'); console.log('mode', await p.evaluate(()=>__app.S.mode)); await ph.screenshot({path:'home0.png'});
  const fr=p.frameLocator('#homeFrame');
  console.log('addr text', await fr.locator('.sh__addressText').first().textContent());
- await fr.locator('.sh__locBtn').first().click(); await p.waitForTimeout(250); await ph.screenshot({path:'home1.png'}); await p.waitForTimeout(1300);
+ await fr.locator('.aq__edit, .sh__locBtn, .home__loc').locator('visible=true').first().click(); await p.waitForTimeout(250); await ph.screenshot({path:'home1.png'}); await p.waitForTimeout(1300);
  console.log('after tap', await p.evaluate(()=>__app.S.mode)); await ph.screenshot({path:'home2.png'});
  // pick «خانه» chip and confirm
  await p.evaluate(()=>__app.selectSaved(0)); await p.waitForTimeout(1500); await p.click('#cta'); await p.waitForTimeout(1800);

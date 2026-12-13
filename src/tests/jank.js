@@ -4,7 +4,7 @@ const {chromium,devices}=require('playwright');
  const b=await chromium.launch(); const ctx=await b.newContext({...devices['iPhone 13']}); const p=await ctx.newPage();
  const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  await p.goto(ROOT+'index.html'); await p.waitForFunction(()=>window.READY); await p.waitForTimeout(1500);
- await p.frameLocator('#homeFrame').locator('.sh__locBtn, .home__loc').first().tap(); await p.waitForTimeout(1600);
+ await p.frameLocator('#homeFrame').locator('.aq__edit, .sh__locBtn, .home__loc').locator('visible=true').first().tap(); await p.waitForTimeout(1600);
  console.log('home hidden while open:', await p.evaluate(()=>getComputedStyle(document.querySelector('#home')).visibility));
  console.log('close btn rect:', await p.evaluate(()=>{const r=document.querySelector('#navClose').getBoundingClientRect(); return [r.left,r.top,r.width]}));
  const c=await ctx.newCDPSession(p);

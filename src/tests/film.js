@@ -1,5 +1,5 @@
 const ROOT = 'file://' + require('path').resolve(__dirname, '..', '..') + '/';   // repo root (index.html)
-// slow-motion filmstrip of home → picker (and back). usage: SLOW=12 N=36 node film.js [mob|desk] [open|close|…|pan] [tag]
+// slow-motion filmstrip of home → picker (and back). usage: SLOW=12 N=36 node film.js [mob|desk] [open|close|…|pan|ask] [tag]
 const {chromium,devices}=require('playwright'); const fs=require('fs');
 require('fs').mkdirSync('film',{recursive:true});
 const SLOW=Number(process.env.SLOW||12);
@@ -14,14 +14,15 @@ const SLOW=Number(process.env.SLOW||12);
    const raf=window.requestAnimationFrame.bind(window); window.requestAnimationFrame=f=>raf(()=>f(performance.now()));
    const st=window.setTimeout.bind(window); window.setTimeout=(f,d,...a)=>st(f,(d||0)*window.__slow,...a);
  });
- await p.goto(ROOT+(process.env.FILE||'index.html')+(what==='open'?'':'?open')); await p.waitForFunction(()=>window.READY); await p.waitForTimeout(what==='open'?2500:3500);
+ await p.goto(ROOT+(process.env.FILE||'index.html')+(what==='open'||what==='ask'?'':'?open')); await p.waitForFunction(()=>window.READY); await p.waitForTimeout(what==='open'||what==='ask'?2500:3500);
  const SETUP={unlist:()=>__app.sy.set(__app.YS().YEXP,380,36), unsearch:()=>document.querySelector('#pb').click(), unform:()=>__app.openForm('new'), unmgr:()=>document.querySelector('.mgr-chip').click()};
  if(SETUP[what]){ await p.evaluate(SETUP[what]); await p.waitForTimeout(1500); }
  const cdp=await ctx.newCDPSession(p); await cdp.send('Animation.enable');
  await cdp.send('Animation.setPlaybackRate',{playbackRate:1/SLOW});
  await p.evaluate(s=>__setSlow(s),SLOW);
  const shots=[]; const t0=Date.now();
- if(what==='open'){ await p.frameLocator('#homeFrame').locator('.sh__locBtn, .home__loc').first().evaluate(el=>el.click()); }
+ if(what==='open'){ await p.frameLocator('#homeFrame').locator('.aq__edit, .sh__locBtn, .home__loc').first().evaluate(el=>el.click()); }
+ else if(what==='ask') { await p.frameLocator('#homeFrame').locator('.aq__chip').nth(1).evaluate(el=>el.click()); }
  else if(what==='close') { await p.evaluate(()=>document.querySelector('#navClose').click()); }
  else if(what==='list') { await p.evaluate(()=>__app.sy.set(__app.YS().YEXP,380,36)); }
  else if(what==='unlist') { await p.evaluate(()=>document.querySelector('#lhClose').click()); }
