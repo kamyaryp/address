@@ -63,7 +63,7 @@ node flow7.js                        # each test prints [] (= no page errors) at
 ### Motion QA
 
 - `SLOW=10 N=24 node film.js mob open [tag]` films a transition in slow motion.
-  - Actions: `open`, `close`, `search`, `unsearch`, `form`, `unform`, `chip`, `mgr`, `unmgr`, `pan` (drags the map), `ask` (taps a chip on the home card).
+  - Actions: `open`, `close`, `search`, `unsearch`, `form`, `unform`, `chip`, `mgr`, `unmgr`, `pan` (drags the map), `ask` (taps a chip on the home card), `askin` (Replay → the card's entrance).
   - It patches `performance.now` / `setTimeout` and slows CSS/WAAPI animations through CDP.
 - Then:
   - `python3 sheet.py mob_open[tag]` makes a contact sheet;
@@ -92,6 +92,8 @@ On the desktop stage there is also a «Usability flags» panel under «GPS jammi
   - Optical sizing in the same 24 px box (`svg.ic-homeO` .9, `ic-histO` .94, `ic-starO` 1.03, `ic-workO`/`ic-gymO` 1.06).
 - **Home address card («تحویل به …؟», Figma 1029:5489):** shown on **every app start** (and on Replay) under the home's search field, in place of the «تحویل به» line:
   - map-thumbnail card (`assets/home_map.jpg` → `__HOMEMAP__`), pin icon + «تحویل به {first address's title}؟», a round pencil button (opens the picker), and a row of **exactly the picker's chips**: the same ≤5 addresses, same order, same content (outline icon + title + «(neighbourhood)») and the same size (`chipW()` is sent as the width, 6 px apart). The first one is selected (red fill, white text/icon).
+  - Look: Figma `Border/Primary` (#e8e8e8) border, map gradient −30.9°; a mini red map pin (the picker's pin shape, white dot) on the map with the same thin, solid ring ripple; pencil = «Action – Elevated» shadow; the chips row fades at its left edge and relaxes at the row end (`.aq__row.end`); the selected chip has a soft red glow.
+  - Entrance (`{t:'askIn'}`, sent when the splash goes and on Replay): the card grows open (height 52→136, so the content below slides down), then the title, chips (staggered) and the pin drop in.
   - Title and chips stay in sync with the address flow: `buildItems()` → `window.__sendAsk` re-sends them while the card is up (rename, add, delete, reorder), and closing the picker with ✕ re-sends too.
   - Tapping a chip picks it **at once** (no picker): the chip turns red, then the card folds away and the usual «تحویل به / {title}، {neighbourhood}» line (state B, Figma 899:12612) rolls in. Confirming in the picker does the same. ✕ in the picker keeps the card.
   - The picker opens on the suggested address; tapping the chip already under the pin still counts as a choice (ends the pan hint, CTA shows).
