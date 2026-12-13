@@ -683,7 +683,7 @@ const HOME_HTML = __HOME__;
 const HOME_BRIDGE = `<script>(function(){
 var SEL='.sh__locBtn, .home__loc', TXT='.sh__addressText, .home__locPlace', title=null;
 __ASK__
-function btn(){var l=document.querySelectorAll(SEL);for(var i=0;i<l.length;i++){var r=l[i].getBoundingClientRect();if(r.width&&r.height&&getComputedStyle(l[i]).visibility!=='hidden'&&!(document.documentElement.classList.contains('ask')&&l[i].closest('.sh__loc')))return l[i];}return null;}
+function btn(){var l=document.querySelectorAll(SEL);for(var i=0;i<l.length;i++){var r=l[i].getBoundingClientRect();if(r.width&&r.height&&getComputedStyle(l[i]).visibility!=='hidden'&&!(document.documentElement.classList.contains('ask')&&l[i].closest('.sh:not(.is-collapsed) .sh__loc')))return l[i];}return null;}
 function rect(){var b=(ask&&aq())||btn();if(!b)return null;var r=b.getBoundingClientRect();return{l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height};}
 function post(m){m.__addr=1;try{parent.postMessage(m,'*');}catch(e){}}
 function apply(){place();if(title==null)return;var l=document.querySelectorAll(TXT);for(var i=0;i<l.length;i++)if(l[i].textContent!==title)l[i].textContent=title;}
@@ -710,7 +710,7 @@ function sendAsk() {
   const L = ALL().slice(0, CHIP_MAX), s0 = L[0];
   if (!s0) { ASK = false; toHome({ t: 'noask' }); return; }
   ASK = true; if (S.mode === 'closed') S.homeId = s0.id;   /* the suggestion is what the picker opens on */
-  toHome({ t: 'ask', title: `تحویل به ${s0.title}؟`, word: s0.title, sel: s0.id, chips: L.map(a => ({ id: a.id, title: a.title, dist: distOf(a), icon: ic(iconOf(a)), w: chipW(a) })) });   /* the picker chips' own data: icon + title + (neighbourhood) */
+  toHome({ t: 'ask', title: `تحویل به ${s0.title}؟`, word: s0.title, line: homeLabel(s0), mgr: hasMgr() ? MGR_T : '', sel: s0.id, chips: L.map(a => ({ id: a.id, title: a.title, dist: distOf(a), icon: ic(iconOf(a)), w: chipW(a) })) });   /* the picker chips' own data: icon + title + (neighbourhood) */
 }
 window.__sendAsk = () => { if (ASK && S) sendAsk(); };   /* buildItems → keeps the card's title and chips in step with the address flow (rename, add, delete, reorder) */
 const toHome = m => { try { m.__addr = 1; homeFrame.contentWindow.postMessage(m, '*'); } catch (e) {} };
@@ -723,9 +723,10 @@ addEventListener('message', e => {
   const d = e.data; if (!d || !d.__addr || e.source !== homeFrame.contentWindow) return;
   if (d.rect) homeBtn = d.rect;
   if (d.t === 'ready') { setHomeAddr(homeTitle); if (ASK && S) sendAsk(); }
-  else if (d.t === 'pick' && S && S.mode === 'closed') { const a = ALL().find(x => String(x.id) === String(d.id)); if (a) { S.homeId = a.id; ASK = false; rollHome(homeLabel(a), 160, a.id); } }
+  else if (d.t === 'pick' && S && S.mode === 'closed') { const a = ALL().find(x => String(x.id) === String(d.id)); if (a) { S.homeId = a.id; ASK = false; rollHome(homeLabel(a), 70, a.id); } }
   else if (d.t === 'shown') hideSplash();
-  else if (d.t === 'open' && S && S.mode === 'closed' && !S.busy) openModal();
+  else if (d.t === 'open' && S && S.mode === 'closed' && !S.busy) openModal(d.add);
+  else if (d.t === 'mgr' && S && S.mode === 'closed' && !S.busy) { openModal(); setTimeout(() => openMgr(), 540); }   /* the card's «آدرس‌های من»: the picker, then its list */
 });
 homeFrame.addEventListener('load', () => setHomeAddr(homeTitle));
 const splashT0 = performance.now();
@@ -735,8 +736,11 @@ function hideSplash() {                         // at least a beat of the splash
 }
 setTimeout(hideSplash, 6000);                    // fallback
 homeFrame.srcdoc = HOME_HTML.replace('<head>', '<head>' + HOME_BRIDGE);
-function openModal() {
+const PICK_T = 'انتخاب آدرس', ADD_T = 'افزودن آدرس جدید';
+function pickTitle(t) { cTitle.textContent = t; const h = $('#search .s-head .ctitle'); if (h) h.textContent = t; modal.setAttribute('aria-label', t); }
+function openModal(add) {
   if (S.mode !== 'closed') return;
+  pickTitle(add ? ADD_T : PICK_T);   /* the card's ＋ opens it as «افزودن آدرس جدید» */
   S.mode = 'select'; S.busy = true; S.fromForm = false; S.pHold = 0; setModalLive(true); modal.classList.remove('form');
   const r = locRect(); const a = ALL().find(x => x.id === S.homeId) || null; const ai = a ? ALL().indexOf(a) : -1;
   const tx = a ? a.x : USER.x, ty = a ? a.y : USER.y;
@@ -1171,7 +1175,7 @@ function renderResults(q) {
     // the addresses are listed as rows below, so the chip row keeps only «آدرس‌های من»
     h += `<div class="s-list">${hasMgr() ? `<button class="s-row mgr" type="button" data-mgr="1" style="animation-delay:var(--d0, 0ms)"><span class="ri">${ic('pinB')}</span><span class="rt"><b>${MGR_T}</b><span>${fa(ADDR.length + HIST.length)} آدرس</span></span><span class="chev">${ic('chevL')}</span></button><div class="s-div"></div>` : ''}`;   /* «آدرس‌های من» is a link to its own page: row + chevron, divider under it */
     h += JAM ? row('gpsOff', 'موقعیت فعلی من', 'در دسترس نیست · اختلال در GPS', 'data-user="1" style="opacity:.55"', 0) : row('nav', 'موقعیت فعلی من', 'استفاده از GPS', 'data-user="1"', 'blue');
-    L.slice(0, CHIP_MAX).forEach((a, i) => { h += row(iconOf(a), a.title, a.when ? `آخرین ارسال ${a.when} · ${a.line}` : a.line, `data-saved="${i}"`, 0); });   // the same addresses as the chips above, as rows
+    L.slice(0, CHIP_MAX).forEach((a, i) => { h += row(iconOf(a), a.title, a.when ? `آخرین ارسال ${a.when} · ${a.line}` : a.line, `data-saved="${i}"`, 0, `<span class="s-m" role="button" aria-label="گزینه‌ها">${ic('dots')}</span>`); });   /* ⋮ → ویرایش / حذف, saved and past deliveries alike */   // the same addresses as the chips above, as rows
     h += `</div>`; preds = RECENT.slice(0, 3);
   } else {
     const res = [];
@@ -1334,7 +1338,31 @@ sheetGeo();
 pb.addEventListener('click', () => { if (curP() < .3) openSearch(); });
 $('#lhClose').addEventListener('click', () => { if (!S || S.busy) return; lsS.set(0, 260, 32); sy.set(YCOL, 300, 32); });
 $('#sBack').addEventListener('click', closeSearch);
+/* ⋮ on a search row (saved or past delivery): ویرایش / حذف, same menu as «آدرس‌های من» */
+const sMenu = $('#sMenu'); let sMenuA = null, sMenuRow = null;
+function sMenuClose() { if (sMenuRow) { const m = sMenuRow.querySelector('.s-m'); if (m) m.classList.remove('on'); } sMenuA = sMenuRow = null; sMenu.classList.remove('on'); }
+function sMenuOpen(rowEl, a) {
+  if (sMenuA === a) { sMenuClose(); return; }
+  sMenuClose(); sMenuA = a; sMenuRow = rowEl;
+  const m = rowEl.querySelector('.s-m'); m.classList.add('on');
+  const pr = sEl.getBoundingClientRect(), r = m.getBoundingClientRect(), sc = pr.width / sEl.offsetWidth || 1;
+  const x = (r.left - pr.left) / sc, yB = (r.bottom - pr.top) / sc + 4, yT = (r.top - pr.top) / sc - 4, mh = 2 * 44 + 12;
+  const up = yB + mh > sRes.getBoundingClientRect().bottom / sc - pr.top / sc - 8; sMenu.classList.toggle('up', up);
+  sMenu.style.left = Math.max(8, x - 4) + 'px'; sMenu.style.top = (up ? yT - mh : yB) + 'px';
+  sMenu.classList.add('on');
+}
+sRes.addEventListener('scroll', () => sMenuClose(), { passive: true });
+sEl.addEventListener('pointerdown', e => { if (sMenuA && !e.target.closest('#sMenu') && !e.target.closest('.s-m')) sMenuClose(); }, true);
+sMenu.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !sMenuA) return; e.stopPropagation();
+  const a = sMenuA, rowEl = sMenuRow; sMenuClose(); const idx = ALL().indexOf(a); if (idx < 0) return;
+  if (b.dataset.a === 'edit') { resetSearch(); openForm('edit', idx); return; }
+  const an = rowEl.animate([{ height: rowEl.offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 220, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+  an.onfinish = () => { deleteAt(ALL().indexOf(a)); sRes.style.setProperty('--d0', '0ms'); renderResults(sIn.value); };
+});
 sRes.addEventListener('click', e => {
+  const sm = e.target.closest('.s-m'); if (sm) { e.stopPropagation(); const r0 = sm.closest('.s-row'), a0 = ALL()[+r0.dataset.saved]; if (a0) sMenuOpen(r0, a0); return; }
+  if (sMenuA) { sMenuClose(); return; }
   const c = e.target.closest('.s-chip'); if (c && c.dataset.q != null) { sIn.value = c.dataset.q; sRes.style.setProperty('--d0', '0ms'); renderResults(sIn.value); return; }
   if (c && c.dataset.saved != null) { closeSearch(); selectSaved(+c.dataset.saved); return; }
   if (c && c.dataset.mgr) { openMgr(); return; }

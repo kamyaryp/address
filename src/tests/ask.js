@@ -57,6 +57,16 @@ const STRICT = () => { const A = Element.prototype.animate; window.__strict = 1;
   await fresh(); await open(); { const bb=await (await p.$('#phone')).boundingBox(); const x=bb.x+bb.width/2,y=bb.y+bb.height*.3; await p.mouse.move(x,y); await p.mouse.down(); for(let i=1;i<=12;i++){ await p.mouse.move(x-i*12,y+i*6); await p.waitForTimeout(16);} await p.mouse.up(); await p.waitForTimeout(2200); await cta(); await p.waitForTimeout(1500); await cta(); } await back('bare map point → details → save');
   await fresh('?quick=1'); await open(); await p.evaluate(()=>document.querySelectorAll('#items .it')[1].click()); await back('quick chip in the picker','محل کار، پونک شمالی');
   await fresh(); await press('.aq__chip',1); await p.waitForTimeout(1200); await open(); await p.evaluate(()=>__app.selectSaved(0)); await p.waitForTimeout(1500); await cta(); await back('state B → reopen → pick','خانه، شهران');
+  // ＋ opens the picker as «افزودن آدرس جدید»; the card's «آدرس‌های من» opens the list (and stays reachable at the row end)
+  await fresh(); await press('.aq__edit'); await p.waitForTimeout(1500);
+  { const r=await p.evaluate(()=>[__app.S.mode, document.querySelector('#cTitle').textContent]); ok(r[0]==='select'&&r[1]==='افزودن آدرس جدید', dev+' plus → add '+r); }
+  await fresh(); ok(await F().evaluate(()=>document.querySelectorAll('.aq__chip').length<=5), dev+' ≤5 chips');
+  await F().evaluate(()=>{document.querySelector('.aq__row').scrollLeft=-9999}); await p.waitForTimeout(300); await press('.aq__mgr'); await p.waitForTimeout(1800);
+  { const r=await p.evaluate(()=>[__app.S.mode, document.querySelector('#mgr').classList.contains('on'), document.querySelector('#cTitle').textContent]); ok(r[0]==='select'&&r[1]&&r[2]==='انتخاب آدرس', dev+' card «آدرس‌های من» → list '+r); }
+  // scrolled home: the collapsed header shows the default address while the card is up, and opens the picker
+  await fresh(); await F().evaluate(()=>{document.querySelector('.home__scroller').scrollTop=600}); await p.waitForTimeout(900);
+  { const r=await F().evaluate(()=>{const l=document.querySelector('.sh__loc'); return [document.querySelector('.sh').classList.contains('is-collapsed'), +getComputedStyle(l).opacity, document.querySelector('.sh__addressText').textContent, document.documentElement.classList.contains('ask')];}); ok(r[0]&&r[1]>.99&&r[2]==='خانه، شهران'&&r[3], dev+' collapsed header line '+JSON.stringify(r)); }
+  await press('.sh__locBtn'); await p.waitForTimeout(1500); ok(await p.evaluate(()=>__app.S.mode==='select'), dev+' collapsed line opens the picker');
   await p.screenshot({path:`ask_${dev}2.png`});
   await ctx.close();
  }

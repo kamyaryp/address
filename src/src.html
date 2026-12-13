@@ -313,6 +313,9 @@ body.mob #homeFrame{top:env(safe-area-inset-top,0px);height:calc(100% - env(safe
 .mgr-chip svg.ic-pinB{width:24px!important;height:24px!important;color:#000}
 .mgr-chip .chv,.mgr-chip svg.ic-chevL{width:20px!important;height:20px!important;color:#000}
 .mgr-chip::before{content:"";position:absolute;right:-11.5px;top:10px;bottom:10px;width:1px;background:#E3E3E3;pointer-events:none}   /* the divider in MGR_GAP */
+.s-row .s-m{flex:none;width:40px;height:44px;margin-left:-8px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--c2)}
+.s-row .s-m svg{width:24px;height:24px}
+.s-row .s-m:active,.s-row .s-m.on{background:#F0F0F0}
 .s-row.mgr .chev{flex:none;width:20px;height:20px;color:#8C8C8C;display:grid;place-items:center}
 .s-row.mgr .chev svg{width:20px;height:20px}
 .s-row.mgr .ri{color:#000}
@@ -350,13 +353,13 @@ body.mob .mg-head{padding-top:max(22px, calc(env(safe-area-inset-top, 0px) + 6px
 .mg-empty{padding:28px 20px;color:var(--c3);font-size:14px;line-height:22px;text-align:center}
 .mg-foot{position:absolute;left:0;right:0;bottom:0;padding:16px 20px calc(20px + var(--sb, 0px));background:linear-gradient(rgba(255,255,255,0),#fff 28%)}
 #mgAdd{width:100%}
-#mgMenu{position:absolute;left:0;top:0;z-index:10;width:168px;padding:6px;border-radius:20px;background:#fff;border:1px solid #EFEEEB;box-shadow:0 12px 32px rgba(0,0,0,.14),0 2px 6px rgba(0,0,0,.06);opacity:0;transform:scale(.85);transform-origin:12px 0;pointer-events:none;transition:opacity .16s,transform .22s cubic-bezier(.2,.9,.3,1.2)}
-#mgMenu.on{opacity:1;transform:none;pointer-events:auto}
-#mgMenu.up{transform-origin:12px 100%}
-#mgMenu button{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 12px;border-radius:14px;font-weight:500;font-size:15px;text-align:right}
-#mgMenu button:active{background:#F5F5F5}
-#mgMenu button i[data-ic]{width:20px;height:20px;color:var(--c2)}
-#mgMenu .dl,#mgMenu .dl i[data-ic]{color:var(--brand)}
+#mgMenu,#sMenu{position:absolute;left:0;top:0;z-index:10;width:168px;padding:6px;border-radius:20px;background:#fff;border:1px solid #EFEEEB;box-shadow:0 12px 32px rgba(0,0,0,.14),0 2px 6px rgba(0,0,0,.06);opacity:0;transform:scale(.85);transform-origin:12px 0;pointer-events:none;transition:opacity .16s,transform .22s cubic-bezier(.2,.9,.3,1.2)}
+#mgMenu.on,#sMenu.on{opacity:1;transform:none;pointer-events:auto}
+#mgMenu.up,#sMenu.up{transform-origin:12px 100%}
+#mgMenu button,#sMenu button{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 12px;border-radius:14px;font-weight:500;font-size:15px;text-align:right}
+#mgMenu button:active,#sMenu button:active{background:#F5F5F5}
+#mgMenu button i[data-ic],#sMenu button i[data-ic]{width:20px;height:20px;color:var(--c2)}
+#mgMenu .dl,#mgMenu .dl i[data-ic],#sMenu .dl,#sMenu .dl i[data-ic]{color:var(--brand)}
 
 #rowMenu.up{transform-origin:12px 100%}
 #rowMenu button{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 12px;border-radius:14px;font-weight:500;font-size:15px;text-align:right}
@@ -702,7 +705,7 @@ body.nkb #kb{display:none}   /* phones use their own keyboard */
     </section>
     <div id="search"><div class="s-dim"></div>
       <div class="s-sheet" id="sSheet">
-        <div id="sRes"></div>
+        <div id="sRes"></div><div id="sMenu" role="menu"><button type="button" data-a="edit"><i data-ic="pencil"></i>ویرایش</button><button type="button" data-a="del" class="dl"><i data-ic="trash"></i>حذف</button></div>
         <div class="s-head"><span class="grab"></span><h2 class="ctitle" aria-hidden="true">انتخاب آدرس</h2></div>
         <div class="s-nav">
           <div class="s-box" id="sBox"><span class="sb"><i data-ic="search"></i></span><span class="sin" id="sIn0"><span class="sph" id="sPh"></span><input id="sIn" type="text" inputmode="none" placeholder="" autocomplete="off"></span><button class="sb sclr off" id="sClr" type="button" aria-label="پاک کردن"><i data-ic="xc"></i></button></div>
