@@ -91,7 +91,8 @@ On the desktop stage there is also a «Usability flags» panel under «GPS jammi
   - history = clock-arrow-counterclockwise (regular weight).
   - Optical sizing in the same 24 px box (`svg.ic-homeO` .9, `ic-histO` .94, `ic-starO` 1.03, `ic-workO`/`ic-gymO` 1.06).
 - **Home address card («تحویل به …؟», Figma 1029:5489):** shown on **every app start** (and on Replay) under the home's search field, in place of the «تحویل به» line:
-  - map-thumbnail card (`assets/home_map.jpg` → `__HOMEMAP__`), pin icon + «تحویل به {first address}؟», a round pencil button (opens the picker), and a row of the same ≤5 addresses as the picker chips (first = title only, the rest «title، neighbourhood»), the first one selected (red + ✓).
+  - map-thumbnail card (`assets/home_map.jpg` → `__HOMEMAP__`), pin icon + «تحویل به {first address's title}؟», a round pencil button (opens the picker), and a row of **exactly the picker's chips**: the same ≤5 addresses, same order, same content (outline icon + title + «(neighbourhood)») and the same size (`chipW()` is sent as the width, 6 px apart). The first one is selected (red fill, white text/icon).
+  - Title and chips stay in sync with the address flow: `buildItems()` → `window.__sendAsk` re-sends them while the card is up (rename, add, delete, reorder), and closing the picker with ✕ re-sends too.
   - Tapping a chip picks it **at once** (no picker): the chip turns red, then the card folds away and the usual «تحویل به / {title}، {neighbourhood}» line (state B, Figma 899:12612) rolls in. Confirming in the picker does the same. ✕ in the picker keeps the card.
   - The picker opens on the suggested address; tapping the chip already under the pin still counts as a choice (ends the pan hint, CTA shows).
   - With no addresses at all there is no card.

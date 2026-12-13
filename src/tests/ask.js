@@ -8,9 +8,18 @@ const {chromium}=require('playwright');
   const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(e.message));
   await p.goto(ROOT+'index.html'); await p.waitForFunction(()=>window.READY); await p.waitForTimeout(2500);
   const fr=p.frameLocator('#homeFrame'); const F=()=>p.frames().find(f=>f!==p.mainFrame());
-  const st=()=>F().evaluate(()=>({card:!!document.querySelector('.aq'), ask:document.documentElement.classList.contains('ask'), t:(document.querySelector('.aq__t')||{}).textContent, n:document.querySelectorAll('.aq__chip').length, on:(document.querySelector('.aq__chip.on')||{}).textContent, line:document.querySelector('.sh__addressText').textContent}));
+  const st=()=>F().evaluate(()=>({card:!!document.querySelector('.aq'), ask:document.documentElement.classList.contains('ask'), t:(document.querySelector('.aq__t')||{}).textContent, n:document.querySelectorAll('.aq__chip').length, on:(document.querySelector('.aq__chip.on .aq__tn')||{}).textContent, ws:[...document.querySelectorAll('.aq__chip')].map(c=>c.getBoundingClientRect().width), txt:[...document.querySelectorAll('.aq__chip')].map(c=>c.textContent), line:document.querySelector('.sh__addressText').textContent}));
   let s=await st(); ok(s.card&&s.ask&&s.n===5&&s.t==='تحویل به خانه؟'&&s.on==='خانه', dev+' card on start '+JSON.stringify(s));
   ok(await p.evaluate(()=>!document.querySelector('#splash')), dev+' splash gone');
+  // same chips as the picker: same text, same widths
+  const pk=await p.evaluate(()=>__app.ALL?null:null) ; const want=await p.evaluate(()=>{ const L=[...document.querySelectorAll('#items .it')].slice(0,5); return L.map(el=>({t:el.querySelector('.it-t').textContent, w:el.querySelector('.it-bg').getBoundingClientRect().width||null})); });
+  ok(JSON.stringify(s.txt.map(t=>t.trim()))===JSON.stringify(want.map(x=>x.t.trim())), dev+' chip text = picker '+JSON.stringify([s.txt,want.map(x=>x.t)]));
+  const iw=await p.evaluate(()=>__app.ITEMS?__app.ITEMS.slice(0,5).map(i=>i.w):null);
+  if (iw) ok(s.ws.every((w,i)=>Math.abs(w-iw[i])<1.5), dev+' chip widths = picker '+JSON.stringify([s.ws,iw]));
+  // rename in the flow → card title follows
+  await p.evaluate(()=>{ __app.ADDR[0].title='منزل'; __app.buildItems(false); }); await p.waitForTimeout(300);
+  s=await st(); ok(s.t==='تحویل به منزل؟'&&s.on==='منزل', dev+' rename syncs '+JSON.stringify(s));
+  await p.evaluate(()=>{ __app.ADDR[0].title='خانه'; __app.buildItems(false); }); await p.waitForTimeout(300);
   await p.screenshot({path:`ask_${dev}0.png`});
   // chip → straight to state B
   await fr.locator('.aq__chip').nth(1).click(); await p.waitForTimeout(1000);
