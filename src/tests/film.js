@@ -16,15 +16,15 @@ const SLOW=Number(process.env.SLOW||12);
  });
  await p.goto(ROOT+(process.env.FILE||'index.html')+(what==='open'||what==='ask'||what==='askin'?'':'?open')); await p.waitForFunction(()=>window.READY); await p.waitForTimeout(what==='open'||what==='ask'||what==='askin'?2500:3500);
  const SETUP={unlist:()=>__app.sy.set(__app.YS().YEXP,380,36), unsearch:()=>document.querySelector('#pb').click(), unform:()=>__app.openForm('new'), unmgr:()=>document.querySelector('.mgr-chip').click()};
- if(what==='askin'){ await p.frameLocator('#homeFrame').locator('.aq__row .aq__chip').nth(1).evaluate(el=>el.click()); await p.waitForTimeout(1500); }
+ if(what==='askin'){ await p.frameLocator('#homeFrame').locator('.aq__chip').nth(1).evaluate(el=>el.click()); await p.waitForTimeout(1500); }
  if(SETUP[what]){ await p.evaluate(SETUP[what]); await p.waitForTimeout(1500); }
  const cdp=await ctx.newCDPSession(p); await cdp.send('Animation.enable');
  await cdp.send('Animation.setPlaybackRate',{playbackRate:1/SLOW});
  await p.evaluate(s=>__setSlow(s),SLOW);
  const shots=[]; const t0=Date.now();
- if(what==='open'){ await p.frameLocator('#homeFrame').locator('.aq__edit, .sh__locBtn, .home__loc').first().evaluate(el=>el.click()); }
+ if(what==='open'){ await p.frameLocator('#homeFrame').locator('.aq__edit, html:not(.ask) .sh__locBtn, html:not(.ask) .home__loc').first().evaluate(el=>el.click()); }
  else if(what==='askin') { await p.evaluate(()=>document.querySelector('#replay').click()); }
- else if(what==='ask') { await p.frameLocator('#homeFrame').locator('.aq__row .aq__chip').nth(1).evaluate(el=>el.click()); }
+ else if(what==='ask') { await p.frameLocator('#homeFrame').locator('.aq__chip').nth(1).evaluate(el=>el.click()); }
  else if(what==='close') { await p.evaluate(()=>document.querySelector('#navClose').click()); }
  else if(what==='list') { await p.evaluate(()=>__app.sy.set(__app.YS().YEXP,380,36)); }
  else if(what==='unlist') { await p.evaluate(()=>document.querySelector('#lhClose').click()); }

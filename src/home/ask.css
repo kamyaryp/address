@@ -1,20 +1,18 @@
 /* «تحویل به …؟» card on the embedded home (state A). Injected into the home's <head> by HOME_BRIDGE. */
-html.ask .sh__loc{visibility:hidden}
+/* not visibility: it inherits, and after animations on the line's children browsers kept them hidden once the class went */
+html.ask .sh__loc{opacity:0;pointer-events:none}
 /* the search header (128px) overlaps the card's top; let taps through except on the field and mic */
 html.ask .home__searchBlock{pointer-events:none}
 html.ask .sh__field,html.ask .sh:not(.is-collapsed) .sh__mic{pointer-events:auto}
 html.ask .home[data-mode=top] .home__headerBg{transform:translate3d(0,calc(var(--blk-y) + 76px - var(--safe-top) - 260px),0)!important}
 
 .aq{position:relative;margin:-52px 16px 0;height:132px;border-radius:16px;overflow:hidden;isolation:isolate;direction:rtl;font-family:Digikala,system-ui,sans-serif;background:#f5f5f5}
-/* map, a blurred copy of it that shows only towards the edges, then the light wash (Figma: −30.9°) */
-.aq__map,.aq__mapb,.aq__wash,.aq__edge{position:absolute;inset:0;pointer-events:none}
+/* map, then the light wash (Figma: −30.9°) */
+.aq__map,.aq__wash,.aq__edge{position:absolute;inset:0;pointer-events:none}
 .aq__map{background:url(__HOMEMAP__) 0 -236.5px/358px auto no-repeat}
-.aq__mapb{inset:-12px;background:#f5f5f5 url(__HOMEMAP__) 12px -224.5px/358px auto no-repeat;filter:blur(5px);
-  -webkit-mask-image:linear-gradient(to right,#000 14px,transparent 64px),linear-gradient(to bottom,#000 12px,transparent 40px),linear-gradient(to top,#000 12px,transparent 40px);
-  mask-image:linear-gradient(to right,#000 14px,transparent 64px),linear-gradient(to bottom,#000 12px,transparent 40px),linear-gradient(to top,#000 12px,transparent 40px)}
 .aq__wash{background:linear-gradient(-30.93deg,#f5f5f5 32.57%,rgba(245,245,245,0) 84.86%)}
-/* border = the search field's own */
-.aq__edge{z-index:3;border-radius:inherit;box-shadow:inset 0 4px 8px #ffffffb3,inset 0 0 0 1px #d6d6d6}
+/* border = the search field's own; inner shadow: light at the top, a soft dark at the bottom */
+.aq__edge{z-index:3;border-radius:inherit;box-shadow:inset 0 5px 10px rgba(255,255,255,.85),inset 0 -6px 12px -2px rgba(0,0,0,.06),inset 0 0 0 1px #d6d6d6}
 
 /* a quiet map pin, like a low-importance place on the map */
 .aq__mp{position:absolute;z-index:1;left:118px;top:18px;width:14px;height:16px;opacity:.6}
@@ -29,19 +27,13 @@ html.ask .home[data-mode=top] .home__headerBg{transform:translate3d(0,calc(var(-
 .aq__edit:active{transform:scale(.96)}
 .aq__pen{width:24px;height:24px}
 
-/* chips: the picker's chips, 40px tall, white. Two copies of the row: the sharp one fades out at the edges,
-   a blurred one (no pointer events, scroll-synced) fades in there — a soft blur where chips leave the card */
-.aq__row,.aq__rowb{position:absolute;z-index:1;left:0;right:0;top:76px;height:56px;box-sizing:border-box;display:flex;align-items:flex-start;gap:6px;padding:0 16px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
-.aq__row::-webkit-scrollbar,.aq__rowb::-webkit-scrollbar{display:none}
-.aq__rowb{overflow:hidden;pointer-events:none;filter:blur(3px)}
-.aq__row{-webkit-mask-image:linear-gradient(to right,transparent 6px,#000 56px);mask-image:linear-gradient(to right,transparent 6px,#000 56px)}
-.aq__rowb{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 12px,transparent 56px);mask-image:linear-gradient(to right,transparent 0,#000 12px,transparent 56px)}
+/* chips: the picker's chips, 40px tall, white; the row fades at the edge chips leave from (relaxes at the row end) */
+.aq__row{position:absolute;z-index:1;left:0;right:0;top:76px;height:56px;box-sizing:border-box;display:flex;align-items:flex-start;gap:6px;padding:0 16px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(to right,transparent 6px,#000 56px);mask-image:linear-gradient(to right,transparent 6px,#000 56px)}
+.aq__row::-webkit-scrollbar{display:none}
 .aq.s .aq__row{-webkit-mask-image:linear-gradient(to right,transparent 6px,#000 56px,#000 calc(100% - 56px),transparent calc(100% - 6px));mask-image:linear-gradient(to right,transparent 6px,#000 56px,#000 calc(100% - 56px),transparent calc(100% - 6px))}
-.aq.s .aq__rowb{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 12px,transparent 56px,transparent calc(100% - 56px),#000 calc(100% - 12px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 12px,transparent 56px,transparent calc(100% - 56px),#000 calc(100% - 12px),transparent 100%)}
 .aq.s.e .aq__row{-webkit-mask-image:linear-gradient(to left,transparent 6px,#000 56px);mask-image:linear-gradient(to left,transparent 6px,#000 56px)}
-.aq.s.e .aq__rowb{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 12px,transparent 56px);mask-image:linear-gradient(to left,transparent 0,#000 12px,transparent 56px)}
 .aq.e:not(.s) .aq__row{-webkit-mask-image:none;mask-image:none}
-.aq.e:not(.s) .aq__rowb{visibility:hidden}
 
 .aq__chip{all:unset;box-sizing:border-box;flex:none;height:40px;min-width:80px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px 0 8px;border-radius:20px;background:#fff;border:1px solid #d6d6d6;font-weight:500;font-size:15px;line-height:24px;color:#000;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s}
 .aq__chip:active{transform:scale(.97)}
@@ -54,3 +46,6 @@ svg.ic-homeO{transform:scale(.9)}svg.ic-histO{transform:scale(.94)}svg.ic-starO{
 
 /* the picked chip's title, flying up into the «تحویل به» line */
 .aq-ghost{position:fixed;z-index:60;margin:0;font:500 15px/24px Digikala,system-ui,sans-serif;color:#fff;white-space:nowrap;direction:rtl;pointer-events:none;transform-origin:100% 50%;will-change:transform,opacity}
+
+/* mouse drag-scroll for the home's native rows (no text selection / link dragging while it runs) */
+html.aq-drag,html.aq-drag *{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing!important}

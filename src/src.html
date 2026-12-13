@@ -299,16 +299,21 @@ body.mob #homeFrame{top:env(safe-area-inset-top,0px);height:calc(100% - env(safe
 #rowMenu{position:absolute;left:0;top:0;z-index:200;width:168px;padding:6px;border-radius:20px;background:#fff;border:1px solid #EFEEEB;box-shadow:0 12px 32px rgba(0,0,0,.14),0 2px 6px rgba(0,0,0,.06);opacity:0;transform:scale(.85);transform-origin:12px 0;pointer-events:none;transition:opacity .16s,transform .28s var(--spring)}
 #rowMenu.on{opacity:1;transform:none;pointer-events:auto}
 /* ---- «مدیریت آدرس‌ها»: chip at the end of the saved chips, and the full-page manager (v39) ---- */
-.mgr-chip,.s-chip.mgr{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 14px;border-radius:999px;background:#fff;border:1px dashed #C9C6C1;color:#3D3D3D;font-weight:500;font-size:13px;line-height:20px;white-space:nowrap;cursor:pointer}
+.mgr-chip{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 14px;border-radius:999px;background:#fff;border:1px dashed #C9C6C1;color:#3D3D3D;font-weight:500;font-size:13px;line-height:20px;white-space:nowrap;cursor:pointer}
 .mgr-chip{height:44px;padding:0 16px;gap:8px;font-size:15px;line-height:24px}   /* same size as the address chips (Figma «Chip», medium) */
 .mgr-chip i[data-ic],.mgr-chip svg{width:20px!important;height:20px!important}
 .mgr-chip{position:absolute;left:0;top:0;pointer-events:auto}   /* no transform transition: its transform is written every frame, and a running transition swallowed taps */
-.s-chip.mgr:active{transform:scale(.95)}
 .mgr-chip:active{background:#F5F5F5}
-.mgr-chip i[data-ic],.mgr-chip svg,.s-chip.mgr svg{width:18px;height:18px;flex:none;color:#525252}
-.s-chip.mgr{height:44px;padding:0 16px;gap:8px;font-size:15px;line-height:24px}
-.s-chip.mgr svg{width:20px!important;height:20px!important}
-.s-chip.mgr::after{display:none}
+.mgr-chip i[data-ic],.mgr-chip svg{width:18px;height:18px;flex:none;color:#525252}
+.mgr-chip{border:1px solid #d6d6d6;justify-content:center;padding:0 10px 0 12px;gap:0}
+.mgr-chip > span{margin:0 6px 0 2px}
+.mgr-chip svg.ic-pinO{color:#525252}
+.mgr-chip .chv,.mgr-chip svg.ic-chevL{width:16px!important;height:16px!important;color:#8C8C8C}
+.mgr-chip::before{content:"";position:absolute;right:-11.5px;top:10px;bottom:10px;width:1px;background:#E3E3E3;pointer-events:none}   /* the divider in MGR_GAP */
+.s-row.mgr .chev{flex:none;width:20px;height:20px;color:#8C8C8C;display:grid;place-items:center}
+.s-row.mgr .chev svg{width:20px;height:20px}
+.s-row.mgr .ri{color:var(--c2)}
+.s-div{height:1px;background:#EBEBEB;margin:0 16px;opacity:0;animation:rowIn .35s var(--ease-out) forwards}
 #mgr{position:absolute;inset:0;z-index:36;background:#fff;display:flex;flex-direction:column;visibility:hidden;overflow:hidden}
 #mgr.on{visibility:visible}
 .mg-head{flex:none;display:flex;align-items:center;gap:12px;padding:52px 16px 8px 20px}

@@ -65,6 +65,7 @@ P.gym = '<path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M1
 P.dots = '<path fill="currentColor" d="M13.26 18.02C13.26 18.72 12.69 19.28 12 19.28C11.31 19.28 10.74 18.71 10.74 18.02C10.74 17.33 11.31 16.76 12 16.76C12.69 16.76 13.26 17.33 13.26 18.02ZM12 10.74C11.3 10.74 10.74 11.31 10.74 12C10.74 12.69 11.31 13.26 12 13.26C12.69 13.26 13.26 12.69 13.26 12C13.26 11.31 12.69 10.74 12 10.74ZM12 7.23997C12.7 7.23997 13.26 6.66997 13.26 5.97997C13.26 5.28997 12.69 4.71997 12 4.71997C11.31 4.71997 10.74 5.28997 10.74 5.97997C10.74 6.66997 11.31 7.23997 12 7.23997Z"/>';   // Assets ellipsis-vertical
 P.gpsOffF = '<path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M20.55 19.7138C20.4 19.8638 20.21 19.9338 20.02 19.9338C19.83 19.9338 19.64 19.8638 19.49 19.7138L17.23 17.4438C15.34 19.8038 12.93 21.6238 12 21.6238C10.56 21.6238 3.97003 16.2838 3.97003 10.6538C3.97003 8.89375 4.54004 7.20375 5.60004 5.81375L3.44003 3.65375C3.15003 3.36375 3.15003 2.88375 3.44003 2.59375C3.73003 2.30375 4.21004 2.30375 4.50004 2.59375L20.56 18.6538C20.85 18.9438 20.85 19.4237 20.56 19.7138H20.55ZM18.81 13.2238C18.9 13.3238 19.03 13.3738 19.16 13.3738C19.2 13.3738 19.24 13.3738 19.28 13.3638C19.45 13.3238 19.58 13.1938 19.64 13.0338C19.89 12.2538 20.02 11.4638 20.02 10.6738C20.02 6.24375 16.42 2.64375 11.99 2.64375C11.13 2.64375 10.33 2.77375 9.61003 3.02375C9.45003 3.08375 9.33003 3.21375 9.29003 3.38375C9.25003 3.55375 9.30004 3.72375 9.42004 3.85375L18.82 13.2438L18.81 13.2238Z"/>';   // Assets map-pin-slash-fill
 P.hist = '<path fill="currentColor" d="M5.25805 3.81664C7.98105 1.63164 11.723 0.856639 15.264 2.07864C20.737 3.97264 23.647 9.94964 21.754 15.4226C19.871 20.9036 13.895 23.8166 8.41105 21.9216C5.03805 20.7586 2.61605 18.0426 1.72205 14.8106C1.50205 14.0116 1.97005 13.1856 2.76805 12.9646C3.56705 12.7436 4.39305 13.2126 4.61405 14.0106C5.24405 16.2906 6.95005 18.2446 9.39105 19.0856C13.307 20.4386 17.5731 18.3596 18.9191 14.4406C20.271 10.5336 18.191 6.26664 14.285 4.91464C11.79 4.05364 9.17405 4.57964 7.24505 6.07064H7.97305C8.80105 6.07064 9.47305 6.74164 9.47305 7.57064C9.47305 8.39864 8.80105 9.07064 7.97305 9.07064H3.75805C2.92905 9.07064 2.25805 8.39864 2.25805 7.57064V3.33264C2.25805 2.50364 2.92905 1.83264 3.75805 1.83264C4.58605 1.83264 5.25805 2.50364 5.25805 3.33264V3.81664ZM11.504 8.70364C11.504 7.87564 12.176 7.20364 13.004 7.20364C13.832 7.20364 14.504 7.87564 14.504 8.70364V12.8016C14.504 13.3296 14.227 13.8186 13.774 14.0896L10.6 15.9866C9.88805 16.4116 8.96705 16.1796 8.54205 15.4676C8.11705 14.7566 8.34905 13.8356 9.06105 13.4106L11.504 11.9506V8.70364Z"/>';                                                   // blue current-location arrow (the set has none)
+P.chevL = '<path d="M14.5 6.5 9 12l5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';   /* «go on» chevron (RTL) */
 P.grip = '<path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M5 9.25h14M5 14.75h14"/>';
 window.__P = P;   // test hook (icon metrics)
 const ic = n => `<svg class="ic-${n}" viewBox="0 0 24 24" fill="none" aria-hidden="true">${P[n] || ''}</svg>`;
@@ -361,9 +362,10 @@ const chipAcc = i => { let acc = 0; for (let j = 0; j < i; j++) acc += ITEMS[j].
 const chipsTotal = () => { const n = Math.min(ITEMS.length, CHIP_MAX); return n ? chipAcc(n - 1) + ITEMS[n - 1].w : 0; };
 const MGR_T = 'آدرس‌های من';
 const CHIP_MAX = 5;   /* the card (and the search) show at most 5 address chips; «آدرس‌های من» has them all */
-const mgrW = () => measure(MGR_T, '500 15px Digikala') + 20 + 8 + 32 + 2;
+const mgrW = () => measure(MGR_T, '500 15px Digikala') + 12 + 20 + 6 + 2 + 16 + 10 + 2;   /* 12 | icon 20 | 6 | text | 2 | chevron 16 | 10, plus the border */
+const MGR_GAP = 21;   /* wider gap before «آدرس‌های من», with a divider in it: it's a link, not an address */
 const hasMgr = () => ADDR.length > 0;   // nothing saved → no manage chip
-const maxCS = () => Math.max(0, chipsTotal() + (hasMgr() ? CHIP_G + mgrW() : 0) - (CW - 24));
+const maxCS = () => Math.max(0, chipsTotal() + (hasMgr() ? MGR_GAP + mgrW() : 0) - (CW - 24));
 const addRowY = () => ROW_TOP + ITEMS.length * ROW_P;
 // chips ⇄ list is a state swap with choreographed pops (S.lm flips at a drag threshold, S.lmT = when):
 //   → list:  the search pops out and the title pops in; the chips pop out right→left, then the rows rise in from below, top first.
@@ -680,7 +682,7 @@ const HOME_HTML = __HOME__;
 const HOME_BRIDGE = `<script>(function(){
 var SEL='.sh__locBtn, .home__loc', TXT='.sh__addressText, .home__locPlace', title=null;
 __ASK__
-function btn(){var l=document.querySelectorAll(SEL);for(var i=0;i<l.length;i++){var r=l[i].getBoundingClientRect();if(r.width&&r.height&&getComputedStyle(l[i]).visibility!=='hidden')return l[i];}return null;}
+function btn(){var l=document.querySelectorAll(SEL);for(var i=0;i<l.length;i++){var r=l[i].getBoundingClientRect();if(r.width&&r.height&&getComputedStyle(l[i]).visibility!=='hidden'&&!(document.documentElement.classList.contains('ask')&&l[i].closest('.sh__loc')))return l[i];}return null;}
 function rect(){var b=(ask&&aq())||btn();if(!b)return null;var r=b.getBoundingClientRect();return{l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height};}
 function post(m){m.__addr=1;try{parent.postMessage(m,'*');}catch(e){}}
 function apply(){place();if(title==null)return;var l=document.querySelectorAll(TXT);for(var i=0;i<l.length;i++)if(l[i].textContent!==title)l[i].textContent=title;}
@@ -804,7 +806,7 @@ function rollHome(title, delay, id) {               // new title rolls into the 
 
 /* ---------------- «آدرس‌های من» — full-page manager: reorder (drag the grip), edit / delete (⋮), add (v39) ---------------- */
 const mgrEl = $('#mgr'), mgBody = $('#mgBody'), mgMenu = $('#mgMenu');
-const mgrChip = document.createElement('button'); mgrChip.type = 'button'; mgrChip.className = 'mgr-chip'; mgrChip.innerHTML = `<i data-ic="pencil"></i>${MGR_T}`;
+const mgrChip = document.createElement('button'); mgrChip.type = 'button'; mgrChip.className = 'mgr-chip'; mgrChip.innerHTML = `<i data-ic="pinO"></i><span>${MGR_T}</span><i data-ic="chevL" class="chv"></i>`;
 fillIcons(mgrChip); itemsL.appendChild(mgrChip);
 /* activate on a clean press-release ourselves (a click can be swallowed right after a swipe of the chips row) */
 let mgPress = null;
@@ -1166,7 +1168,7 @@ function renderResults(q) {
   const L = ALL(); let preds = [];
   if (!q) {
     // the addresses are listed as rows below, so the chip row keeps only «آدرس‌های من»
-    h += `${hasMgr() ? `<div class="s-chips s-addr"><button class="s-chip mgr" type="button" data-mgr="1">${ic('pencil')}${MGR_T}</button></div>` : ''}<div class="s-list">`;
+    h += `<div class="s-list">${hasMgr() ? `<button class="s-row mgr" type="button" data-mgr="1" style="animation-delay:var(--d0, 0ms)"><span class="ri">${ic('pinO')}</span><span class="rt"><b>${MGR_T}</b><span>${fa(ADDR.length + HIST.length)} آدرس</span></span><span class="chev">${ic('chevL')}</span></button><div class="s-div"></div>` : ''}`;   /* «آدرس‌های من» is a link to its own page: row + chevron, divider under it */
     h += JAM ? row('gpsOff', 'موقعیت فعلی من', 'در دسترس نیست · اختلال در GPS', 'data-user="1" style="opacity:.55"', 0) : row('nav', 'موقعیت فعلی من', 'استفاده از GPS', 'data-user="1"', 'blue');
     L.slice(0, CHIP_MAX).forEach((a, i) => { h += row(iconOf(a), a.title, a.when ? `آخرین ارسال ${a.when} · ${a.line}` : a.line, `data-saved="${i}"`, 0); });   // the same addresses as the chips above, as rows
     h += `</div>`; preds = RECENT.slice(0, 3);
@@ -1335,7 +1337,7 @@ sRes.addEventListener('click', e => {
   const c = e.target.closest('.s-chip'); if (c && c.dataset.q != null) { sIn.value = c.dataset.q; sRes.style.setProperty('--d0', '0ms'); renderResults(sIn.value); return; }
   if (c && c.dataset.saved != null) { closeSearch(); selectSaved(+c.dataset.saved); return; }
   if (c && c.dataset.mgr) { openMgr(); return; }
-  const r = e.target.closest('.s-row'); if (!r) return; closeSearch();
+  const r = e.target.closest('.s-row'); if (!r) return; if (r.dataset.mgr) { openMgr(); return; } closeSearch();
   if (r.dataset.user) { if (JAM) { hint('موقعیت‌یاب در دسترس نیست؛ آدرس را جستجو کنید یا روی نقشه بگذارید', 3000); return; } flyTo(USER.x, USER.y, Math.max(cam.z, 1.4), null, () => settle()); return; }
   if (r.dataset.saved != null) { if (curP() > .3) sy.set(YCOL); pickSaved(+r.dataset.saved); return; }
   const x = SIDX[+r.dataset.ix]; let u = x.u, v = x.v;
@@ -1427,7 +1429,7 @@ function frame(now) {
   const mcs = maxCS(); { const fa_ = S.lm ? 1 : clamp(1 - (mcs - csS.x) / 64, 0, 1); /* fade relaxes as the row reaches its end */ const mk = S.lm ? `linear-gradient(to bottom, transparent ${ROW_TOP - 12}px, #000 ${ROW_TOP + 4}px)` /* list scrolls under the header, not over it */ : `linear-gradient(to right, rgba(0,0,0,${(.12 + .88 * fa_).toFixed(2)}) 0, #000 64px)`; if (itemsL._mk !== mk) { itemsL._mk = mk; ss(itemsL.style, 'webkitMaskImage', itemsL.style.maskImage = mk); } }
   if (!sg && (csS.t < 0 || csS.t > mcs)) csS.set(clamp(csS.t, 0, mcs), 260, 30);
   { const show = hasMgr() && !S.lm && S.mode === 'select', w = mgrW(), lf = ITEMS.length ? rectFor(Math.min(ITEMS.length, CHIP_MAX) - 1).f : 1;
-    ss(mgrChip.style, 'transform', `translate3d(${(CW - 12 - chipsTotal() - (ITEMS.length ? CHIP_G : 0) + csS.x - w).toFixed(1)}px,${CH_TOP}px,0)`);
+    ss(mgrChip.style, 'transform', `translate3d(${(CW - 12 - chipsTotal() - (ITEMS.length ? MGR_GAP : 0) + csS.x - w).toFixed(1)}px,${CH_TOP}px,0)`);
     ss(mgrChip.style, 'width', w + 'px'); ss(mgrChip.style, 'opacity', show ? (lf * clamp(1 - p * 6, 0, 1)).toFixed(3) : '0'); ss(mgrChip.style, 'pointerEvents', show && p < .1 ? 'auto' : 'none'); }
   ITEMS.forEach((it, i) => {
     const r = rectFor(i), e = r.e;

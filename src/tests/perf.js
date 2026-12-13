@@ -13,7 +13,7 @@ const {chromium,devices}=require('playwright');
  // scroll the embedded home
  for(let i=0;i<6;i++){ await p.mouse.wheel(0,250); await p.waitForTimeout(120);} await p.waitForTimeout(400); await stat('home-scroll');
  for(let i=0;i<6;i++){ await p.mouse.wheel(0,-250); await p.waitForTimeout(120);} await p.waitForTimeout(400);
- await p.frameLocator('#homeFrame').locator('.aq__edit, .sh__locBtn, .home__loc').locator('visible=true').first().tap(); await p.waitForTimeout(1600); await stat('open-modal');
+ await p.frameLocator('#homeFrame').locator('.aq__edit, html:not(.ask) .sh__locBtn, html:not(.ask) .home__loc').locator('visible=true').first().tap(); await p.waitForTimeout(1600); await stat('open-modal');
  await p.waitForTimeout(1000); await stat('idle-modal');
  // pan map
  await p.mouse.move(200,300); await p.mouse.down(); for(let i=1;i<=20;i++){ await p.mouse.move(200-i*6,300+i*4); await p.waitForTimeout(16);} await p.mouse.up(); await p.waitForTimeout(1200); await stat('pan-map');

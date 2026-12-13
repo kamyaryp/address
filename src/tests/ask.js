@@ -1,18 +1,24 @@
 // home «تحویل به …؟» card: shown on every start, a chip answers it at once, the picker answers it too, replay asks again
 const ROOT = 'file://' + require('path').resolve(__dirname, '..', '..') + '/';
 const {chromium}=require('playwright');
+/* Safari has thrown on partial keyframes (a property missing from some keyframes); Chrome fills them in. Make Chrome strict. */
+const STRICT = () => { const A = Element.prototype.animate; window.__strict = 1;
+  Element.prototype.animate = function (kf, o) { if (Array.isArray(kf) && kf.length > 1) { const ks = kf.map(k => Object.keys(k).filter(x => !['offset', 'easing', 'composite'].includes(x)).sort().join()); if (ks.some(x => x !== ks[0])) throw new DOMException('partial keyframes: ' + ks.join(' / '), 'NotSupportedError'); } return A.call(this, kf, o); }; };
 (async()=>{
  const b=await chromium.launch(); const errs=[]; const bad=[]; const ok=(c,m)=>{ if(!c) bad.push(m); };
  for (const dev of ['desk','mob']) {
   const ctx=await b.newContext(dev==='mob'?{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true}:{viewport:{width:1280,height:900}});
+  await ctx.addInitScript(STRICT);
   const p=await ctx.newPage(); p.on('pageerror',e=>errs.push(e.message));
-  await p.goto(ROOT+'index.html'); await p.waitForFunction(()=>window.READY); await p.waitForTimeout(2500);
+  await p.goto(ROOT+(process.env.FILE||'index.html')); await p.waitForFunction(()=>window.READY); await p.waitForTimeout(2500);
   const fr=p.frameLocator('#homeFrame'); const F=()=>p.frames().find(f=>f!==p.mainFrame());
+  const cta=async()=>{ await p.waitForFunction(()=>getComputedStyle(document.querySelector('#cta')).pointerEvents==='auto'&&+getComputedStyle(document.querySelector('#cta')).opacity>.99,null,{timeout:6000}); await p.click('#cta'); };   /* the CTA only exists once the pin has landed */
+  const settle=async(want)=>{ for(let i=0;i<40;i++){ const r=await st(); if(!r.card&&!r.ask&&r.shown&&!r.ghosts&&(!want||r.line===want)) return r; await p.waitForTimeout(100);} return await st(); };   /* wait for the end state (≤ 4 s), then judge it */
   const press=async(sel,n=0)=>{ const fb=await (await p.$('#homeFrame')).boundingBox(); const c=await F().evaluate(([q,i])=>{const e=document.querySelectorAll(q)[i]; const r=e.getBoundingClientRect(); const x=r.left+r.width/2, y=r.top+r.height/2; const h=document.elementFromPoint(x,y); return [x,y,!!(h&&e.contains(h))];},[sel,n]); ok(c[2], dev+' nothing covers '+sel); if(dev==='mob') await p.touchscreen.tap(fb.x+c[0],fb.y+c[1]); else await p.mouse.click(fb.x+c[0],fb.y+c[1]); };
-  const st=()=>F().evaluate(()=>({card:!!document.querySelector('.aq'), ask:document.documentElement.classList.contains('ask'), t:(document.querySelector('.aq__t')||{}).textContent, n:document.querySelectorAll('.aq__row .aq__chip').length, on:(document.querySelector('.aq__row .aq__chip.on .aq__tn')||{}).textContent, ws:[...document.querySelectorAll('.aq__row .aq__chip')].map(c=>c.getBoundingClientRect().width), txt:[...document.querySelectorAll('.aq__row .aq__chip')].map(c=>c.textContent), line:document.querySelector('.sh__addressText').textContent}));
+  const st=()=>F().evaluate(()=>({card:!!document.querySelector('.aq'), ask:document.documentElement.classList.contains('ask'), t:(document.querySelector('.aq__t')||{}).textContent, n:document.querySelectorAll('.aq__chip').length, on:(document.querySelector('.aq__chip.on .aq__tn')||{}).textContent, ws:[...document.querySelectorAll('.aq__chip')].map(c=>c.getBoundingClientRect().width), txt:[...document.querySelectorAll('.aq__chip')].map(c=>c.textContent), line:document.querySelector('.sh__addressText').textContent, shown:(()=>{const e=document.querySelector('.sh__address'); if(getComputedStyle(e).visibility!=='visible') return false; let o=1; for(let x=e;x&&x.nodeType===1;x=x.parentElement) o*=+getComputedStyle(x).opacity; const r=e.getBoundingClientRect(); return o>.99&&r.height>0;})(), strict:!!window.__strict, ghosts:document.querySelectorAll('.aq-ghost').length}));
   let s=await st(); ok(s.card&&s.ask&&s.n===5&&s.t==='تحویل به خانه؟'&&s.on==='خانه', dev+' card on start '+JSON.stringify(s));
   ok(await p.evaluate(()=>!document.querySelector('#splash')), dev+' splash gone');
-  ok(await F().evaluate(()=>[...document.querySelectorAll('.sh__field, .aq__t, .aq__edit, .aq__row .aq__chip:nth-child(-n+2)')].every(e=>{const r=e.getBoundingClientRect(); const x=Math.min(Math.max(r.left+r.width/2,1),innerWidth-2); return e.contains(document.elementFromPoint(x,r.top+r.height/2));})), dev+' search field + card reachable');
+  ok(await F().evaluate(()=>[...document.querySelectorAll('.sh__field, .aq__t, .aq__edit, .aq__chip:nth-child(-n+2)')].every(e=>{const r=e.getBoundingClientRect(); const x=Math.min(Math.max(r.left+r.width/2,1),innerWidth-2); return e.contains(document.elementFromPoint(x,r.top+r.height/2));})), dev+' search field + card reachable');
   // same chips as the picker: same text, same widths
   const pk=await p.evaluate(()=>__app.ALL?null:null) ; const want=await p.evaluate(()=>{ const L=[...document.querySelectorAll('#items .it')].slice(0,5); return L.map(el=>({t:el.querySelector('.it-t').textContent, w:el.querySelector('.it-bg').getBoundingClientRect().width||null})); });
   ok(JSON.stringify(s.txt.map(t=>t.trim()))===JSON.stringify(want.map(x=>x.t.trim())), dev+' chip text = picker '+JSON.stringify([s.txt,want.map(x=>x.t)]));
@@ -24,8 +30,8 @@ const {chromium}=require('playwright');
   await p.evaluate(()=>{ __app.ADDR[0].title='خانه'; __app.buildItems(false); }); await p.waitForTimeout(300);
   await p.screenshot({path:`ask_${dev}0.png`});
   // chip → straight to state B
-  await press('.aq__row .aq__chip',1); await p.waitForTimeout(1000);
-  s=await st(); ok(!s.card&&!s.ask&&s.line==='محل کار، پونک شمالی', dev+' chip pick '+JSON.stringify(s));
+  await press('.aq__chip',1); await p.waitForTimeout(1000);
+  s=await settle(); ok(s.strict, dev+' strict keyframes active in the home'); ok(!s.card&&!s.ask&&s.shown&&!s.ghosts&&s.line==='محل کار، پونک شمالی', dev+' chip pick '+JSON.stringify(s));
   ok(await p.evaluate(()=>__app.S.mode==='closed'&&__app.S.homeId===2), dev+' picked id');
   await p.screenshot({path:`ask_${dev}1.png`});
   ok(await F().evaluate(()=>{const e=document.querySelector('.sh__field'); const r=e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}), dev+' search field still tappable');
@@ -39,8 +45,18 @@ const {chromium}=require('playwright');
   s=await st(); ok(s.card&&await p.evaluate(()=>__app.S.mode==='closed'), dev+' ✕ keeps card');
   // picker confirm → state B
   await press('.aq__edit'); await p.waitForTimeout(1500);
-  await p.evaluate(()=>__app.selectSaved(1)); await p.waitForTimeout(1500); await p.click('#cta'); await p.waitForTimeout(1800);
-  s=await st(); ok(!s.card&&s.line==='محل کار، پونک شمالی'&&await p.evaluate(()=>__app.S.mode==='closed'), dev+' confirm → B '+JSON.stringify(s));
+  await p.evaluate(()=>__app.selectSaved(1)); await p.waitForTimeout(1500); await cta(); await p.waitForTimeout(800);
+  s=await settle(); ok(!s.card&&s.shown&&!s.ghosts&&s.line==='محل کار، پونک شمالی'&&await p.evaluate(()=>__app.S.mode==='closed'), dev+' confirm → B '+JSON.stringify(s));
+  // every other way back from the picker must also leave a visible «تحویل به» line
+  const fresh=async(q='')=>{ await p.goto(ROOT+(process.env.FILE||'index.html')+q); await p.waitForFunction(()=>window.READY); await p.waitForTimeout(2600); };
+  const open=async()=>{ await F().evaluate(()=>document.querySelector('.aq__edit, .sh__locBtn').click()); await p.waitForTimeout(1600); };
+  const back=async(name,want)=>{ await p.waitForTimeout(600); const r=await settle(want); ok(!r.card&&!r.ask&&r.shown&&!r.ghosts&&(!want||r.line===want), dev+' '+name+' '+JSON.stringify(r)); };
+  await fresh(); await open(); await p.evaluate(()=>__app.selectSaved(0)); await p.waitForTimeout(1200); await cta(); await back('same chip','خانه، شهران');
+  await fresh(); await open(); await p.evaluate(()=>__app.selectSaved(6)); await p.waitForTimeout(1800); await cta(); await back('past delivery outside the chips');
+  await fresh(); await open(); await p.evaluate(()=>__app.openSearch()); await p.waitForTimeout(900); await p.evaluate(()=>document.querySelector('.s-row[data-saved="1"]').click()); await p.waitForTimeout(1800); await cta(); await back('search row','محل کار، پونک شمالی');
+  await fresh(); await open(); { const bb=await (await p.$('#phone')).boundingBox(); const x=bb.x+bb.width/2,y=bb.y+bb.height*.3; await p.mouse.move(x,y); await p.mouse.down(); for(let i=1;i<=12;i++){ await p.mouse.move(x-i*12,y+i*6); await p.waitForTimeout(16);} await p.mouse.up(); await p.waitForTimeout(2200); await cta(); await p.waitForTimeout(1500); await cta(); } await back('bare map point → details → save');
+  await fresh('?quick=1'); await open(); await p.evaluate(()=>document.querySelectorAll('#items .it')[1].click()); await back('quick chip in the picker','محل کار، پونک شمالی');
+  await fresh(); await press('.aq__chip',1); await p.waitForTimeout(1200); await open(); await p.evaluate(()=>__app.selectSaved(0)); await p.waitForTimeout(1500); await cta(); await back('state B → reopen → pick','خانه، شهران');
   await p.screenshot({path:`ask_${dev}2.png`});
   await ctx.close();
  }

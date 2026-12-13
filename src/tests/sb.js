@@ -3,12 +3,12 @@ const {chromium,devices}=require('playwright');
 await p.goto('http://127.0.0.1:8765/index.html'); await p.waitForFunction(()=>window.READY); await p.waitForTimeout(3000);
 console.log(dev,'origin', await p.evaluate(()=>window.origin));
 const fr=p.frameLocator('#homeFrame'); console.log('home title text:', await fr.locator('.sh__addressText, .home__locPlace').first().textContent());
-await fr.locator('.aq__edit, .sh__locBtn, .home__loc').locator('visible=true').first().click(); await p.waitForTimeout(1200);
+await fr.locator('.aq__edit, html:not(.ask) .sh__locBtn, html:not(.ask) .home__loc').locator('visible=true').first().click(); await p.waitForTimeout(1200);
 console.log('mode after click:', await p.evaluate(()=>__app.S.mode));
 await p.evaluate(()=>__app.selectSaved && 0);
 // pick خانه chip and confirm
 await p.evaluate(()=>document.querySelectorAll('#items .it')[0].click()); await p.waitForTimeout(1500);
 await p.evaluate(()=>document.querySelector('#cta').click()); await p.waitForTimeout(2500);
 console.log('mode after confirm:', await p.evaluate(()=>__app.S.mode), 'home text now:', await fr.locator('.sh__addressText, .home__locPlace').first().textContent());
-await fr.locator('.aq__edit, .sh__locBtn, .home__loc').locator('visible=true').first().click(); await p.waitForTimeout(1200);
+await fr.locator('.aq__edit, html:not(.ask) .sh__locBtn, html:not(.ask) .home__loc').locator('visible=true').first().click(); await p.waitForTimeout(1200);
 console.log('reopen mode:', await p.evaluate(()=>__app.S.mode), 'errors', JSON.stringify(errs)); await ctx.close(); } await b.close();})();

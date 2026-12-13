@@ -11,66 +11,96 @@ document.documentElement.classList.add('ask');
 function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function aq(){return aqEl;}
 function place(el){el=el||aq();if(!el||!ask)return;var sp=document.querySelector('.home__spacer');if(sp&&el.previousElementSibling!==sp)sp.parentNode.insertBefore(el,sp.nextSibling);}
-function chipsHTML(tag){return ask.chips.map(function(c){return '<'+tag+(tag==='button'?' type="button"':'')+' class="aq__chip'+(c.id==ask.sel?' on':'')+'" data-id="'+esc(c.id)+'" style="width:'+(+c.w||0)+'px"><span class="aq__ic">'+c.icon+'</span><span><span class="aq__tn">'+esc(c.title)+'</span><span class="aq__ts"> ('+esc(c.dist)+')</span></span></'+tag+'>';}).join('');}
+function chipsHTML(){return ask.chips.map(function(c){return '<button type="button" class="aq__chip'+(c.id==ask.sel?' on':'')+'" data-id="'+esc(c.id)+'" style="width:'+(+c.w||0)+'px"><span class="aq__ic">'+c.icon+'</span><span><span class="aq__tn">'+esc(c.title)+'</span><span class="aq__ts"> ('+esc(c.dist)+')</span></span></button>';}).join('');}
 function askSet(d){ask={title:d.title,word:d.word,chips:d.chips,sel:d.sel};aqBusy=0;document.documentElement.classList.add('ask');
   var el=aq();if(!el){el=aqEl=document.createElement('div');el.className='aq';el.__grow=1;el.addEventListener('click',onAq);}
-  el.innerHTML='<span class="aq__map"></span><span class="aq__mapb"></span><span class="aq__wash"></span>'
+  el.innerHTML='<span class="aq__map"></span><span class="aq__wash"></span>'
     +'<span class="aq__mp"><span class="aq__ring"></span>'+MPIN+'</span>'
     +'<div class="aq__top">'+PIN+'<span class="aq__t">'+(ask.word!=null?'<span class="aq__tq">تحویل به</span> <span class="aq__tw">'+esc(ask.word)+'؟</span>':esc(ask.title))+'</span><button type="button" class="aq__edit" aria-label="انتخاب آدرس دیگر">'+PEN+'</button></div>'
-    +'<div class="aq__rowb" aria-hidden="true">'+chipsHTML('span')+'</div><div class="aq__row">'+chipsHTML('button')+'</div>'
+    +'<div class="aq__row">'+chipsHTML()+'</div>'
     +'<span class="aq__edge"></span>';
   place(el);el.querySelector('.aq__row').addEventListener('scroll',rowSync,{passive:true});rowSync();chk();}
-function rowSync(){var el=aq();if(!el)return;var r=el.querySelector('.aq__row'),b=el.querySelector('.aq__rowb');if(!r)return;
-  var x=Math.abs(r.scrollLeft),m=r.scrollWidth-r.clientWidth;b.scrollLeft=r.scrollLeft;
+function rowSync(){var el=aq();if(!el)return;var r=el.querySelector('.aq__row');if(!r)return;
+  var x=Math.abs(r.scrollLeft),m=r.scrollWidth-r.clientWidth;
   el.classList.toggle('s',x>2);el.classList.toggle('e',x>=m-2);}
 function mark(id){var l=aq().querySelectorAll('.aq__chip');for(var i=0;i<l.length;i++)l[i].classList.toggle('on',l[i].getAttribute('data-id')==id);}
-function onAq(e){var c=e.target.closest('.aq__row .aq__chip');
+function onAq(e){var c=e.target.closest('.aq__chip');
   if(c){if(aqBusy)return;aqBusy=1;mark(c.getAttribute('data-id'));post({t:'pick',id:c.getAttribute('data-id')});return;}
   if(e.target.closest('.aq__edit'))post({t:'open',rect:rect()});}
 function ghost(text,font,r,fromSource){var g=document.createElement('p');g.className='aq-ghost';g.textContent=text;g.style.font=font+' Digikala,system-ui,sans-serif';g.style.color='#000';
   g.style.top=r.top+'px';g.style.right=(innerWidth-r.right)+'px';g.style.height=r.height+'px';document.body.appendChild(g);return g;}
 function anim(n,kf,o){if(n&&n.animate)return n.animate(kf,o);}
+/* one-shot fades on the home's own line: cancelled once done, so nothing lingers on those elements */
+function once(n,kf,o){var a=anim(n,kf,o);if(a)a.addEventListener('finish',function(){try{a.cancel();}catch(e){}});return a;}
 /* entrance: the card grows open (content below slides down), then title, chips and the pin come in */
 function askEnter(){var el=aq();if(!el||!el.animate)return;
   if(el.__grow){el.__grow=0;anim(el,[{height:HB+'px',opacity:0},{height:H+'px',opacity:1}],{duration:460,easing:EASE,fill:'backwards'});}
   else anim(el,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:420,easing:OUT,fill:'backwards'});
   anim(el.querySelector('.aq__top'),[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:460,delay:90,easing:OUT,fill:'backwards'});
-  ['.aq__row','.aq__rowb'].forEach(function(q){var c=el.querySelectorAll(q+' .aq__chip');for(var i=0;i<c.length&&i<4;i++)anim(c[i],[{opacity:0,transform:'translateX(-14px)'},{opacity:1,transform:'none'}],{duration:460,delay:160+i*55,easing:OUT,fill:'backwards'});});
+  var c=el.querySelectorAll('.aq__chip');for(var i=0;i<c.length&&i<4;i++)anim(c[i],[{opacity:0,transform:'translateX(-14px)'},{opacity:1,transform:'none'}],{duration:460,delay:160+i*55,easing:OUT,fill:'backwards'});
   anim(el.querySelector('.aq__mp'),[{opacity:0,transform:'translateY(-8px)'},{opacity:.6,transform:'none'}],{duration:480,delay:340,easing:'cubic-bezier(.34,1.3,.64,1)',fill:'backwards'});}
 function unask(){var el=aq();if(el){el.remove();aqEl=null;}document.documentElement.classList.remove('ask');aqBusy=0;post({t:'rect',rect:rect()});}
 function lineIn(withText){var q=withText?'.sh__label, .sh__address':'.sh__label';var l=document.querySelectorAll(q);
-  for(var i=0;i<l.length;i++)anim(l[i],[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:withText?200:260,delay:l[i].classList.contains('sh__label')?40:0,easing:OUT,fill:'backwards'});}
-/* card → «تحویل به» line. With a picked chip in view: its title lifts off and flies into the line (shared element)
-   while the card quietly folds away under it; otherwise a plain fold + roll. */
+  for(var i=0;i<l.length;i++)once(l[i],[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:withText?200:260,delay:l[i].classList.contains('sh__label')?40:0,easing:OUT,fill:'backwards'});}
+/* card → «تحویل به» line. With a picked chip in view: the question turns into the answer — «تحویل به» shrinks into the
+   line's small label and the chip's title flies into the address (shared elements) while the card folds away; otherwise
+   a plain fold + roll. Whatever happens (an animation API that throws, e.g. Safari on partial keyframes), the line
+   always comes back: every step is guarded and a watchdog finishes the job. Keyframes are always complete. */
 function askFold(id,delay,isTitle){var el=aq();ask=null;
-  if(!el){document.documentElement.classList.remove('ask');if(isTitle){apply();}return;}
-  aqBusy=1;if(id!=null)mark(id);
+  if(!el){document.documentElement.classList.remove('ask');if(isTitle)apply();return;}
+  aqBusy=1;try{if(id!=null)mark(id);}catch(e){}
   setTimeout(function(){
-    if(isTitle)apply();                     /* the hidden line already holds the new title, so it can be measured */
-    var chip=id!=null&&el.querySelector('.aq__row .aq__chip[data-id="'+id+'"]'),tn=chip&&chip.querySelector('.aq__tn'),
-        tgt=document.querySelector('.home[data-mode=top] .sh__addressText'),cr=el.getBoundingClientRect(),
-        s=tn&&tn.getBoundingClientRect(),t=tgt&&tgt.getBoundingClientRect();
-    var ok=s&&t&&t.width&&s.right<=cr.right&&s.left>=cr.left+8;
-    var fold=anim(el,[{height:H+'px'},{height:HB+'px'}],{duration:480,easing:EASE,fill:'forwards'});
-    if(ok){var kids=el.querySelectorAll('.aq__top > svg, .aq__tw, .aq__edit, .aq__mp, .aq__row, .aq__rowb');   /* the card's content clears first, out of the ghosts' way */
-      for(var i=0;i<kids.length;i++)anim(kids[i],[{opacity:1},{opacity:0}],{duration:140,easing:'ease-out',fill:'forwards'});
-      anim(el,[{opacity:1},{opacity:0}],{duration:320,delay:60,easing:'ease-out',fill:'forwards'});}
-    else anim(el,[{opacity:1},{opacity:0}],{duration:400,easing:EASE,fill:'forwards'});
-    if(!ok){fold.onfinish=function(){unask();if(isTitle){lineIn(false);var l=document.querySelectorAll(TXT);for(var i=0;i<l.length;i++)anim(l[i],[{transform:'translateY(16px)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:OUT});}};return;}
-    /* the question becomes the answer: «تحویل به» shrinks into the line's small label, the picked chip's title
-       flies into the address. Each ghost ends exactly where (and, for the address, exactly as) the real text sits. */
-    var tq=el.querySelector('.aq__tq'),lb=document.querySelector('.home[data-mode=top] .sh__label'),
-        q=tq&&tq.getBoundingClientRect(),l=lb&&lb.getBoundingClientRect();
-    var g1=ghost(tn.textContent,'700 15px/24px',t),sx=s.right-t.right,sy=(s.top+s.height/2)-(t.top+t.height/2);
-    tn.style.visibility='hidden';
-    anim(g1,[{transform:'translate('+sx+'px,'+sy+'px)',color:'#fff',offset:0},{color:'#000',offset:.2},{transform:'none',color:'#000',offset:1}],{duration:480,easing:EASE,fill:'backwards'});
-    var g2=null;
-    if(q&&l&&l.width){g2=ghost(tq.textContent,'700 19px/30px',q,true);tq.style.visibility='hidden';
-      var k=13/19,lx=l.right-q.right,ly=(l.top+l.height/2)-(q.top+q.height/2);
-      anim(g2,[{transform:'none',color:'#000'},{transform:'translate('+lx+'px,'+ly+'px) scale('+k+')',color:'#525252'}],{duration:480,easing:EASE,fill:'forwards'});}
-    fold.onfinish=function(){unask();
+    var done=0,ghosts=[];
+    function clear(){for(var i=0;i<ghosts.length;i++)if(ghosts[i].parentNode)ghosts[i].remove();ghosts=[];}
+    function plain(){if(done)return;done=1;clear();unask();if(!isTitle)return;
+      try{lineIn(false);var l=document.querySelectorAll(TXT);for(var i=0;i<l.length;i++)once(l[i],[{transform:'translateY(16px)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:OUT});}catch(e){}}
+    function shared(){if(done)return;done=1;unask();
+      try{var l2=document.querySelectorAll('.sh__label, .sh__address');for(var i=0;i<l2.length;i++)once(l2[i],[{opacity:0},{opacity:1}],{duration:160,easing:'ease-out',fill:'backwards'});}catch(e){}
       /* the real line comes in under the ghosts; then they go — the address one at once (pixel-identical), the label one softly */
-      var l2=document.querySelectorAll('.sh__label, .sh__address'),last=null;
-      for(var i=0;i<l2.length;i++)last=anim(l2[i],[{opacity:0},{opacity:1}],{duration:160,easing:'ease-out',fill:'backwards'});
-      setTimeout(function(){g1.remove();if(g2){var f=anim(g2,[{opacity:1},{opacity:0}],{duration:140,easing:'linear',fill:'forwards'});if(f)f.onfinish=function(){g2.remove();};else g2.remove();}},170);};
+      setTimeout(function(){if(ghosts[0])ghosts[0].remove();var g2=ghosts[1];if(g2){var f=null;try{f=anim(g2,[{opacity:1},{opacity:0}],{duration:140,easing:'linear',fill:'forwards'});}catch(e){}
+        if(f)f.onfinish=function(){g2.remove();};else g2.remove();}},170);}
+    setTimeout(function(){if(!done)plain();},1400);   /* watchdog */
+    try{
+      if(isTitle)apply();                   /* the hidden line already holds the new title, so it can be measured */
+      var chip=id!=null&&el.querySelector('.aq__chip[data-id="'+id+'"]'),tn=chip&&chip.querySelector('.aq__tn'),
+          tgt=document.querySelector('.home[data-mode=top] .sh__addressText'),cr=el.getBoundingClientRect(),
+          s=tn&&tn.getBoundingClientRect(),t=tgt&&tgt.getBoundingClientRect();
+      var ok=!!(s&&t&&t.width&&s.right<=cr.right&&s.left>=cr.left+8&&el.animate);
+      var fold=anim(el,[{height:H+'px'},{height:HB+'px'}],{duration:480,easing:EASE,fill:'forwards'});
+      if(!fold){plain();return;}
+      fold.onfinish=function(){ok?shared():plain();};
+      if(!ok){anim(el,[{opacity:1},{opacity:0}],{duration:400,easing:EASE,fill:'forwards'});return;}
+      var kids=el.querySelectorAll('.aq__top > svg, .aq__tw, .aq__edit, .aq__mp, .aq__row');   /* the card's content clears first, out of the ghosts' way */
+      for(var i=0;i<kids.length;i++)anim(kids[i],[{opacity:1},{opacity:0}],{duration:140,easing:'ease-out',fill:'forwards'});
+      anim(el,[{opacity:1},{opacity:0}],{duration:320,delay:60,easing:'ease-out',fill:'forwards'});
+      var g1=ghost(tn.textContent,'700 15px/24px',t);ghosts[0]=g1;tn.style.visibility='hidden';
+      var sx=s.right-t.right,sy=(s.top+s.height/2)-(t.top+t.height/2);
+      anim(g1,[{transform:'translate('+sx+'px,'+sy+'px)'},{transform:'none'}],{duration:480,easing:EASE,fill:'backwards'});
+      anim(g1,[{color:'#fff'},{color:'#000'}],{duration:100,easing:'linear',fill:'backwards'});
+      var tq=el.querySelector('.aq__tq'),lb=document.querySelector('.home[data-mode=top] .sh__label'),
+          q=tq&&tq.getBoundingClientRect(),l=lb&&lb.getBoundingClientRect();
+      if(q&&l&&l.width){var g2=ghost(tq.textContent,'700 19px/30px',q);ghosts[1]=g2;tq.style.visibility='hidden';
+        var k=13/19,lx=l.right-q.right,ly=(l.top+l.height/2)-(q.top+q.height/2);
+        anim(g2,[{transform:'none',color:'#000'},{transform:'translate('+lx+'px,'+ly+'px) scale('+k+')',color:'#525252'}],{duration:480,easing:EASE,fill:'forwards'});}
+    }catch(err){plain();}
   },delay||0);}
+
+/* Mouse drag-scroll for every native horizontal row on the home (this card's chips, the category row, carousels…).
+   Touch already scrolls natively; the banner has its own drag. Content follows the pointer (RTL too), keeps a little
+   momentum on release, and the click that ends a drag is swallowed so it doesn't pick a chip / open a tile. */
+(function(){var D=null,eat=0;
+  function scroller(n){for(;n&&n!==document.body;n=n.parentElement){if(n.closest&&n.closest('.banner'))return null;
+    if(n.scrollWidth>n.clientWidth+1){var o=getComputedStyle(n).overflowX;if(o==='auto'||o==='scroll')return n;}}return null;}
+  addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.button!==0)return;var s=scroller(e.target);if(!s)return;
+    if(s.__aqv)cancelAnimationFrame(s.__aqv);D={s:s,x:e.clientX,sl:s.scrollLeft,on:0,v:0,lx:e.clientX,lt:performance.now()};},true);
+  addEventListener('pointermove',function(e){if(!D)return;var dx=e.clientX-D.x;
+    if(!D.on){if(Math.abs(dx)<5)return;D.on=1;D.s.style.scrollSnapType='none';D.s.style.scrollBehavior='auto';document.documentElement.classList.add('aq-drag');}
+    var t=performance.now(),dt=Math.max(1,t-D.lt);D.v=.8*((e.clientX-D.lx)/dt)+.2*D.v;D.lx=e.clientX;D.lt=t;
+    D.s.scrollLeft=D.sl-dx;e.preventDefault();},true);
+  function end(){if(!D)return;var d=D;D=null;if(!d.on)return;eat=1;setTimeout(function(){eat=0;},0);document.documentElement.classList.remove('aq-drag');
+    var v=performance.now()-d.lt>80?0:d.v,s=d.s,lt=performance.now();
+    (function glide(){var t=performance.now(),dt=t-lt;lt=t;if(Math.abs(v)<.02){s.__aqv=0;return;}s.scrollLeft-=v*dt;v*=Math.pow(.94,dt/16);s.__aqv=requestAnimationFrame(glide);})();}
+  addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true);
+  addEventListener('click',function(e){if(eat){eat=0;e.preventDefault();e.stopPropagation();}},true);
+  addEventListener('dragstart',function(e){if(scroller(e.target))e.preventDefault();},true);
+})();
