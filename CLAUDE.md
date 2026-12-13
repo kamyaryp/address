@@ -40,7 +40,7 @@ node flow7.js                        # each test prints [] (= no page errors) at
 |---|---|
 | `flow7`, `flow8`, `flow9`, `del`, `ff`, `pins3`, `lst`, `sr` | main flows |
 | `st`, `st2` | search sheet |
-| `lm`, `lc` | chip choreography |
+| `lm`, `lc`, `chipreset` | chip choreography / scroll reset |
 | `fk`, `kbbug4`, `kbn` | keyboard (in-app; `kbn` = phones' own keyboard) |
 | `v29`, `fit` | frame sizing |
 | `home` | home → picker → title written back |
@@ -90,11 +90,12 @@ On the desktop stage there is also a «Usability flags» panel under «GPS jammi
   - history = clock-arrow-counterclockwise (regular weight).
   - Optical sizing in the same 24 px box (`svg.ic-homeO` .9, `ic-histO` .94, `ic-starO` 1.03, `ic-workO`/`ic-gymO` 1.06).
 - **Picker card title:** «انتخاب آدرس» (`#cTitle`) under the grabber, above the search (`TT` = 34 px pushes the search and chips down; the search sheet carries the same title and fades it as it opens).
-- **Centre pin:** its red head widens into a capsule that holds the label **inside the pin** («ارسال به خانه» next to its icon; for a bare map point the street / alley / square name from `geocode().short`, like a past delivery, with no dot). While the map is moving it shrinks back to a circle. **Before the first pan** the pin is black, with no glyph, and its label is only «برای تغییر محل، نقشه را بکشید» (`#cpin.hint`, `S.panHint`); there is no separate hint toast. There is no separate bubble (`#bubble` is hidden). `#cpPill` / `#cpT` are written from `frame()` by the `pillS` spring, which widens evenly on both sides with a soft overshoot.
+- **Centre pin:** its red head widens into a capsule that holds the label **inside the pin** («ارسال به خانه» next to its icon; for a bare map point the street / alley / square name from `geocode().short`, like a past delivery, with no dot). While the map is moving it shrinks back to a circle. **Before the first pan** the pin is black, with no glyph, and its label is only «برای تغییر محل، نقشه را بکشید» (`#cpin.hint`, `S.panHint`); there is no separate hint toast. There is no separate bubble (`#bubble` is hidden). `#cpPill` / `#cpT` are written from `frame()` by the `pillS` spring, which widens evenly on both sides with a plain ease-out (critically damped, **no bounce**).
 - **No CTA until the map has been moved once** (a pan, or a chip / search / ⌖ pick through `flyTo`) **and the spot is located**: hidden before the first move, while moving, and while geocoding (`S.geoPending`). It never shows disabled. While it's hidden (`ctaV` spring in `frame()`), the card's content slides down into its place (`S.cd`, up to `CTA_DROP` = 64 px; the sheet, ⌖ button and GPS banner follow). Everything comes back when the pin lands.
 - **Picker card (collapsed):**
   - grabber → search field (address shown as placeholder text) → chips (title + «(neighbourhood)», single line, left fade that relaxes at the row end) → «آدرس‌های من» chip at the very end (only when something is saved) → CTA «تایید آدرس».
   - Chips follow Figma «Chip» medium (node 922:18552): 44 px tall, min 80, 15 px text, 24 px icon, 6 px apart, 24 px above the CTA. The search sheet's chips and the form's title chips use the same size.
+  - **Chip scroll resets:** chips scrolled by hand glide back to the start after 5 s untouched (`armChipReset`, `CHIP_RESET_MS`), but never past the selected chip. A new touch restarts the timer.
   - **At most 5 address chips** (`CHIP_MAX`) in the card and in the search; «آدرس‌های من» lists them all.
   - With no addresses at all, the search sits 16 px above the CTA.
 - **Search page (empty query):** «آدرس‌های من» chip on its own, then «موقعیت فعلی من», then the card's addresses (the same ≤5 as the chips) as rows. No address chips in the search.

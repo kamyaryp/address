@@ -275,7 +275,7 @@ const lsS = spr(0, 240, 30);        // list scroll spring: momentum after a flic
 const kbL = spr(0, 300, 30);         // details form: how far the CTA/sheet ride up above the in-app keyboard       // GPS banner behind the card top (0 hidden → 1 out)
 const bs = spr(0, 420, 30);         // bubble presence
 const ctaV = spr(1, 300, 30);
-const pillS = spr(0, 300, 23);      // pin head: circle (0) ⇄ capsule with the label (1)       // CTA presence: it leaves while the map is being moved
+const pillS = spr(0, 220, 30);      // pin head: circle (0) ⇄ capsule with the label (1) — critically damped: a plain ease, no bounce
 const csS = spr(0, 260, 30);        // chip row scroll (RTL, + reveals items to the left)
 const formS = spr(0, 210, 27);      // form presence
 let ls = 0;                         // list scroll when expanded (follows lsS unless a finger holds it)
@@ -517,6 +517,16 @@ function quickPick(i) {   /* FEAT.quickChip: the chip is the decision — the pi
   S.afterClose = () => { stopCam(); cam.x = a.x; cam.y = a.y; cam.z = Math.max(cam.z, zBase()); S.moving = false; S.geoPending = false; clearTimeout(S.geoT); S.geo = geocode(a.x, a.y); S.sel = ALL().indexOf(a); panDone(); setPinIcon(iconOf(a)); setBubble(); bs.snap(1); updatePB(); ctaState(); };
   S.busy = true; setTimeout(() => { S.busy = false; closeModal(a); }, 140);   /* a beat for the chip's press to read */
 }
+/* chips scrolled by hand drift back to the start after 5 s untouched */
+const CHIP_RESET_MS = 5000;
+function armChipReset() {
+  clearTimeout(armChipReset.t);
+  armChipReset.t = setTimeout(() => {
+    if (!S || S.mode !== 'select' || sg || S.busy || curP() > .05 || sEl.classList.contains('on')) { if (S && S.mode === 'select' && csS.t > 0) armChipReset(); return; }   /* busy now → try again later */
+    const i = S.sel, keep = i >= 0 && i < Math.min(ITEMS.length, CHIP_MAX) ? Math.max(0, chipAcc(i) + ITEMS[i].w + 24 - CW) : 0;   /* …but never past the selected chip */
+    if (csS.t > keep) csS.set(keep, 140, 24);   /* a soft glide home, no bounce */
+  }, CHIP_RESET_MS);
+}
 function selectSaved(i) {
   if (i < 0 || S.mode !== 'select' || S.busy) return;
   const a = ALL()[i]; const p = curP();
@@ -583,7 +593,7 @@ function sheetDown(e) {
     if (p.y - sy.x > 40) return;
     sg = { form: true, x0: p.x, y0: p.y, sy0: sy.x, axis: 'y', lt: performance.now(), lx: p.x, ly: p.y, vx: 0, vy: 0 };
   } else if (S.mode === 'select') {
-    sg = { x0: p.x, y0: p.y, sy0: sy.x, cs0: csS.x, ls0: ls, axis: null, lt: performance.now(), lx: p.x, ly: p.y, vx: 0, vy: 0, onChips: curP() < .15 && (p.y - sy.x - (S.cd || 0)) > CH_TOP - 8 && (p.y - sy.x - (S.cd || 0)) < CH_TOP + CARD_H + 8 };   /* S.cd: the card sits lower while the CTA is away */
+    clearTimeout(armChipReset.t); sg = { x0: p.x, y0: p.y, sy0: sy.x, cs0: csS.x, ls0: ls, axis: null, lt: performance.now(), lx: p.x, ly: p.y, vx: 0, vy: 0, onChips: curP() < .15 && (p.y - sy.x - (S.cd || 0)) > CH_TOP - 8 && (p.y - sy.x - (S.cd || 0)) < CH_TOP + CARD_H + 8 };   /* S.cd: the card sits lower while the CTA is away */
   } else return;
   window.addEventListener('pointermove', sMove); window.addEventListener('pointerup', sUp); window.addEventListener('pointercancel', sUp);
 }
@@ -615,7 +625,7 @@ function sUp() {
   setTimeout(() => S.dragged = false, 0);
   if (g.form) { if (sy.x - g.sy0 > 90 || g.vy > .45) closeForm(); else sy.set(YFORM, 320, 30); return; }
   if (!g.axis) return;
-  if (g.axis === 'x') { const m = maxCS(); const proj = clamp(csS.x + g.vx * 260, 0, m); csS.set(proj, 120, 22); return; }
+  if (g.axis === 'x') { const m = maxCS(); const proj = clamp(csS.x + g.vx * 260, 0, m); csS.set(proj, 120, 22); armChipReset(); return; }
   const v = g.vy, lm = listMax();
   if (!S.lm) { const go = (YCOL - sy.x > 26 && v < .25) || v < -.45; sy.set(YCOL, 380, 36, go ? 0 : v * 1000); if (go) openSearch(); return; }
   const proj = sy.x + v * 200;
@@ -629,7 +639,7 @@ sheet.addEventListener('click', e => { if (S && S.dragged) { e.stopPropagation()
 let wAcc = 0;
 sheet.addEventListener('wheel', e => {
   if (!S || S.mode !== 'select') return; e.preventDefault();
-  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { csS.snap(clamp(csS.x - e.deltaX, 0, maxCS())); return; }
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { csS.snap(clamp(csS.x - e.deltaX, 0, maxCS())); armChipReset(); return; }
   const lm = listMax();
   if (!S.lm) {                                    // wheel / trackpad up → search
     wAcc += e.deltaY; sy.snap(clamp(sy.x - e.deltaY * .25, YCOL - 36, YCOL + 16));
@@ -1369,8 +1379,8 @@ function frame(now) {
   const Lc = clamp(L, 0, 2);
   ss(cpShadow.style, 'transform', `scale(${1 - .38 * clamp(Lc, 0, 1)})`); ss(cpShadow.style, 'opacity', 1 - .5 * clamp(Lc, 0, 1));
   ss(cpX.style, 'opacity', clamp(L, 0, 1) * (L < 2 ? 1 : 0));
-  { const tg = bs.t > .5 && fp < .5 ? 1 : 0; if (pillS.t !== tg) pillS.set(tg, tg ? 300 : 520, tg ? 23 : 44);   /* opens with a soft, even overshoot; closes briskly */
-    const k = Math.max(0, pillS.x), w = Math.max(42, 42 + ((S.pillW || 42) - 42) * k);   /* head: circle ⇄ capsule */
+  { const tg = bs.t > .5 && fp < .5 ? 1 : 0; if (pillS.t !== tg) pillS.set(tg, tg ? 220 : 520, tg ? 30 : 46);   /* opens with a simple ease-out (ζ≈1, no overshoot); closes briskly */
+    const k = clamp(pillS.x, 0, 1), w = Math.max(42, 42 + ((S.pillW || 42) - 42) * k);   /* head: circle ⇄ capsule */
     ss(cpPill.style, 'width', w.toFixed(2) + 'px'); ss(cpPill.style, 'left', (21 - w / 2).toFixed(2) + 'px'); const to = clamp((k - .45) / .55, 0, 1); ss(cpT.style, 'opacity', to.toFixed(3)); ss(cpIc.firstElementChild.style, 'opacity', S.pillDot ? clamp(1 - k * 1.6, 0, 1).toFixed(3) : ''); }
   const B = bs.x; ss(bubble.style, 'opacity', clamp(B * 1.6, 0, 1) * (1 - fp)); ss(bubble.style, 'transform', `translateY(${(-L * 16 + (1 - B) * 10).toFixed(2)}px) scale(${(.55 + .45 * B).toFixed(3)})`);
   { const tg = JAM && S.mode === 'select' ? 1 : 0; if (jamS.t !== tg) jamS.set(tg); }
