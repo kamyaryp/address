@@ -179,4 +179,5 @@ On the desktop stage there is also a «Usability flags» panel under «GPS jammi
 - `ic(name)` returns a bare `<svg class="ic-name">`, so size it with `svg` selectors, not `i[data-ic]`.
 - **The «آدرس‌های من» chip** (`.mgr-chip`) must not have a CSS `transition` on `transform`. Its transform is written every frame, and a running transition swallowed taps.
 - **Never use `touch-action:none` on `body`** (it kills native scrolling in the form and search).
+- **The home's search header (`.sh`, 128 px, in `.home__chrome` above the scroller) overlaps the top of the «تحویل به …؟» card.** While the card is up, `html.ask` turns its pointer-events off (except the search field and mic), or taps on the pencil hit the header. Tests must press real coordinates (`ask.js` `press()`), because `locator.click()` didn't catch this.
 - **Never rely on same-origin access, localStorage or cookies:** doclib runs the page with an opaque origin.
