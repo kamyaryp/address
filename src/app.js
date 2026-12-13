@@ -1461,6 +1461,14 @@ function setJam(on) {
   if (sEl.classList.contains('on')) renderResults(sIn.value);
 }
 gpsT.addEventListener('click', () => setJam(!JAM));
+/* usability flags on the desktop stage — flip FEAT live, no reload */
+function setFeat(k, on) {
+  FEAT[k] = on; $(k === 'recipient' ? '#ffRecv' : '#ffQuick').setAttribute('aria-pressed', on);
+  if (k === 'recipient') { fx4.hidden = !on; if (!on) setRcv(false); if (S && S.mode === 'form') setTimeout(formRefit, 60); }
+}
+$('#ffRecv').addEventListener('click', () => setFeat('recipient', !FEAT.recipient));
+$('#ffQuick').addEventListener('click', () => setFeat('quickChip', !FEAT.quickChip));
+setFeat('recipient', FEAT.recipient); setFeat('quickChip', FEAT.quickChip);
 addrBtn.addEventListener('click', () => { if (S.mode === 'closed' && !S.busy) openModal(); });
 $('#replay').addEventListener('click', () => { reset(); });
 document.addEventListener('keydown', e => { if ((e.key === 'g' || e.key === 'G' || e.key === 'گ') && !(e.target && e.target.tagName === 'INPUT')) { setJam(!JAM); return; } if (e.key === 'Escape') { if (sEl.classList.contains('on')) closeSearch(); else if (S.mode === 'form') closeForm(); else if (S.mode === 'select') closeModal(null); } });

@@ -72,6 +72,7 @@ node flow7.js                        # each test prints [] (= no page errors) at
 ## Usability-test flags
 
 `FEAT` at the top of `app.js`. Change the default there, or per link: `?recv=1`, `?quick=1` (`=0` turns one off). Both are off by default.
+On the desktop stage there is also a «Usability flags» panel under «GPS jamming» (`#ffs`, `setFeat()`) that flips them live. It's hidden on phones, where the link is the switch.
 
 | Flag | URL | What it does |
 |---|---|---|

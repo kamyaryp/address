@@ -485,6 +485,13 @@ body.mob .f-col{padding-top:max(22px, calc(env(safe-area-inset-top, 0px) + 6px))
 .gpsT[aria-pressed="true"] .gdot{background:#FFB547}
 body.mob .gpsT{left:auto;right:12px;top:8px;transform:none}
 body.mob .replay:not(.gpsT){left:12px;transform:none}
+/* usability-test flags (FEAT): desktop stage only — on a phone use ?recv=1 / ?quick=1 */
+.ffs{position:fixed;left:24px;top:128px;direction:ltr;z-index:10;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.ffs .ffh{color:rgba(255,255,255,.5);font:500 12px/16px -apple-system,system-ui,sans-serif;padding:0 4px}
+.ffs .ff{position:static}
+.ff .gdot{background:#6b6b6b}
+.ff[aria-pressed="true"] .gdot{background:#7ee0a5}
+body.mob .ffs{display:none}
 
 /* search overlay */
 #search{position:absolute;inset:0;z-index:30;visibility:hidden}
@@ -597,6 +604,10 @@ body.nkb #kb{display:none}   /* phones use their own keyboard */
 <script>document.body.classList.toggle('mob', innerWidth <= 600)</script>
 <button class="replay" id="replay" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay</button>
 <button class="replay gpsT" id="gpsT" type="button" aria-pressed="false"><span class="gdot"></span>GPS jamming</button>
+<div class="ffs" id="ffs"><span class="ffh">Usability flags</span>
+<button class="replay gpsT ff" id="ffRecv" type="button" aria-pressed="false"><span class="gdot"></span>Other recipient</button>
+<button class="replay gpsT ff" id="ffQuick" type="button" aria-pressed="false"><span class="gdot"></span>Chip picks at once</button>
+</div>
 
 
 <div id="phone" class="booting">
