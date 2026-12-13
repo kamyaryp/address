@@ -395,6 +395,17 @@ body.mob .f-col{padding-top:max(22px, calc(env(safe-area-inset-top, 0px) + 6px))
 .shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97)}
 @keyframes shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-5px)}40%,60%{transform:translateX(5px)}}
 .tf2{display:flex;gap:8px}
+/* recipient (feature flag FEAT.recipient): a checkbox that reveals two required fields — max-height, not a 0fr grid (Safari) */
+#fx4[hidden]{display:none}
+.chk{display:flex;align-items:center;gap:10px;padding:6px 8px;font-size:15px;line-height:24px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.chk input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.chk .cb{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid #BDBDBD;display:flex;align-items:center;justify-content:center;color:#fff;transition:background-color .18s,border-color .18s}
+.chk .cb svg{width:16px;height:16px;opacity:0;transform:scale(.6);transition:opacity .18s,transform .3s var(--spring)}
+.chk input:checked + .cb{background:#000;border-color:#000}
+.chk input:checked + .cb svg{opacity:1;transform:none}
+.rcv-w{display:flex;flex-direction:column;gap:14px;max-height:0;overflow:hidden;opacity:0;margin-top:0;transition:max-height .32s cubic-bezier(.2,.8,.2,1),opacity .22s,margin-top .32s cubic-bezier(.2,.8,.2,1)}
+#fx4.on .rcv-w{max-height:280px;opacity:1;margin-top:10px}
+#inRcvTel{direction:ltr;text-align:right}
 .tf2 .tf{flex:1;min-width:0}
 .chips{display:flex;gap:8px;flex-wrap:nowrap}
 .chips .chip{flex:1;min-width:0;padding:0 6px}
@@ -652,6 +663,11 @@ body.nkb #kb{display:none}   /* phones use their own keyboard */
         </div></div>
         <div class="fx fx-a" id="fx3"><div class="tf" id="tfTitle"><span class="tt">عنوان</span><div class="tbox-w" id="tBoxW"><div class="box"><span class="tic" id="tIc"></span><input id="inTitle" inputmode="none" type="text" placeholder="عنوان دلخواه، مثلاً خانه مادربزرگ" autocomplete="off"><button class="clr" type="button" id="clrTitle" aria-label="پاک کردن عنوان"><i data-ic="x"></i></button></div></div>
           <div class="sugs" id="sugs"></div></div></div>
+        <div class="fx fx-a" id="fx4" hidden><label class="chk"><input type="checkbox" id="inRcvOn"><span class="cb"><i data-ic="check"></i></span><span>گیرنده شخص دیگری است</span></label>
+          <div class="rcv-w" id="rcvW">
+            <div class="tf" id="tfRcvName"><span class="tt">نام و نام خانوادگی گیرنده</span><div class="box"><input id="inRcvName" inputmode="none" type="text" placeholder="مثلاً سارا محمدی" autocomplete="off"></div><span class="sup">نام و نام خانوادگی گیرنده را وارد کنید</span></div>
+            <div class="tf" id="tfRcvTel"><span class="tt">شماره همراه گیرنده</span><div class="box"><input id="inRcvTel" inputmode="none" data-num="1" type="text" placeholder="۰۹۱۲۳۴۵۶۷۸۹" autocomplete="off"></div><span class="sup">شماره همراه را کامل وارد کنید (۱۱ رقم، با ۰۹)</span></div>
+          </div></div>
       </div></div>
     </div>
 

@@ -47,6 +47,7 @@ node flow7.js                        # each test prints [] (= no page errors) at
 | `jank` | mobile drags / resize / ✕ |
 | `mgr`, `mgr2`, `empty` | «آدرس‌های من» |
 | `form2` | address details |
+| `flags` | usability flags (`recv`, `quick`) |
 | `boot`, `early` | splash / first paint |
 | `drop`, `ring` | pin landing |
 | `icons` | optical icon sizes |
@@ -67,6 +68,17 @@ node flow7.js                        # each test prints [] (= no page errors) at
   - `python3 sheet.py mob_open[tag]` makes a contact sheet;
   - `python3 glitch.py mob_open[tag]` auto-detects one-frame flashes.
 - `openperf.js` gives frame times for open/close (iPhone 13, CPU ×4). It clicks in-page; Playwright `tap()` adds its own main-thread work.
+
+## Usability-test flags
+
+`FEAT` at the top of `app.js`. Change the default there, or per link: `?recv=1`, `?quick=1` (`=0` turns one off). Both are off by default.
+
+| Flag | URL | What it does |
+|---|---|---|
+| `FEAT.recipient` | `recv` | Address details: «گیرنده شخص دیگری است» checkbox with required name + mobile |
+| `FEAT.quickChip` | `quick` | Tapping an address chip (or an address row in search) picks it and closes the picker at once, with no «تایید آدرس». The map catches up while it's hidden (`quickPick`, `S.afterClose`). |
+
+`flags.js` tests both.
 
 ## Product rules (accumulated — keep them)
 
@@ -96,7 +108,8 @@ node flow7.js                        # each test prints [] (= no page errors) at
   - **پلاک:** digits only, with a phone-style number pad; non-digits are stripped.
   - **طبقه** and **واحد:** two separate free-text fields, in one row with پلاک.
   - **عنوان:** chips خانه / محل کار / «سایر». Tapping «سایر» reveals a free-text field between the «عنوان» label and the chips (no icon), and **باشگاه takes «سایر»'s place**. Tapping the selected chip clears it.
-  - **Nothing is required.**
+  - **Nothing is required** — except the recipient fields below, once their box is ticked.
+  - **Recipient (flag `recv`):** checkbox «گیرنده شخص دیگری است» → «نام و نام خانوادگی گیرنده» + «شماره همراه گیرنده» (digits only, must be `09` + 9 digits). Both required: «تایید آدرس» shows inline errors and doesn't save until they're filled. Saved as `a.rcv = {name, tel}`.
 - **Keyboard:**
   - **Phones (touch, iOS / Android): the phone's own keyboard** (`NATIVE_KB`, `body.nkb`). Inputs get real `inputmode`s (پلاک = `numeric`), focus happens inside the tap (iOS ignores later focus), and the CTA / search list ride above it using `visualViewport` (`VV_KB`). Enter moves to the next field.
   - **Desktop frame: the in-app keyboard** (`#kb`, inputs `inputmode="none"`). It only shows when the search sheet is really up, or a form field has focus. Its **suggestion bar opens only once typing has started** and there is something to suggest (`predSync`, `#kb.nopred`).

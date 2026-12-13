@@ -395,6 +395,17 @@ body.mob .f-col{padding-top:max(22px, calc(env(safe-area-inset-top, 0px) + 6px))
 .shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97)}
 @keyframes shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-5px)}40%,60%{transform:translateX(5px)}}
 .tf2{display:flex;gap:8px}
+/* recipient (feature flag FEAT.recipient): a checkbox that reveals two required fields — max-height, not a 0fr grid (Safari) */
+#fx4[hidden]{display:none}
+.chk{display:flex;align-items:center;gap:10px;padding:6px 8px;font-size:15px;line-height:24px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.chk input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.chk .cb{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid #BDBDBD;display:flex;align-items:center;justify-content:center;color:#fff;transition:background-color .18s,border-color .18s}
+.chk .cb svg{width:16px;height:16px;opacity:0;transform:scale(.6);transition:opacity .18s,transform .3s var(--spring)}
+.chk input:checked + .cb{background:#000;border-color:#000}
+.chk input:checked + .cb svg{opacity:1;transform:none}
+.rcv-w{display:flex;flex-direction:column;gap:14px;max-height:0;overflow:hidden;opacity:0;margin-top:0;transition:max-height .32s cubic-bezier(.2,.8,.2,1),opacity .22s,margin-top .32s cubic-bezier(.2,.8,.2,1)}
+#fx4.on .rcv-w{max-height:280px;opacity:1;margin-top:10px}
+#inRcvTel{direction:ltr;text-align:right}
 .tf2 .tf{flex:1;min-width:0}
 .chips{display:flex;gap:8px;flex-wrap:nowrap}
 .chips .chip{flex:1;min-width:0;padding:0 6px}
@@ -652,6 +663,11 @@ body.nkb #kb{display:none}   /* phones use their own keyboard */
         </div></div>
         <div class="fx fx-a" id="fx3"><div class="tf" id="tfTitle"><span class="tt">عنوان</span><div class="tbox-w" id="tBoxW"><div class="box"><span class="tic" id="tIc"></span><input id="inTitle" inputmode="none" type="text" placeholder="عنوان دلخواه، مثلاً خانه مادربزرگ" autocomplete="off"><button class="clr" type="button" id="clrTitle" aria-label="پاک کردن عنوان"><i data-ic="x"></i></button></div></div>
           <div class="sugs" id="sugs"></div></div></div>
+        <div class="fx fx-a" id="fx4" hidden><label class="chk"><input type="checkbox" id="inRcvOn"><span class="cb"><i data-ic="check"></i></span><span>گیرنده شخص دیگری است</span></label>
+          <div class="rcv-w" id="rcvW">
+            <div class="tf" id="tfRcvName"><span class="tt">نام و نام خانوادگی گیرنده</span><div class="box"><input id="inRcvName" inputmode="none" type="text" placeholder="مثلاً سارا محمدی" autocomplete="off"></div><span class="sup">نام و نام خانوادگی گیرنده را وارد کنید</span></div>
+            <div class="tf" id="tfRcvTel"><span class="tt">شماره همراه گیرنده</span><div class="box"><input id="inRcvTel" inputmode="none" data-num="1" type="text" placeholder="۰۹۱۲۳۴۵۶۷۸۹" autocomplete="off"></div><span class="sup">شماره همراه را کامل وارد کنید (۱۱ رقم، با ۰۹)</span></div>
+          </div></div>
       </div></div>
     </div>
 
@@ -689,6 +705,12 @@ const FIG_ICONS = {"homeO": "<path fill=\"currentColor\" d=\"M20.4745 7.47451L14
 (() => {
 'use strict';
 const $ = s => document.querySelector(s);
+/* ---- usability-test switches: edit the defaults here, or flip them per link with ?recv=1 / ?quick=1 (=0 turns one off) ---- */
+const FLAG = (k, def) => { const m = location.search.match(new RegExp('[?&]' + k + '=([01])')); return m ? m[1] === '1' : def; };
+const FEAT = {
+  recipient: FLAG('recv', false),   /* details sheet: «گیرنده شخص دیگری است» → name + mobile, both required */
+  quickChip: FLAG('quick', false),  /* tapping an address chip picks it and closes the picker — no «تایید آدرس» */
+};
 const fa = s => String(s).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const en = s => String(s).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
@@ -1027,7 +1049,7 @@ function buildItems(flip) {
     const it = { a, h, el, bg: el.querySelector('.it-bg'), icw: el.querySelector('.it-ic'), icbg: el.querySelector('.it-icbg'), t: el.querySelector('.it-t'), ad: el.querySelector('.it-a'), ed: el.querySelector('.it-m'), sb: el.querySelector('.it-s'), ts: el.querySelector('.it-t .ts'), dv: el.querySelector('.it-dv'), gl: el.querySelector('.it-ic i'),
       w: chipW(a), ox: spr(0, 300, 30), oy: spr(0, 300, 30), sc: spr(1, 420, 20), pr: spr(1, 600, 28), last: o ? o.last : null, born: !o && flip };
     if (flip && o && o.last) it.flipFrom = o.last;
-    el.addEventListener('click', e => { const idx = ALL().indexOf(a); if (e.target.closest('.it-m')) { e.stopPropagation(); openRowMenu(it, idx); return; } if (rowMenu.classList.contains('on')) { closeRowMenu(); return; } selectSaved(idx); });
+    el.addEventListener('click', e => { const idx = ALL().indexOf(a); if (e.target.closest('.it-m')) { e.stopPropagation(); openRowMenu(it, idx); return; } if (rowMenu.classList.contains('on')) { closeRowMenu(); return; } pickSaved(idx); });
     el.addEventListener('pointerdown', () => { if (curP() > .5) el.classList.add('down'); else it.pr.set(.96); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => el.addEventListener(ev, () => { it.pr.set(1); el.classList.remove('down'); }));
     return it;
   });
@@ -1191,6 +1213,13 @@ function ensureChipVisible(i) {
   const w = ITEMS[i].w, right = CW - 12 - acc + csS.t, left = right - w;
   if (left < 12) csS.set(clamp(csS.t + (12 - left) + 24, 0, maxCS()), 220, 28);
   else if (right > CW - 12) csS.set(clamp(csS.t - (right - (CW - 12)) - 24, 0, maxCS()), 220, 28);
+}
+const pickSaved = i => FEAT.quickChip ? quickPick(i) : selectSaved(i);
+function quickPick(i) {   /* FEAT.quickChip: the chip is the decision — the picker closes straight away, the map catches up while it's hidden */
+  if (i < 0 || S.mode !== 'select' || S.busy) return;
+  const a = ALL()[i]; S.sel = i; setPinIcon(iconOf(a)); ensureChipVisible(i);
+  S.afterClose = () => { stopCam(); cam.x = a.x; cam.y = a.y; cam.z = Math.max(cam.z, zBase()); S.moving = false; S.geoPending = false; clearTimeout(S.geoT); S.geo = geocode(a.x, a.y); S.sel = ALL().indexOf(a); panDone(); setPinIcon(iconOf(a)); setBubble(); bs.snap(1); updatePB(); ctaState(); };
+  S.busy = true; setTimeout(() => { S.busy = false; closeModal(a); }, 140);   /* a beat for the chip's press to read */
 }
 function selectSaved(i) {
   if (i < 0 || S.mode !== 'select' || S.busy) return;
@@ -1443,6 +1472,7 @@ function closeModal(a) {
     modal.classList.remove('form'); formS.snap(0);
     S.mode = 'closed'; S.busy = false; S.fromForm = false; cta.classList.remove('done');
     if (a) { S.homeId = a.id; rollHome(a.title); }
+    if (S.afterClose) { const f = S.afterClose; S.afterClose = null; f(); }
   }, 60);
 }
 function rollHome(title) {                      // new title rolls into the home's «تحویل به» slot
@@ -1573,7 +1603,25 @@ const sugsEl = $('#sugs');
 sugsEl.innerHTML = SUG.map(k => `<button class="sug" type="button" data-k="${k}"><i data-ic="${KINDS[k].ic}"></i><span class="t">${KINDS[k].t}</span></button>`).join('') + `<button class="sug" type="button" data-k="other"><i data-ic="starO"></i><span class="t">سایر</span></button>`;
 fillIcons(sugsEl);
 const inAddr = $('#inAddr'), inPlate = $('#inPlate'), inFloor = $('#inFloor'), inUnit = $('#inUnit'), inTitle = $('#inTitle'), tIc = $('#tIc');
-[inAddr, inPlate, inFloor, inUnit, inTitle].forEach(el => {
+const fx4 = $('#fx4'), inRcvOn = $('#inRcvOn'), inRcvName = $('#inRcvName'), inRcvTel = $('#inRcvTel');
+fx4.hidden = !FEAT.recipient;
+const rcvOn = () => FEAT.recipient && inRcvOn.checked;
+const telOk = v => /^09[0-9]{9}$/.test(en(v || ''));
+function setRcv(on, a) { inRcvOn.checked = !!on; fx4.classList.toggle('on', !!on); inRcvName.value = on && a && a.rcv ? a.rcv.name : ''; inRcvTel.value = on && a && a.rcv ? fa(a.rcv.tel) : ''; $('#tfRcvName').classList.remove('err'); $('#tfRcvTel').classList.remove('err'); }
+inRcvOn.addEventListener('change', () => {
+  fx4.classList.toggle('on', inRcvOn.checked); $('#tfRcvName').classList.remove('err'); $('#tfRcvTel').classList.remove('err');
+  if (inRcvOn.checked && NATIVE_KB) inRcvName.focus({ preventScroll: true });   /* inside the tap, so iOS raises its keyboard */
+  setTimeout(formRefit, 340);
+});
+inRcvTel.addEventListener('input', () => { const v = fa(en(inRcvTel.value).replace(/[^0-9]/g, '')).slice(0, 11); if (inRcvTel.value !== v) inRcvTel.value = v; if (telOk(v)) $('#tfRcvTel').classList.remove('err'); });
+inRcvName.addEventListener('input', () => { if (inRcvName.value.trim()) $('#tfRcvName').classList.remove('err'); });
+function rcvCheck() {   /* both fields are required once the box is ticked; returns the first bad field */
+  if (!rcvOn()) return null;
+  const badN = !inRcvName.value.trim(), badT = !telOk(inRcvTel.value);
+  $('#tfRcvName').classList.toggle('err', badN); $('#tfRcvTel').classList.toggle('err', badT);
+  return badN ? inRcvName : badT ? inRcvTel : null;
+}
+[inAddr, inPlate, inFloor, inUnit, inTitle, inRcvName, inRcvTel].forEach(el => {
   el.addEventListener('focus', () => { KB_T = el; if (modal.classList.contains('kb-on')) setTimeout(formReveal, 60); setKBMode(el.dataset.num ? 'pad' : false); setPreds(el === inFloor ? ['همکف', 'زیرزمین'] : []); });
   el.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== KB_T) KB_T = null; }, 0));
   el.addEventListener('input', () => predSync());
@@ -1602,7 +1650,7 @@ inTitle.addEventListener('input', syncTitle);
 $('#clrTitle').addEventListener('click', () => { inTitle.value = ''; syncTitle(); inTitle.focus({ preventScroll: true }); });
 inAddr.addEventListener('input', () => { S.addrEdited = true; });
 $('#clrAddr').addEventListener('click', () => { inAddr.value = ''; S.addrEdited = true; inAddr.focus(); });
-[inPlate, inFloor, inUnit, inAddr, inTitle].forEach(inp => inp.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (NATIVE_KB) { e.preventDefault(); kbAct('go'); } else saveForm(); }));
+[inPlate, inFloor, inUnit, inAddr, inTitle, inRcvName, inRcvTel].forEach(inp => inp.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (NATIVE_KB) { e.preventDefault(); kbAct('go'); } else saveForm(); }));
 inPlate.addEventListener('input', () => { const v = fa(en(inPlate.value).replace(/[^0-9]/g, '')).slice(0, 5); if (inPlate.value !== v) inPlate.value = v; });   // digits only — typed, pasted or from the pad
 $('#fClose').addEventListener('click', () => { if (S && S.mode === 'form' && !S.busy) closeForm(); });
 const fSubFor = g => g ? `${g.district} · برای دقت بیشتر، نقشه را جابه‌جا کنید` : '';
@@ -1614,6 +1662,7 @@ function fillForm(a) {
   inAddr.value = a ? a.street : (S.geo ? S.geo.full : '');
   inPlate.value = a && a.plate ? fa(a.plate) : ''; inFloor.value = a && a.floor != null && a.floor !== '' ? fa(a.floor) : ''; inUnit.value = a && a.unit != null && a.unit !== '' ? fa(a.unit) : '';
   inTitle.value = a && !isHist(a) ? a.title : ''; S.tOther = !!(inTitle.value && !TCHIP(inTitle.value)); syncTitle();
+  setRcv(!!(a && a.rcv), a);
 }
 function flashFields(els) { els.forEach(el => el && el.animate([{ backgroundColor: '#FBECE7' }, { backgroundColor: '#F5F5F5' }], { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)' })); }
 // map moved while the details sheet is open
@@ -1628,7 +1677,7 @@ function formFollow(idx) {
   if (S.formKind === 'edit') {                     // left a saved place → it's a new address again
     S.formKind = 'new'; S.editI = undefined; const keep = !S.loaded;
     $('#fTitle').textContent = 'جزئیات آدرس';
-    if (!keep) { inPlate.value = ''; inFloor.value = ''; inUnit.value = ''; inTitle.value = ''; S.tOther = false; syncTitle(); }
+    if (!keep) { inPlate.value = ''; inFloor.value = ''; inUnit.value = ''; inTitle.value = ''; S.tOther = false; syncTitle(); setRcv(false); }
     S.loaded = false; ctaState();
   }
   inAddr.value = S.geo ? S.geo.full : ''; S.addrEdited = false;   // نشانی follows the pin, still editable
@@ -1675,12 +1724,14 @@ function makeRec(base) {
   const g = S.geo || geocode(cam.x, cam.y);
   const street = inAddr.value.trim() || g.full, t = inTitle.value.trim(), [u, v] = toL(cam.x, cam.y);
   const rec = Object.assign(base || {}, { u, v, x: cam.x, y: cam.y, plate, floor, unit, fu, street, dist: geocode(cam.x, cam.y).district, line: lineOf2(street, plate, fu) });
+  if (rcvOn()) rec.rcv = { name: inRcvName.value.trim(), tel: en(inRcvTel.value) }; else delete rec.rcv;
   if (t) { rec.title = t; rec.kind = kindOfTitle(t); delete rec.type; }
   else { rec.type = 'hist'; rec.title = g.short; rec.kind = ''; }
   return rec;
 }
 function saveForm() {
   if (S.busy || S.moving || S.geoPending) return;
+  { const bad = rcvCheck(); if (bad) { bad.focus({ preventScroll: true }); setTimeout(() => bad.closest('.tf').scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60); return; } }   /* recipient fields are the only required ones */
   S.busy = true; cta.classList.add('done'); document.activeElement && document.activeElement.blur && document.activeElement.blur();
   if (S.formKind === 'new') {                 // new address → joins «آدرس‌های من» and becomes the delivery address
     setTimeout(() => {
@@ -1826,6 +1877,7 @@ if (NATIVE_KB) {
   document.body.classList.add('nkb');
   [inAddr, inFloor, inUnit, inTitle].forEach(el => el.setAttribute('inputmode', 'text'));
   inPlate.setAttribute('inputmode', 'numeric'); inPlate.setAttribute('pattern', '[0-9]*');
+  inRcvName.setAttribute('inputmode', 'text'); inRcvName.setAttribute('autocomplete', 'name'); inRcvTel.setAttribute('inputmode', 'tel'); inRcvTel.setAttribute('autocomplete', 'tel'); inRcvName.setAttribute('enterkeyhint', 'next'); inRcvTel.setAttribute('enterkeyhint', 'done');
   sIn.setAttribute('inputmode', 'search'); sIn.setAttribute('enterkeyhint', 'search');
   [inAddr, inPlate, inFloor, inUnit].forEach(el => el.setAttribute('enterkeyhint', 'next')); inTitle.setAttribute('enterkeyhint', 'done');
 }
@@ -1862,7 +1914,7 @@ function kbAct(k) {
   if (k === 'num') { setKBMode(!KB_NUM); return; }
   if (k === 'go') {
     if (t === sIn) { const first = sRes.querySelector('.s-row:not([data-user])'); if (first) first.click(); return; }
-    const order = [inAddr, inPlate, inFloor, inUnit].concat(S && S.tOther ? [inTitle] : []), nx = order[order.indexOf(t) + 1];
+    const order = [inAddr, inPlate, inFloor, inUnit].concat(S && S.tOther ? [inTitle] : [], rcvOn() ? [inRcvName, inRcvTel] : []), nx = order[order.indexOf(t) + 1];
     if (nx) nx.focus({ preventScroll: true }); else t.blur();
     return;
   }
@@ -1962,7 +2014,7 @@ sRes.addEventListener('click', e => {
   if (c && c.dataset.mgr) { openMgr(); return; }
   const r = e.target.closest('.s-row'); if (!r) return; closeSearch();
   if (r.dataset.user) { if (JAM) { hint('موقعیت‌یاب در دسترس نیست؛ آدرس را جستجو کنید یا روی نقشه بگذارید', 3000); return; } flyTo(USER.x, USER.y, Math.max(cam.z, 1.4), null, () => settle()); return; }
-  if (r.dataset.saved != null) { if (curP() > .3) sy.set(YCOL); selectSaved(+r.dataset.saved); return; }
+  if (r.dataset.saved != null) { if (curP() > .3) sy.set(YCOL); pickSaved(+r.dataset.saved); return; }
   const x = SIDX[+r.dataset.ix]; let u = x.u, v = x.v;
   if (x.seg) { const [cu, cv] = toL(cam.x, cam.y); [u, v] = segNearest(x.seg, cu, cv); if (x.seg.major) { } }
   const [wx, wy] = toW(u, v); if (curP() > .3) sy.set(YCOL);
