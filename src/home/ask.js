@@ -17,7 +17,7 @@ function askSet(d){ask={title:d.title,word:d.word,chips:d.chips,sel:d.sel};aqBus
   el.innerHTML='<span class="aq__map"></span><span class="aq__wash"></span>'
     +'<span class="aq__mp"><span class="aq__ring"></span>'+MPIN+'</span>'
     +'<div class="aq__top">'+PIN+'<span class="aq__t">'+(ask.word!=null?'<span class="aq__tq">تحویل به</span> <span class="aq__tw">'+esc(ask.word)+'؟</span>':esc(ask.title))+'</span><button type="button" class="aq__edit" aria-label="انتخاب آدرس دیگر">'+PEN+'</button></div>'
-    +'<div class="aq__row">'+chipsHTML()+'</div>'
+    +'<div class="aq__row">'+chipsHTML()+'</div><span class="aq__veil"></span>'
     +'<span class="aq__edge"></span>';
   place(el);el.querySelector('.aq__row').addEventListener('scroll',rowSync,{passive:true});rowSync();chk();}
 function rowSync(){var el=aq();if(!el)return;var r=el.querySelector('.aq__row');if(!r)return;
@@ -70,7 +70,7 @@ function askFold(id,delay,isTitle){var el=aq();ask=null;
       if(!fold){plain();return;}
       fold.onfinish=function(){ok?shared():plain();};
       if(!ok){anim(el,[{opacity:1},{opacity:0}],{duration:400,easing:EASE,fill:'forwards'});return;}
-      var kids=el.querySelectorAll('.aq__top > svg, .aq__tw, .aq__edit, .aq__mp, .aq__row');   /* the card's content clears first, out of the ghosts' way */
+      var kids=el.querySelectorAll('.aq__top > svg, .aq__tw, .aq__edit, .aq__mp, .aq__row, .aq__veil');   /* the card's content clears first, out of the ghosts' way */
       for(var i=0;i<kids.length;i++)anim(kids[i],[{opacity:1},{opacity:0}],{duration:140,easing:'ease-out',fill:'forwards'});
       anim(el,[{opacity:1},{opacity:0}],{duration:320,delay:60,easing:'ease-out',fill:'forwards'});
       var g1=ghost(tn.textContent,'700 15px/24px',t);ghosts[0]=g1;tn.style.visibility='hidden';
