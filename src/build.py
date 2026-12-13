@@ -21,7 +21,13 @@ s = s.replace('__FONT__', b64(P('assets', 'dk.woff2'))).replace('__STATUS__', b6
 os.makedirs(P('.cache'), exist_ok=True)
 subprocess.run([sys.executable, P('tools', 'vendor_home.py'), P('vendor', 'jet-home'), P('.cache', 'home_embed.html')], check=True, stdout=subprocess.DEVNULL)
 home = json.dumps(open(P('.cache', 'home_embed.html'), encoding='utf-8').read()).replace('</', '<\\/')
-js = (open(P('figicons', 'fig_icons.js'), encoding='utf-8').read() + open(P('app.js'), encoding='utf-8').read()).replace('__HOME__', home)
+# the home's «تحویل به …؟» card (home/ask.js + ask.css) goes inside HOME_BRIDGE, a JS template string in app.js
+ask_css = json.dumps(open(P('home', 'ask.css'), encoding='utf-8').read(), ensure_ascii=False)
+ask_js = open(P('home', 'ask.js'), encoding='utf-8').read().replace('__ASK_CSS__', ask_css)
+ask_js = ask_js.replace('\\', '\\\\').replace('`', '\\`').replace('${', '\\${').replace('</', '<\\/')
+app = open(P('app.js'), encoding='utf-8').read()
+assert app.count('__ASK__') == 1
+js = (open(P('figicons', 'fig_icons.js'), encoding='utf-8').read() + app.replace('__ASK__', ask_js)).replace('__HOME__', home)
 js = js.replace('__HOMEMAP__', 'data:image/jpeg;base64,' + b64(P('assets', 'home_map.jpg')))   # map backdrop of the home's «تحویل به …؟» card
 
 fav = 'data:image/svg+xml,' + urllib.parse.quote(open(P('assets', 'fav.svg'), encoding='utf-8').read().strip())
