@@ -6,7 +6,7 @@ const {chromium}=require('playwright');
  await p.goto(ROOT+'index.html?open'); await p.waitForFunction(()=>window.READY); await p.waitForTimeout(2700);
  const n=()=>p.evaluate(()=>document.querySelectorAll('.spin').length);
  console.log('pins before',await n());
- await p.evaluate(()=>{__app.cam.x+=300;__app.settle&&__app.settle();}); await p.waitForTimeout(1500);
+ await p.evaluate(()=>{__app.S.panHint=false;__app.cam.x+=300;__app.settle&&__app.settle();});   // counts as the first pan, so the CTA may show await p.waitForTimeout(1500);
  await p.click('#cta'); await p.waitForTimeout(1200);
  await p.evaluate(()=>window.saveForm?saveForm():null).catch(()=>{});
  await p.click('#cta'); await p.waitForTimeout(2500);

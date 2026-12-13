@@ -80,7 +80,7 @@ node flow7.js                        # each test prints [] (= no page errors) at
 - **Centre pin:** its red head widens into a capsule that holds the label **inside the pin** («ارسال به خانه» next to its icon; for a bare map point the street / alley / square name from `geocode().short`, like a past delivery, with no dot). While the map is moving it shrinks back to a circle. **Before the first pan** the pin is black, with no glyph, and its label is only «برای تغییر محل، نقشه را بکشید» (`#cpin.hint`, `S.panHint`); there is no separate hint toast. There is no separate bubble (`#bubble` is hidden). `#cpPill` / `#cpT` are written from `frame()` by the `pillS` spring, which widens evenly on both sides with a soft overshoot.
 - **No CTA until the map has been moved once** (a pan, or a chip / search / ⌖ pick through `flyTo`) **and the spot is located**: hidden before the first move, while moving, and while geocoding (`S.geoPending`). It never shows disabled. While it's hidden (`ctaV` spring in `frame()`), the card's content slides down into its place (`S.cd`, up to `CTA_DROP` = 64 px; the sheet, ⌖ button and GPS banner follow). Everything comes back when the pin lands.
 - **Picker card (collapsed):**
-  - grabber → search field (address shown as placeholder text) → chips (title + «(neighbourhood)», single line, left fade that relaxes at the row end) → «آدرس‌های من» chip at the very end (only when something is saved) → CTA «ارسال به این آدرس».
+  - grabber → search field (address shown as placeholder text) → chips (title + «(neighbourhood)», single line, left fade that relaxes at the row end) → «آدرس‌های من» chip at the very end (only when something is saved) → CTA «تایید آدرس».
   - Chips follow Figma «Chip» medium (node 922:18552): 44 px tall, min 80, 15 px text, 24 px icon, 6 px apart, 24 px above the CTA. The search sheet's chips and the form's title chips use the same size.
   - **At most 5 address chips** (`CHIP_MAX`) in the card and in the search; «آدرس‌های من» lists them all.
   - With no addresses at all, the search sits 16 px above the CTA.
@@ -112,6 +112,10 @@ node flow7.js                        # each test prints [] (= no page errors) at
   - Splash (red + white smile) shows until the embedded home has rendered.
 
 ## Architecture notes
+
+- **Map:** procedural, 6000×6000 (`EXT` = 1800 px around the original 2400 core, so old coordinates still hold).
+  - 10 × 10 avenues (`VMAJ` / `HMAJ`), 25 neighbourhoods (`DISTRICTS`), parks / buildings (`ZONES`), metro stations (`METROS`), and 10 past deliveries spread across it. Search (`SIDX`) is built from all of them.
+  - The `<svg>` is offset by `-EXT` inside `#world`. The camera is clamped in street-grid (`toL`) space, so the empty edge never shows.
 
 - **`frame()`** is the single rAF loop that drives the sheet (`sy` spring), chips/rows (`rectFor`), the camera, pins and the keyboard lift.
   - Write per-frame styles through **`ss(style, key, value)`**, a cache that skips unchanged writes.

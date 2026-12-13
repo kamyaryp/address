@@ -761,19 +761,37 @@ const R = mulberry(20261124);
 const RA = 16 * Math.PI / 180, CO = Math.cos(RA), SI = Math.sin(RA), C0 = 1200;
 const toW = (u, v) => [C0 + (u - C0) * CO - (v - C0) * SI, C0 + (u - C0) * SI + (v - C0) * CO];
 const toL = (x, y) => [C0 + (x - C0) * CO + (y - C0) * SI, C0 - (x - C0) * SI + (y - C0) * CO];
-const LO = -560, HI = 2960;
-const VMAJ = [{ c: 160, n: 'بلوار عدل', w: 18 }, { c: 820, n: 'بلوار سردار جنگل', w: 22 }, { c: 1480, n: 'بلوار اشرفی اصفهانی', w: 18 }, { c: 2140, n: 'بزرگراه یادگار امام', w: 30, hw: 1 }];
-const HMAJ = [{ c: 240, n: 'بلوار مخبری', w: 18 }, { c: 900, n: 'بلوار تعاون', w: 22 }, { c: 1560, n: 'خیابان مرزداران', w: 18 }, { c: 2200, n: 'بلوار پونک', w: 18 }];
+const EXT = 1800;                    // the map reaches 1800px past the original 2400px core on every side (6000×6000) — room to roam in usability tests
+const LO = -560 - EXT, HI = 2960 + EXT;
+const VMAJ = [{ c: -1820, n: 'بلوار کوهک', w: 18 }, { c: -1160, n: 'بلوار کاشانی', w: 22 }, { c: -500, n: 'بلوار ایران‌زمین', w: 18 }, { c: 160, n: 'بلوار عدل', w: 18 }, { c: 820, n: 'بلوار سردار جنگل', w: 22 }, { c: 1480, n: 'بلوار اشرفی اصفهانی', w: 18 }, { c: 2140, n: 'بزرگراه یادگار امام', w: 30, hw: 1 }, { c: 2800, n: 'خیابان پیامبر', w: 18 }, { c: 3460, n: 'بلوار شهرزیبا', w: 22 }, { c: 4120, n: 'بزرگراه آزادگان', w: 30, hw: 1 }];
+const HMAJ = [{ c: -1740, n: 'بلوار ارغوان', w: 18 }, { c: -1080, n: 'بلوار دریا', w: 22 }, { c: -420, n: 'بلوار فرحزادی', w: 18 }, { c: 240, n: 'بلوار مخبری', w: 18 }, { c: 900, n: 'بلوار تعاون', w: 22 }, { c: 1560, n: 'خیابان مرزداران', w: 18 }, { c: 2200, n: 'بلوار پونک', w: 18 }, { c: 2860, n: 'بلوار فردوس', w: 22 }, { c: 3520, n: 'بزرگراه همت', w: 30, hw: 1 }, { c: 4180, n: 'خیابان ستارخان', w: 18 }];
 const ZONES = [
   { u0: 880, u1: 1200, v0: 952, v1: 1250, type: 'park', n: 'بوستان پرواز' },
   { u0: 1540, u1: 1790, v0: 296, v1: 520, type: 'park', n: 'بوستان گلها' },
   { u0: 216, u1: 440, v0: 1616, v1: 1880, type: 'park', n: 'بوستان شقایق' },
   { u0: 1546, u1: 1690, v0: 962, v1: 1062, type: 'bldg', n: 'مجتمع تجاری پونک' },
   { u0: 884, u1: 1000, v0: 296, v1: 380, type: 'bldg', n: 'بیمارستان شهران' },
+  { u0: -990, u1: -670, v0: -900, v1: -600, type: 'park', n: 'بوستان جوانمردان' },
+  { u0: 2340, u1: 2600, v0: -210, v1: 30, type: 'park', n: 'بوستان نیایش' },
+  { u0: 2990, u1: 3270, v0: 2400, v1: 2660, type: 'park', n: 'بوستان آزادگان' },
+  { u0: -290, u1: -50, v0: 2410, v1: 2650, type: 'park', n: 'بوستان کوثر' },
+  { u0: 3660, u1: 3920, v0: -875, v1: -625, type: 'park', n: 'بوستان پردیس' },
+  { u0: -1670, u1: -1310, v0: 1060, v1: 1400, type: 'park', n: 'بوستان چیتگر' },
+  { u0: 2340, u1: 2600, v0: 3730, v1: 3970, type: 'park', n: 'بوستان ارم' },
+  { u0: 360, u1: 620, v0: -1530, v1: -1290, type: 'park', n: 'بوستان لاله‌ها' },
+  { u0: 3055, u1: 3205, v0: 1180, v1: 1280, type: 'bldg', n: 'مجتمع تجاری ستاره' },
+  { u0: -235, u1: -105, v0: 522, v1: 618, type: 'bldg', n: 'بیمارستان مهر' },
+  { u0: 1735, u1: 1885, v0: -800, v1: -700, type: 'bldg', n: 'دانشکده فنی' },
+  { u0: -895, u1: -765, v0: 3145, v1: 3235, type: 'bldg', n: 'کتابخانه مرکزی' },
+  { u0: 3715, u1: 3865, v0: 3140, v1: 3240, type: 'bldg', n: 'مرکز خرید آفتاب' },
+  { u0: 1065, u1: 1235, v0: 3135, v1: 3245, type: 'bldg', n: 'مجموعه ورزشی پیروزی' },
+  { u0: 2410, u1: 2530, v0: 1185, v1: 1275, type: 'bldg', n: 'هتل آسمان' },
+  { u0: -1555, u1: -1425, v0: -135, v1: -45, type: 'bldg', n: 'دبیرستان فرهنگ' },
 ];
-const DISTRICTS = [{ n: 'شهران', u: 470, v: 560 }, { n: 'پونک شمالی', u: 1830, v: 640 }, { n: 'اندیشه', u: 520, v: 1960 }, { n: 'پونک جنوبی', u: 1820, v: 1880 }];
-const METROS = [{ n: 'ایستگاه مترو سردار جنگل', u: 850, v: 935 }, { n: 'ایستگاه مترو مرزداران', u: 1512, v: 1592 }];
-const NAMES = ['بنفشه', 'لاله', 'یاس', 'گلها', 'نسترن', 'شقایق', 'سهیل', 'بهشت', 'گلزار', 'سعادت', 'میلاد', 'فرزانه', 'شکوفه', 'اعلایی', 'رجایی', 'بهشتی', 'فجر', 'مریم', 'نرگس', 'ارغوان', 'سپیدار', 'کاج', 'صنوبر', 'سرو', 'افرا', 'نارون', 'اقاقیا', 'مهر', 'آبان', 'آذر', 'بهار', 'شبنم', 'باران', 'ستاره', 'نیلوفر', 'لادن', 'سوسن', 'پروین', 'الوند', 'دماوند', 'سبلان', 'توچال', 'البرز', 'زاگرس', 'کوهسار', 'حافظ', 'سعدی', 'فردوسی', 'مولوی', 'عطار', 'نظامی', 'خیام', 'وحدت', 'امید', 'گلستان', 'پرستو', 'قناری', 'کبوتر', 'چکاوک', 'شاهین', 'مهتاب', 'آفتاب', 'سپهر', 'کیوان', 'ناهید', 'پونه', 'ریحان', 'ترنج', 'انار', 'بادام', 'زیتون', 'صبا', 'نسیم', 'آرش', 'کاوه', 'بهمن', 'گلبرگ', 'یگانه', 'فرهنگ', 'دانش', 'بوعلی', 'رازی', 'خوارزمی', 'شریعتی', 'طالقانی', 'مطهری', 'جمالزاده', 'نوبهار', 'ابریشم', 'آسمان', 'روشن'];
+const DISTRICTS = [{ n: 'شهران', u: 470, v: 560 }, { n: 'پونک شمالی', u: 1830, v: 640 }, { n: 'اندیشه', u: 520, v: 1960 }, { n: 'پونک جنوبی', u: 1820, v: 1880 },
+  { n: 'کن', u: -1700, v: -1700 }, { n: 'سولقان', u: -615, v: -1700 }, { n: 'باغ فیض', u: 470, v: -1700 }, { n: 'جنت‌آباد شمالی', u: 1830, v: -1700 }, { n: 'جنت‌آباد جنوبی', u: 3200, v: -1700 }, { n: 'جنت‌آباد مرکزی', u: -1700, v: -570 }, { n: 'سردار جنگل', u: -615, v: -570 }, { n: 'مرزداران', u: 470, v: -570 }, { n: 'شهرک نفت', u: 1830, v: -570 }, { n: 'سازمان برنامه', u: 3200, v: -570 }, { n: 'شهرک غرب', u: -1700, v: 560 }, { n: 'سعادت‌آباد', u: -615, v: 560 }, { n: 'ستارخان', u: 3200, v: 560 }, { n: 'اکباتان', u: -1700, v: 1880 }, { n: 'فردوس', u: -615, v: 1880 }, { n: 'شهرزیبا', u: 3200, v: 1880 }, { n: 'دهکده المپیک', u: -1700, v: 3200 }, { n: 'چیتگر', u: -615, v: 3200 }, { n: 'شهرک راه‌آهن', u: 470, v: 3200 }, { n: 'بهاران', u: 1830, v: 3200 }, { n: 'پیامبر', u: 3200, v: 3200 }];
+const METROS = [{ n: 'ایستگاه مترو سردار جنگل', u: 850, v: 935 }, { n: 'ایستگاه مترو مرزداران', u: 1512, v: 1592 }, { n: 'ایستگاه مترو شهرک غرب', u: 2830, v: 935 }, { n: 'ایستگاه مترو ستارخان', u: 3490, v: 2235 }, { n: 'ایستگاه مترو چیتگر', u: -1130, v: 1595 }, { n: 'ایستگاه مترو کاشانی', u: -1130, v: 275 }, { n: 'ایستگاه مترو اکباتان', u: 190, v: 2895 }];
+const NAMES = ['بنفشه', 'آلاله', 'آویشن', 'اطلسی', 'بابونه', 'پامچال', 'پونه', 'ریحان', 'زنبق', 'سنبل', 'سوسن', 'شب‌بو', 'شمشاد', 'عطرگل', 'کوکب', 'گلبرگ', 'مینا', 'نیلوفر', 'یاسمن', 'البرز', 'دماوند', 'سهند', 'سبلان', 'زاگرس', 'الوند', 'توچال', 'دنا', 'بینالود', 'خلیج', 'دریا', 'ساحل', 'رود', 'چشمه', 'باران', 'شبنم', 'مهتاب', 'خورشید', 'ستاره', 'کهکشان', 'افق', 'پگاه', 'سپیده', 'شفق', 'روشن', 'امید', 'آزادی', 'پیروزی', 'دانش', 'فرهنگ', 'هنر', 'ادب', 'مهربان', 'دلگشا', 'گلستان', 'بوستان', 'شادمان', 'لاله', 'یاس', 'گلها', 'نسترن', 'شقایق', 'سهیل', 'بهشت', 'گلزار', 'سعادت', 'میلاد', 'فرزانه', 'شکوفه', 'اعلایی', 'رجایی', 'بهشتی', 'فجر', 'مریم', 'نرگس', 'ارغوان', 'سپیدار', 'کاج', 'صنوبر', 'سرو', 'افرا', 'نارون', 'اقاقیا', 'مهر', 'آبان', 'آذر', 'بهار', 'شبنم', 'باران', 'ستاره', 'نیلوفر', 'لادن', 'سوسن', 'پروین', 'الوند', 'دماوند', 'سبلان', 'توچال', 'البرز', 'زاگرس', 'کوهسار', 'حافظ', 'سعدی', 'فردوسی', 'مولوی', 'عطار', 'نظامی', 'خیام', 'وحدت', 'امید', 'گلستان', 'پرستو', 'قناری', 'کبوتر', 'چکاوک', 'شاهین', 'مهتاب', 'آفتاب', 'سپهر', 'کیوان', 'ناهید', 'پونه', 'ریحان', 'ترنج', 'انار', 'بادام', 'زیتون', 'صبا', 'نسیم', 'آرش', 'کاوه', 'بهمن', 'گلبرگ', 'یگانه', 'فرهنگ', 'دانش', 'بوعلی', 'رازی', 'خوارزمی', 'شریعتی', 'طالقانی', 'مطهری', 'جمالزاده', 'نوبهار', 'ابریشم', 'آسمان', 'روشن'];
 const SEGS = [];
 let nameI = 0, numI = 3;
 function nextName(kind) {
@@ -825,7 +843,7 @@ function segNearest(g, u, v) { const along = clamp(g.dir === 'h' ? u : v, g.p, g
 
 function buildMapSVG() {
   const r1 = n => Math.round(n * 10) / 10;
-  let s = `<svg width="2400" height="2400" viewBox="0 0 2400 2400" xmlns="http://www.w3.org/2000/svg"><defs>`;
+  const WS = 2400 + 2 * EXT; let s = `<svg width="${WS}" height="${WS}" viewBox="${-EXT} ${-EXT} ${WS} ${WS}" style="left:${-EXT}px;top:${-EXT}px" xmlns="http://www.w3.org/2000/svg"><defs>`;   /* world coords stay as they were; the svg just reaches further */
   const big = `x="${LO - 300}" y="${LO - 300}" width="${HI - LO + 600}" height="${HI - LO + 600}"`;
   s += `</defs><g transform="rotate(16 1200 1200)"><rect ${big} fill="#E9E9E9"/>`;
   // zones
@@ -851,7 +869,7 @@ function buildMapSVG() {
     if (g.hw) { s += `<path d="${d}" stroke="#E2D9BE" stroke-width="${g.w + 3}" fill="none"/><path d="${d}" stroke="#FBF5E3" stroke-width="${g.w}" fill="none"/><path d="${d}" stroke="#E9DFC2" stroke-width="1.2" fill="none"/>`; }
     else s += `<path d="${d}" stroke="#fff" stroke-width="${g.w}" fill="none"/>`;
   });
-  [[820, 900], [1480, 1560], [160, 240]].forEach(([u, v]) => { s += `<circle cx="${u}" cy="${v}" r="34" fill="#fff"/><circle cx="${u}" cy="${v}" r="18" fill="#DCE6D4"/>`; });
+  [[820, 900], [1480, 1560], [160, 240], [-500, -420], [2800, 2860], [3460, 240], [-1160, 2200], [-1160, -1080], [3460, 3520]].forEach(([u, v]) => { s += `<circle cx="${u}" cy="${v}" r="34" fill="#fff"/><circle cx="${u}" cy="${v}" r="18" fill="#DCE6D4"/>`; });
   // labels
   const T = (x, y, txt, size, wt, fill, halo, hw, rot) => `<text class="m-lbl" x="${r1(x)}" y="${r1(y)}" font-size="${size}" font-weight="${wt}" fill="${fill}" stroke="${halo}" stroke-width="${hw}" text-anchor="middle" dominant-baseline="central"${rot ? ` transform="rotate(${rot} ${r1(x)} ${r1(y)})"` : ''}>${txt}</text>`;
   SEGS.filter(g => !g.major && g.q - g.p > 170).forEach(g => {
@@ -962,6 +980,10 @@ const INIT_HIST = () => ([
   { id: 105, type: 'hist', u: 1452, v: 548, plate: '9', unit: '', when: 'هفته پیش' },
   { id: 106, type: 'hist', u: 1388, v: 880, plate: '61', unit: '5', when: '۲ هفته پیش' },
   { id: 103, type: 'hist', u: 704, v: 424, plate: '44', unit: '8', when: '۳ هفته پیش' },
+  { id: 107, type: 'hist', u: 2620, v: 2380, plate: '14', unit: '2', when: 'ماه پیش' },
+  { id: 108, type: 'hist', u: -260, v: -300, plate: '3', unit: '', when: '۲ ماه پیش' },
+  { id: 109, type: 'hist', u: 3300, v: 760, plate: '27', unit: '6', when: '۳ ماه پیش' },
+  { id: 110, type: 'hist', u: -700, v: 2100, plate: '52', unit: '', when: '۴ ماه پیش' },
 ]);
 const USER = (() => { const [x, y] = toW(968, 1328); return { x, y }; })();
 let ADDR = [], HIST = [];
@@ -1236,7 +1258,7 @@ function sheetDown(e) {
     if (p.y - sy.x > 40) return;
     sg = { form: true, x0: p.x, y0: p.y, sy0: sy.x, axis: 'y', lt: performance.now(), lx: p.x, ly: p.y, vx: 0, vy: 0 };
   } else if (S.mode === 'select') {
-    sg = { x0: p.x, y0: p.y, sy0: sy.x, cs0: csS.x, ls0: ls, axis: null, lt: performance.now(), lx: p.x, ly: p.y, vx: 0, vy: 0, onChips: curP() < .15 && (p.y - sy.x) > CH_TOP - 8 && (p.y - sy.x) < CH_TOP + CARD_H + 8 };
+    sg = { x0: p.x, y0: p.y, sy0: sy.x, cs0: csS.x, ls0: ls, axis: null, lt: performance.now(), lx: p.x, ly: p.y, vx: 0, vy: 0, onChips: curP() < .15 && (p.y - sy.x - (S.cd || 0)) > CH_TOP - 8 && (p.y - sy.x - (S.cd || 0)) < CH_TOP + CARD_H + 8 };   /* S.cd: the card sits lower while the CTA is away */
   } else return;
   window.addEventListener('pointermove', sMove); window.addEventListener('pointerup', sUp); window.addEventListener('pointercancel', sUp);
 }
@@ -1962,7 +1984,7 @@ function frame(now) {
   if (fly) { const k = clamp((now - fly.t0) / fly.dur, 0, 1), e = EIO(k); cam.x = lerp(fly.x0, fly.x1, e); cam.y = lerp(fly.y0, fly.y1, e); cam.z = lerp(fly.z0, fly.z1, e) * (1 - fly.dip * Math.sin(Math.PI * k)); if (k >= 1) { const cb = fly.cb; fly = null; cb ? cb() : settle(); } }
   if (zt) { const k = clamp((now - zt.t0) / zt.dur, 0, 1); if (k > 0) { cam.z = lerp(zt.z0, zt.z1, (zt.ease || EIO)(k)); if (k >= 1) zt = null; } }
   if (inert) { const ms = dt * 1000; cam.x -= inert.vx * ms / cam.z; cam.y -= inert.vy * ms / cam.z; const f = Math.pow(.9955, ms); inert.vx *= f; inert.vy *= f; if (Math.hypot(inert.vx, inert.vy) < .025) settle(); }
-  cam.x = clamp(cam.x, 300, 2100); cam.y = clamp(cam.y, 300, 2100);
+  { const [cu, cv] = toL(cam.x, cam.y), M = 700, u = clamp(cu, LO + M, HI - M), v = clamp(cv, LO + M, HI - M); if (u !== cu || v !== cv) [cam.x, cam.y] = toW(u, v); }   /* keep the camera inside the (rotated) street grid, so its empty edge never shows */
   const isLive = !!(mg || fly || zt || inert || now < liveUntil); if (isLive !== wasLive) { world.classList.toggle('live', isLive); wasLive = isLive; }
   if (S.fromForm && S.mode === 'select' && Math.abs(sy.x - YCOL) < 1) S.fromForm = false;
   const ay = anchorY(), z = cam.z;
@@ -1984,7 +2006,7 @@ function frame(now) {
   ss(selLEl.style, 'height', inner + 'px');
   { const q = S.mode === 'form' ? 0 : p, r = 255, g = 255, b2 = 255, al = lerp(IS_MOB ? .97 : .94, 1, Math.max(q, fp, clamp(S.jv || 0, 0, 1))); cardA = al; /* opaque while the GPS banner sits behind it */ ss(sheetBg.style, 'opacity', al.toFixed(3)); }
   { const k = clamp(fp, 0, 1), o = (-8 * k).toFixed(2) + 'px'; ss(sheetBg.style, 'left', o); ss(sheetBg.style, 'right', o); ss(sheetBg.style, 'bottom', o); ss(sheetBg.style, 'borderRadius', lerp(40, PHONE_R, k).toFixed(2) + 'px'); ss(cGrab.style, 'opacity', (1 - clamp(k * 2, 0, 1)).toFixed(3)); }   /* details sheet: the card grows to the phone's edges */
-  {     const v = clamp(ctaV.x, 0, 1.05); ss(cta.style, 'opacity', v > .999 ? '' : clamp(v, 0, 1).toFixed(3)); ss(cta.style, 'transform', Math.abs(v - 1) < .001 ? '' : `translateY(${((1 - v) * 14).toFixed(2)}px) scale(${(.94 + .06 * v).toFixed(4)})`); ss(cta.style, 'pointerEvents', v < .5 ? 'none' : ''); }
+  {     const v = clamp(ctaV.x, 0, 1.05); ss(cta.style, 'opacity', v > .999 ? '' : clamp(v, 0, 1).toFixed(3)); ss(cta.style, 'transform', Math.abs(v - 1) < .001 ? '' : `translateY(${((1 - v) * 14).toFixed(2)}px) scale(${(.94 + .06 * v).toFixed(4)})`); ss(dock.style, 'pointerEvents', v < .5 ? 'none' : '');   /* the whole dock, or its empty box swallows taps on the lowered chips */ }
   ss(dock.style, 'transform', `translate3d(0,${(Math.max(0, sy.x - YCOL) - kbL.x).toFixed(2)}px,0)`);
   const pV = S.mode === 'form' ? (S.pHold || 0) * (1 - fp) : p;
   ss(mapDim.style, 'opacity', (pV * .34).toFixed(3));
