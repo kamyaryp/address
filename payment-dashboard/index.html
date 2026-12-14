@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دیسکاوری صفحه‌ی پرداخت جت</title>
+<style>
+:root{
+  color-scheme: light;
+  --page:#f6f6f6; --surface:#ffffff; --ink:#191919; --ink2:#666666; --ink3:#8a8a8a;
+  --grid:#e7e7e7; --axis:#c2c2c2; --ring:rgba(11,11,11,.10);
+  --s1:#257de0; --s2:#f47230;
+  --good:#0aac23; --good-ink:#006c10; --warn:#fbb315; --crit:#dc3c3d;
+  --chip:#f1f1f1; --accent:#ef394e;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --ink3:#7c7c7c;
+    --grid:#303030; --axis:#474747; --ring:rgba(255,255,255,.10);
+    --s1:#338ced; --s2:#e76624;
+    --good-ink:#53c556; --chip:#262626;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);
+  font-family:"Vazirmatn","IRANSansX","Vazir",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  font-size:15px;line-height:1.75}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 20px 64px}
+header h1{font-size:26px;margin:0 0 4px;font-weight:700}
+.meta{color:var(--ink2);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.meta b{color:var(--ink);font-weight:600}
+.progress{margin:20px 0 0;display:flex;align-items:center;gap:12px;font-size:13px;color:var(--ink2)}
+.bar{flex:1;max-width:320px;height:8px;border-radius:8px;background:var(--grid);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--s1);border-radius:8px}
+section{margin-top:28px}
+h2{font-size:18px;margin:0 0 12px;font-weight:700}
+h3{font-size:15px;margin:0 0 8px;font-weight:700}
+.card{background:var(--surface);border-radius:16px;box-shadow:0 0 0 1px var(--ring);padding:22px 22px 18px}
+.card + .card{margin-top:16px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--chip);color:var(--ink2);white-space:nowrap}
+.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink3)}
+.tag.done::before{background:var(--good)}
+.tag.done{color:var(--good-ink)}
+.tag.check::before{background:var(--warn)}
+.tag.queue::before{background:var(--axis)}
+.tag.gap::before{background:var(--crit)}
+.tag.drop{opacity:.7}
+.tag.drop::before{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink3)}
+.mlist .row.dropped .t{color:var(--ink2);text-decoration:line-through;text-decoration-color:var(--ink3)}
+.req li{margin-bottom:6px}
+.cardhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.cardhead p{margin:2px 0 0;color:var(--ink2);font-size:13px}
+.hero{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:4px 0 18px}
+.hero .num{font-size:56px;font-weight:700;line-height:1}
+.hero .txt{font-size:16px;max-width:520px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+@media (max-width:760px){.tiles{grid-template-columns:1fr 1fr}}
+.tile{border-radius:12px;box-shadow:0 0 0 1px var(--ring);padding:12px 14px}
+.tile .l{font-size:12.5px;color:var(--ink2)}
+.tile .v{font-size:21px;font-weight:700;line-height:1.5;white-space:nowrap}
+.tile .d{font-size:12px;color:var(--ink2)}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--ink2);margin:0 0 6px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:16px;height:2px;border-radius:2px}
+.chart{position:relative;direction:ltr}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:inherit;fill:var(--ink2);font-size:11.5px}
+.chart .end{fill:var(--ink);font-size:12.5px;font-weight:600}
+.chart .bar-c{transition:opacity .1s}
+.chart .bar-c.dim{opacity:.35}
+.funnel{margin:6px 0 18px}
+.frow{display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:center;margin-bottom:10px}
+.frow .fl{font-size:13.5px}
+.frow .fl small{display:block;color:var(--ink2);font-size:12px}
+.ftrack{display:flex;align-items:center;gap:8px}
+.fbar{height:24px;background:var(--s1);border-radius:4px 0 0 4px;min-width:2px}
+.fval{font-weight:700;font-size:14px;white-space:nowrap}
+.fdrop{font-size:12px;color:var(--ink2);margin:-4px 182px 10px 0}
+@media (max-width:760px){.frow{grid-template-columns:120px 1fr}.fdrop{margin-right:132px}}
+.sub-h{margin:26px 0 4px;padding-top:20px;border-top:1px solid var(--grid)}
+.sub-p{margin:0 0 14px;color:var(--ink2);font-size:13px}
+.tip{position:absolute;pointer-events:none;background:var(--surface);color:var(--ink);border-radius:10px;
+  box-shadow:0 0 0 1px var(--ring),0 6px 18px rgba(0,0,0,.12);padding:8px 12px;font-size:12.5px;
+  direction:rtl;min-width:190px;opacity:0;transition:opacity .12s}
+.tip .h{color:var(--ink2);margin-bottom:4px}
+.tip .r{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.tip .r b{font-size:14px}
+.tip .k{display:inline-flex;align-items:center;gap:6px;color:var(--ink2)}
+.tip .k i{width:12px;height:2px;border-radius:2px;display:inline-block}
+.tip .sub{color:var(--ink3);font-size:11.5px;margin-top:4px}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--ink2);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--grid)}
+th{color:var(--ink2);font-weight:600}
+td.n{font-variant-numeric:tabular-nums}
+.notes{margin:16px 0 0;padding:0;list-style:none;font-size:13.5px}
+.notes li{position:relative;padding-right:16px;margin-bottom:6px}
+.notes li::before{content:"";position:absolute;right:2px;top:.75em;width:5px;height:5px;border-radius:50%;background:var(--ink3)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.two{grid-template-columns:1fr}.hero .num{font-size:48px}}
+.hyp li{margin-bottom:8px}
+.hyp b{font-weight:600}
+.mlist .row{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--grid)}
+.mlist .row:last-child{border-bottom:0}
+.mlist .id{font-weight:700;color:var(--ink2)}
+.mlist .t{font-weight:600}
+.mlist .s{font-size:12.5px;color:var(--ink2)}
+.grp{font-size:13px;color:var(--ink2);font-weight:600;margin:14px 0 2px}
+.grp:first-child{margin-top:0}
+.exec{box-shadow:0 0 0 1px var(--ring),inset 0 4px 0 var(--accent);padding-top:26px}
+.exec .lead{font-size:20px;font-weight:700;line-height:1.65;margin:0 0 6px;max-width:820px}
+.exec .lead2{color:var(--ink2);margin:0 0 18px;font-size:14px;max-width:820px}
+.exec .tiles .v{font-size:26px}
+@media (max-width:760px){.exec .tiles .v{font-size:21px}.exec .lead{font-size:18px}table{display:block;overflow-x:auto;white-space:nowrap}.tile .v{font-size:18px}}
+.exec h3{margin-top:4px}
+.prob{margin:0;padding:0;list-style:none;counter-reset:p;font-size:14px}
+.prob li{position:relative;padding-right:32px;margin-bottom:12px}
+.prob li::before{counter-increment:p;content:counter(p, persian);position:absolute;right:0;top:1px;width:22px;height:22px;border-radius:50%;
+  background:var(--chip);color:var(--ink);font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.prob b,.side b{font-weight:700}
+.side{font-size:13.5px}
+.side h4{font-size:13px;color:var(--ink2);font-weight:600;margin:0 0 6px}
+.side .notes{margin:0 0 16px}
+footer{margin-top:36px;color:var(--ink3);font-size:12px}
+code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--chip);padding:1px 5px;border-radius:5px;direction:ltr;unicode-bidi:embed}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>دیسکاوری صفحه‌ی پرداخت جت</h1>
+  <div class="meta">
+    <span>منبع: <b>Metabase · jet-clickhouse و jet-sql-server</b></span>
+    <span>دامنه: <b>جت (venture = jet)</b>؛ ب۷ و ب۱۱ کل پلتفرم</span>
+    <span>به‌روزرسانی: <b id="updated"></b></span>
+  </div>
+  <div class="progress"><div class="bar"><i id="pbar"></i></div><span id="ptxt"></span></div>
+</header>
+
+<section>
+  <h2>خلاصه برای تصمیم‌گیری</h2>
+  <div class="card exec">
+    <p class="lead" id="exLead"></p>
+    <p class="lead2" id="exLead2"></p>
+    <div class="tiles" id="exTiles"></div>
+    <div class="two">
+      <div>
+        <h3>مشکل‌هایی که ری‌دیزاین باید حل کند</h3>
+        <ol class="prob" id="exProb"></ol>
+      </div>
+      <div class="side">
+        <h4>چیزهایی که تقصیر طراحی نیست (و از حساب جدا شده)</h4>
+        <ul class="notes" id="exNot"></ul>
+        <h4>هدف و اندازه‌گیری</h4>
+        <ul class="notes" id="exGoal"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>چرا صفحه‌ی پرداخت را ری‌دیزاین می‌کنیم</h2>
+  <div class="two">
+    <div class="card">
+      <h3>یافته‌ها تا اینجا</h3>
+      <ul class="notes" id="findings"></ul>
+    </div>
+    <div class="card">
+      <h3>مشکلات دیده‌شده در صفحه (فرضیه، تا متریک‌ها تأیید کنند)</h3>
+      <ul class="notes hyp">
+        <li><b>دو گزینه با یک اسم:</b> دو «پرداخت اینترنتی» با توضیح یکسان؛ فرقشان برای کاربر معلوم نیست.</li>
+        <li><b>اعتباری و قسطی پخش است:</b> بلو (۴ قسطه) و دیجی‌پی (۱ قسطه / ۴ قسطه) در سه جای جدا.</li>
+        <li><b>گزینه‌های غیرفعال:</b> اعتباری‌ها دیده می‌شوند ولی زیر ۵۰۰ هزار تومان قابل انتخاب نیستند.</li>
+        <li><b>روش‌های پنهان:</b> بخشی از روش‌ها پشت «مشاهده سایر روش‌ها» است.</li>
+        <li><b>رقابت برای توجه:</b> دیجی‌کوین، کد تخفیف و کالابرگ در همان صفحه کنار روش پرداخت (استفاده‌شان در ج۱۳ اندازه‌گیری شد).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>متریک‌ها</h2>
+
+  <!-- A1 -->
+  <div class="card" id="a1">
+    <div class="cardhead">
+      <div>
+        <h3>الف۱ · کانورژن مرحله‌ی پرداخت</h3>
+        <p>از کسانی که صفحه‌ی پرداخت را دیدند، چند درصد خرید کردند — هفتگی، <span id="a1range"></span></p>
+      </div>
+      <span class="tag done">اندازه‌گیری شد</span>
+    </div>
+
+    <div class="hero">
+      <span class="num" id="a1hero"></span>
+      <span class="txt">از کاربرانی که به صفحه‌ی پرداخت می‌رسند، <b>همان روز خرید نمی‌کنند</b> (میانگین ۱۱ هفته).</span>
+    </div>
+
+    <div class="tiles" id="a1tiles"></div>
+
+    <div class="legend">
+      <span><i style="background:var(--s1)"></i>کاربر-روز (همان روز خرید کرد)</span>
+      <span><i style="background:var(--s2)"></i>سشن (در همان سشن خرید کرد)</span>
+    </div>
+    <div class="chart" id="a1chart" role="img" aria-label="نمودار خطی کانورژن هفتگی صفحه‌ی پرداخت"></div>
+
+    <details>
+      <summary>جدول هفتگی</summary>
+      <table id="a1table"></table>
+    </details>
+
+    <ul class="notes">
+      <li><b>روش:</b> سشن‌ها و کاربرانی که صفحه‌ی <code>/checkout/payment</code> را دیدند (<code>page_view_qcommerce</code>) در برابر <code>purchase_qcommerce</code>. هفته‌ها از دوشنبه شروع می‌شوند.</li>
+      <li><b>عدد اصلی کاربر-روز است.</b> عدد سشن ریزش را بیشتر نشان می‌دهد، چون برگشت از درگاه ممکن است سشن تازه بسازد.</li>
+      <li><b>افت ۲۷ مهر واقعی است، نه خطای ترکینگ.</b> در جدول تلاش‌های پرداخت (<code>Dim.payments</code>) از همان روز رها کردن درگاه اینترنتی از ۲۳٫۶٪ به ۲۷٫۹٪ رسید (۲ آبان: ۳۶٫۵٪) و موفقیت تلاش‌ها از ۷۰٫۷٪ به ۶۷٫۳٪ افتاد. در آن هفته پرداخت‌های موفق ۳٫۳٪ کم شد، در حالی که بازدیدکننده‌های صفحه ۴٫۹٪ بیشتر شد. پس بخش بزرگی از افت از سمت درگاه بوده؛ علت دقیقش (مثلاً اختلال بانک یا تغییر درگاه) را تیم پرداخت باید بگوید.</li>
+      <li>صفحه‌ی <code>/checkout/payment</code> برای همه‌ی ونچرها با برچسب jet ثبت می‌شود. با حساب کردن خریدهای فرش هم کانورژن کمتر از ۱ واحد بالا می‌رود، پس عددهای بالا عوض نشدند.</li>
+      <li>همه‌ی این ریزش تقصیر طراحی نیست؛ بخشی از کاربران فقط برای دیدن مبلغ نهایی می‌آیند. سهم خود صفحه در الف۲ (سفارش ثبت‌شده‌ی پرداخت‌نشده) جدا می‌شود.</li>
+      <li>کمپین یلدا (تا ۳۰ آذر) در هفته‌های آخر جریان دارد.</li>
+    </ul>
+
+    <h3 class="sub-h">الف۱ به تفکیک ساعت روز: آیا پیش‌سفارش شبانه ریزش را توضیح می‌دهد؟</h3>
+    <p class="sub-p">ساعتِ اولین بازدید کاربر از صفحه‌ی پرداخت در روز (وقت تهران) و این‌که تا ۲۴ ساعت بعدش خرید کرد یا نه — <span id="hrRange"></span></p>
+    <div class="tiles" id="hrTiles"></div>
+    <div class="chart" id="hrChart" role="img" aria-label="نمودار ستونی کانورژن صفحه‌ی پرداخت به تفکیک ساعت"></div>
+    <details>
+      <summary>جدول ساعتی</summary>
+      <table id="hrTable"></table>
+    </details>
+    <ul class="notes">
+      <li><b>تعریف دقیق‌تر:</b> خرید باید <b>بعد از</b> دیدن صفحه و تا ۲۴ ساعت بعد باشد؛ مشکل مرز نیمه‌شب و ترتیب زمانی حل می‌شود. با همین داده، تعریف «همان روز» دوباره <span id="hrSame"></span> می‌دهد و با جدول هفتگی بالا هم‌خوان است.</li>
+      <li>«شب» اینجا ساعت ۲۳ تا ۶ صبح است (ستون‌های کم‌رنگ). ساعت کاری دقیق فروشگاه‌ها ممکن است فرق کند.</li>
+    </ul>
+  </div>
+
+  <!-- A2 -->
+  <div class="card" id="a2">
+    <div class="cardhead">
+      <div>
+        <h3>الف۲ · نشت بعد از زدن دکمه‌ی پرداخت</h3>
+        <p>سفارش‌هایی که با زدن «پرداخت» ساخته شدند ولی پرداخت نشدند — <span id="a2range"></span></p>
+      </div>
+      <span class="tag done">اندازه‌گیری شد</span>
+    </div>
+
+    <div class="tiles" id="a2tiles"></div>
+
+    <h3>قیف کاربر-روز: ریزش کجا اتفاق می‌افتد؟</h3>
+    <div class="funnel" id="a2funnel"></div>
+
+    <details>
+      <summary>جدول هفتگی</summary>
+      <table id="a2table"></table>
+    </details>
+
+    <ul class="notes">
+      <li><b>«سفارش ساخته شد» یعنی کاربر دکمه‌ی پرداخت را زده:</b> رویداد <code>order · created</code> در نمونه‌ی ۲۲ آذر به‌طور میانه ۶۷ ثانیه بعد از دیدن صفحه‌ی پرداخت ثبت می‌شود (۹۹٪ سفارش‌ها تا ۳۰ دقیقه قبلش صفحه را دیده‌اند)، و <code>order · paid</code> به‌طور میانه ۱۱ تا ۱۵ ثانیه بعد از آن (۹۰٪ زیر حدود ۲.۵ دقیقه).</li>
+      <li><b>فقط ۳ هفته داده:</b> رویداد <code>paid</code> برای سفارش‌ها از هفته‌ی ۲۵ آبان ثبت می‌شود؛ هفته‌های کامل از ۲ آذر است.</li>
+      <li><b>اعتبارسنجی:</b> تعداد پرداخت‌های یک روز در این جدول (۷۲٬۲۴۲) با جدول خریدها (۷۲٬۴۶۷) تقریباً یکی است؛ هر سفارش <code>cart_shipment</code> دارد و هیچ سبدی دو بار پرداخت نشده.</li>
+      <li><b>سفارش تازه بعد از شکست کم است</b> (فقط <span id="a2retry"></span> سبدها بیش از یک سفارش ساختند)، <b>ولی تلاش دوباره روی همان سفارش زیاد است:</b> ۱۳٪ سفارش‌ها بیش از یک تلاش پرداخت دارند (الف۴، کارت ب۷).</li>
+      <li><b>قیف از دو منبع است:</b> «رسیدن به صفحه» از بازدید صفحه‌ها و دو مرحله‌ی بعد از رویدادهای سرور؛ برای همین عدد آخر قیف (<span id="a2end"></span>) با الف۱ (حدود ۶۴٪) کمی فرق دارد. نسبت‌ها قابل اتکاست، رقم دقیق آخر نه.</li>
+      <li>شناسه‌ی روش پرداخت (<code>payment_method_id</code>) در رویداد ثبت شده ولی اسم روش‌ها نه؛ نگاشت آن برای ب۶ لازم است.</li>
+    </ul>
+  </div>
+
+  <!-- A3 -->
+  <div class="card" id="a3">
+    <div class="cardhead">
+      <div>
+        <h3>الف۳ · درآمد در معرض ریزش</h3>
+        <p>ارزش خریدهایی که به صفحه‌ی پرداخت رسیدند ولی انجام نشدند — <span id="a3range"></span>، به تومان</p>
+      </div>
+      <span class="tag done">اندازه‌گیری شد</span>
+    </div>
+    <div class="tiles" id="a3tiles"></div>
+
+    <h3>سقف ارزش در معرض ریزش، در هفته</h3>
+    <div class="funnel" id="a3stage"></div>
+
+    <h3>اگر ری‌دیزاین کانورژن صفحه‌ی پرداخت را بالا ببرد</h3>
+    <table id="a3sens"></table>
+
+    <ul class="notes">
+      <li><b>«سقف» است، نه «از دست‌رفته‌ی قطعی»:</b> فرض کرده‌ام هر کاربر-روزی که نخرید، یک سفارش با میانگین مبلغ از دست رفته. بخشی از این کاربران بعداً می‌خرند یا فقط قیمت را نگاه می‌کردند. برای قانع کردن، عدد <b>حساسیت</b> (هر یک واحد درصد) محکم‌تر است.</li>
+      <li><b>ارزش هر خرید برگشته</b> = میانگین مبلغ یک سفارش پرداخت‌شده (<span id="a3aov"></span>، ب۸). محافظه‌کارانه است: هر کاربر-روز خریدار به‌طور میانگین <span id="a3opd"></span> سفارش دارد ولی یک سفارش حساب شده.</li>
+      <li><b>مبلغ سبدهای ناموفق معلوم نیست</b> (مبلغ فقط روی سفارش پرداخت‌شده ثبت می‌شود)؛ فرض شده شبیه سبدهای موفق است.</li>
+      <li>«درآمد» اینجا مبلغ پرداختی مشتری است (شامل هزینه‌ی ارسال)، نه سود دیجی‌کالا جت.</li>
+      <li>منبع: کاربر-روزها از الف۱ و الف۲، مبلغ از رویداد <code>order · paid</code> (ریال، به تومان تبدیل شده). کوئری جدیدی زده نشد.</li>
+    </ul>
+  </div>
+
+  <!-- A5 -->
+  <div class="card" id="a5">
+    <div class="cardhead">
+      <div>
+        <h3>الف۵ · زمان تصمیم‌گیری در صفحه‌ی پرداخت</h3>
+        <p>از اولین بازدید صفحه‌ی پرداخت تا زدن دکمه‌ی پرداخت — <span id="a5range"></span></p>
+      </div>
+      <span class="tag done">اندازه‌گیری شد</span>
+    </div>
+    <div class="tiles" id="a5tiles"></div>
+    <h3>توزیع زمان تصمیم‌گیری</h3>
+    <div class="funnel" id="a5dist"></div>
+    <details>
+      <summary>جدول به تفکیک گروه</summary>
+      <table id="a5table"></table>
+    </details>
+    <ul class="notes">
+      <li><b>تعریف:</b> برای هر بار زدن دکمه‌ی پرداخت (ساخت سفارش)، فاصله از اولین بازدید صفحه‌ی <code>/checkout/payment</code> همان کاربر در ۳۰ دقیقه‌ی قبلش، و بعد از دکمه‌ی پرداختِ قبلی‌اش (تا سفارش‌های قبلی قاطی نشوند). زمان بازدید، زمان دریافت در سرور است تا خطای ساعت گوشی وارد نشود.</li>
+      <li>اگر کاربر وسط کار به سبد یا آدرس برگشته و تا ۳۰ دقیقه برگشته، آن زمان هم حساب شده؛ یعنی این «زمان مرحله‌ی پرداخت» است، نه فقط خیره شدن به یک صفحه.</li>
+      <li><span id="a5nopv"></span> سفارش‌ها در ۳۰ دقیقه‌ی قبل بازدید صفحه‌ی پرداخت نداشتند و کنار گذاشته شدند.</li>
+      <li><b>روش پرداخت زمان را عوض نمی‌کند:</b> میانه برای اینترنتی <span id="a5on"></span> و برای اعتباری دیجی‌پی <span id="a5cr"></span>. (روش فقط برای سفارش‌های موفق معلوم است.)</li>
+      <li><b>تعداد بازدید</b> صفحه‌ی پرداخت قبل از زدن دکمه به‌طور میانگین <span id="a5views"></span> است. <b>۲۶٪ بازدیدهای ثبت‌شده تکراری‌اند:</b> همان کاربر، همان صفحه، کمتر از ۳ ثانیه بعد از بازدید قبلی (بیشترش زیر ۱ ثانیه). بعد از حذف آن‌ها حدود <span id="a5views2"></span> می‌ماند. زمان تصمیم‌گیری از این تکرارها اثر نمی‌گیرد، چون از اولین بازدید حساب می‌شود.</li>
+    </ul>
+  </div>
+
+  <!-- B -->
+  <div class="card" id="b">
+    <div class="cardhead">
+      <div>
+        <h3>ب · روش‌های پرداخت (ب۶، ب۸، ب۹، ب۱۰)</h3>
+        <p>سفارش‌های پرداخت‌شده‌ی جت به تفکیک روش — <span id="bRange"></span></p>
+      </div>
+      <span class="tag done">اندازه‌گیری شد</span>
+    </div>
+
+    <div class="tiles" id="bTiles"></div>
+
+    <h3>ب۶ · سهم هر روش از سفارش‌های پرداخت‌شده</h3>
+    <div class="funnel" id="bShare"></div>
+
+    <details>
+      <summary>ب۸ · جدول ارزش سبد هر روش</summary>
+      <table id="bTable"></table>
+    </details>
+
+    <h3 class="sub-h">ب۹ · حداقل ۵۰۰ هزار تومان برای اعتباری دیجی‌پی</h3>
+    <p class="sub-p">سفارش‌های پرداخت‌شده با اعتباری دیجی‌پی در هر روز، زیر و بالای ۵۰۰ هزار تومان</p>
+    <div class="legend">
+      <span><i style="background:var(--s1)"></i>۵۰۰ هزار تومان و بیشتر</span>
+      <span><i style="background:var(--s2)"></i>زیر ۵۰۰ هزار تومان</span>
+    </div>
+    <div class="chart" id="bDaily" role="img" aria-label="نمودار روزانه‌ی سفارش‌های اعتباری دیجی‌پی زیر و بالای ۵۰۰ هزار تومان"></div>
+    <details>
+      <summary>جدول روزانه</summary>
+      <table id="bDailyTable"></table>
+    </details>
+
+    <ul class="notes">
+      <li><b>حداقل ۵۰۰ هزار از ۲۱ آذر اعمال شده:</b> تا ۲۰ آذر حدود <span id="bPre"></span> سفارش‌های اعتباری دیجی‌پی زیر ۵۰۰ هزار تومان بود (حدود <span id="bPreDay"></span> سفارش در روز). از ۲۲ آذر صفر است. این کاربران حالا گزینه‌ی اعتباری را غیرفعال می‌بینند.</li>
+      <li><b>اثرش هنوز اولیه است:</b> فقط ۱ روز کامل بعد از تغییر داریم و کمپین یلدا هم هست. ۲۲ آذر (یکشنبه) <span id="bPost"></span> نسبت به یکشنبه‌ی قبل. یک هفته بعد باید دوباره نگاه کنیم.</li>
+      <li><b>بلو این محدودیت را ندارد:</b> بعد از ۲۱ آذر هم حدود نیمی از سفارش‌های بلو زیر ۵۰۰ هزار است.</li>
+      <li><b>ب۸ اصلاح شد:</b> عدد «۲.۵ برابر» قبلی از یک روز بعد از اعمال حداقل بود. در ۳ هفته میانه‌ی سبد اعتباری <span id="bRatio"></span> برابر آنلاین است.</li>
+      <li><b>ب۱۰ (روش‌های پنهان):</b> پشت «مشاهده سایر روش‌ها» این‌ها هستند: کیف پول دیجی‌پی، اوانو، وایب (بانک رفاه) و فیروزه. روی هم <span id="bTail"></span> سفارش‌ها (حدود <span id="bTailW"></span> سفارش در هفته). کیف پول دیجی‌پی به‌تنهایی <span id="bWallet"></span> است، ولی <b>بلو با <span id="bBlu"></span> در بالای فهرست دیده می‌شود</b>. ترتیب فعلی روش‌ها با میزان استفاده جور نیست.</li>
+      <li><b>دو «پرداخت اینترنتی»:</b> دومی آیکون دیجی‌پی دارد. در داده هر دو احتمالاً با یک شناسه (۱) ثبت می‌شوند، چون شناسه‌ی اینترنتی دیگری نیست؛ پس سهم هر کدام جدا معلوم نیست.</li>
+      <li>روبیکا (<span id="bRub"></span> سفارش‌ها) در صفحه‌ای که دیدیم نبود؛ احتمالاً فقط برای بعضی کاربران نمایش داده می‌شود.</li>
+      <li><b>روش:</b> شناسه‌ی روش از <code>order · paid</code> (<code>payment_method_id</code>)؛ اسم‌ها با تطبیق هر سفارش با رویداد خرید همان کاربر (کمتر از ۲ دقیقه فاصله) پیدا شد و برای هر شناسه بیش از ۹۹٪ هم‌خوان است. مبلغ در رویداد سرور به ریال است و به تومان تبدیل شده. <span id="bMissing"></span> سفارش اول هفته‌ی ۲ آذر شناسه‌ی روش ندارند و کنار گذاشته شدند.</li>
+    </ul>
+
+    <h3 class="sub-h">ب۷ · نرخ موفقیت هر روش</h3>
+    <p class="sub-p">هر بار زدن دکمه‌ی پرداخت یک «تلاش» است؛ نتیجه‌ی هر تلاش به تفکیک روش — <span id="b7range"></span></p>
+    <div class="tiles" id="b7tiles"></div>
+    <div class="funnel" id="b7bars"></div>
+    <details>
+      <summary>جدول کامل ب۷</summary>
+      <table id="b7table"></table>
+    </details>
+
+    <h3 class="sub-h">ب۱۱ و الف۴ · تلاش دوباره و عوض کردن روش بعد از شکست</h3>
+    <div class="tiles" id="b11tiles"></div>
+    <p class="sub-p">بیشترین جابه‌جایی‌ها (روش اول ← روشی که در آخر با آن پرداخت شد یا آخرین تلاش)، و چند درصدشان موفق شدند</p>
+    <div class="funnel" id="b11bars"></div>
+
+    <ul class="notes">
+      <li><b>منبع:</b> جدول <code>Dim.payments</code> در دیتابیس <code>jet-sql-server</code> (کپی انبار داده از سیستم پرداخت، به‌روزرسانی روزانه). هر ردیف یک تلاش پرداخت است با روش و وضعیت: <code>accepted</code> (موفق)، <code>failed_online_transaction</code> (رد شد)، <code>incomplete_online_transaction</code> (کاربر به درگاه رفت و تمام نکرد).</li>
+      <li><b>دامنه:</b> کل پلتفرم جت، یعنی جت + فرش (حدود ۸٪ سفارش‌ها) + داروخانه؛ این جدول ستون جداکننده ندارد. جمع سفارش‌های موفقش (<span id="b7ok"></span>) با جمع سه ونچر در رویدادهای سرور (۱٬۶۱۹٬۹۱۶) تا ۰٫۰۳٪ یکی است.</li>
+      <li>فقط پرداخت‌های کاربر و روش‌هایی که کاربر انتخاب می‌کند؛ پرداخت‌های جزئی مثل سوپرکوین و کالابرگ کنار گذاشته شدند. اسم روش‌ها از جدول <code>Dim.payment_methods</code>.</li>
+      <li><b>هنوز ترک نمی‌شود:</b> انتخاب و عوض کردن روش <b>روی صفحه، قبل از زدن دکمه</b>؛ روش‌هایی که غیرفعال دیده شدند و دلیلشان؛ باز کردن «سایر روش‌ها»؛ و این‌که کاربر کدام «پرداخت اینترنتی» را زده. این‌ها نیازمندی ترکینگ ری‌دیزاین‌اند. <b>چک شد (۱۶ تا ۲۲ آذر):</b> جدول کلیک‌ها (<code>element_clicked_qcommerce</code>) و جدول نمایش المان‌ها در کل اپ فقط ۱۰ نوع المان دارند (محصول، فروشگاه، دسته‌بندی، ویجت، تغییر تعداد در سبد و…). در صفحه‌ی پرداخت هیچ المانی ثبت نمی‌شود؛ نه روش‌ها، نه «مشاهده سایر روش‌ها»، نه کد تخفیف و دیجی‌کوین.</li>
+    </ul>
+  </div>
+
+  <div class="card" id="c13">
+    <div class="cardhead">
+      <div>
+        <h3>ج۱۳ · کد تخفیف، کوپن، کالابرگ و سوپرکوین</h3>
+        <p>چند درصد سفارش‌های پرداخت‌شده از چیزهایی استفاده می‌کنند که کنار روش‌های پرداخت در همان صفحه‌اند — <span id="c13range"></span></p>
+      </div>
+      <span class="tag done">اندازه‌گیری شد</span>
+    </div>
+    <div class="tiles" id="c13tiles"></div>
+    <div class="funnel" id="c13bars"></div>
+    <ul class="notes">
+      <li><b>منبع:</b> کد تخفیف، کوپن و کالابرگ از <code>Fact.orders</code> (سفارش‌های پرداخت‌شده‌ی جت، <code>is_gross = 1</code>: <span id="c13n"></span> سفارش، ۱٫۳٪ بیشتر از رویدادهای سرور). سوپرکوین و کارت هدیه از <code>Dim.payments</code> (پرداخت‌های جزئی موفق؛ کل پلتفرم). کالابرگ در هر دو جدول ۳٫۱٪ است.</li>
+      <li>این عددها <b>استفاده</b> را نشان می‌دهند، نه توجه را: کسی که دنبال کد گشت و پیدا نکرد یا منصرف شد ثبت نمی‌شود، چون صفحه‌ی پرداخت کلیک ثبت نمی‌کند.</li>
+      <li>فرق «کد تخفیف» (<code>voucher</code>) و «کوپن» (<code>coupon</code>) از اسم ستون‌هاست و باید با تیم محصول تأیید شود.</li>
+      <li>سفارش‌های پرداخت‌نشده کمتر تخفیف دارند (<span id="c13unpaid"></span>). این فقط همبستگی است و علت را نشان نمی‌دهد.</li>
+    </ul>
+  </div>
+
+  <!-- Metric framework -->
+  <div class="card">
+    <div class="cardhead">
+      <div>
+        <h3>همه‌ی متریک‌های دیسکاوری</h3>
+        <p>مرحله به مرحله کوئری می‌شوند تا سیستم کند نشود.</p>
+      </div>
+    </div>
+    <div class="mlist" id="mlist"></div>
+  </div>
+</section>
+
+<section>
+  <h2>پوشش داده</h2>
+  <div class="card">
+    <table id="cov"></table>
+    <ul class="notes">
+      <li>بیشترین تاریخچه حدود ۱۲ هفته است؛ روند بلندمدت‌تر در دسترس نیست.</li>
+      <li>هفته‌ی ۲۵ آبان در جدول سشن‌ها شکستگی دارد (وضعیت کاربر خالی).</li>
+      <li>رویداد <code>order · paid</code> از هفته‌ی ۲۵ آبان ثبت می‌شود و مبلغ پرداخت (<code>payable_price</code>) از هفته‌ی ۲ آذر؛ قبل از آن نشت درگاه قابل اندازه‌گیری نیست.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>داده‌ها از کوئری‌های مستقیم روی ClickHouse؛ اعداد گرد شده‌اند.</footer>
+</div>
+
+<script>
+/* ---------- data (add new metrics here) ---------- */
+const UPDATED = '۲۳ آذر ۱۴۰۵';
+
+/* A1 weekly: [week start ISO, Persian label, user-days reached payment, user-days purchased, sessions reached payment, sessions purchased] */
+const A1 = [
+  ['2026-09-28','۶ مهر', 346266,228337, 447906,257409],
+  ['2026-10-05','۱۳ مهر',316648,208264, 396463,230187],
+  ['2026-10-12','۲۰ مهر',338413,225276, 431286,251237],
+  ['2026-10-19','۲۷ مهر',354873,212156, 465533,237308],
+  ['2026-10-26','۴ آبان', 379860,237062, 511374,273333],
+  ['2026-11-02','۱۱ آبان',373549,228155, 492801,261885],
+  ['2026-11-09','۱۸ آبان',371096,240614, 488725,272276],
+  ['2026-11-16','۲۵ آبان',449936,290947, 595677,334593],
+  ['2026-11-23','۲ آذر',  519892,329480, 688983,378213],
+  ['2026-11-30','۹ آذر',  440427,279051, 565547,313231],
+  ['2026-12-07','۱۶ آذر', 481715,309938, 619024,348239],
+];
+const A1_END = '۲۲ آذر';
+const A1_MARKS = [{week:'2026-10-19', label:'افت ۲۷ مهر'}];
+
+/* A2 weekly (server_entity_action, entity_type = order, venture = jet).
+   [week ISO, label, orders created, orders paid, user-days created, user-days paid,
+    pre-order carts, pre-order carts paid, all carts, carts with >1 order, of those paid, payment-page user-days (from A1)] */
+const A2_RANGE = '۲ تا ۲۲ آذر (۳ هفته)';
+const A2 = [
+  ['2026-11-23','۲ آذر', 663457,545285, 390568,345078, 26585,19763, 659332,3409,2571, 519892],
+  ['2026-11-30','۹ آذر', 536209,437313, 330150,293863, 17594,12959, 526711,7317,5477, 440427],
+  ['2026-12-07','۱۶ آذر',607946,498330, 366153,327683, 19640,14700, 597426,8645,6800, 481715],
+];
+
+/* A1 by hour (Tehran) of first payment-page view per user-day, 25 Aban – 22 Azar 1405.
+   [hour, user-days, purchased within 24h, purchased same Tehran day after the view] */
+const HOURLY_RANGE = '۲۵ آبان تا ۲۲ آذر (۴ هفته)';
+const NIGHT = h => h >= 23 || h <= 6;
+const HOURLY = [
+  [0,21195,10386,10364],[1,11843,5585,5534],[2,6767,3168,3135],[3,3691,1774,1742],
+  [4,2422,1113,1095],[5,2322,1109,1094],[6,4187,2159,2147],[7,13806,8537,8488],
+  [8,52077,34960,34765],[9,84522,58545,57994],[10,131475,88394,87278],[11,151100,100706,98894],
+  [12,145053,98531,96404],[13,136647,91639,89017],[14,118817,79190,76549],[15,108833,71804,68953],
+  [16,121756,79381,75767],[17,151320,101834,97349],[18,161535,111511,106065],[19,156495,109134,103232],
+  [20,136722,94144,88008],[21,95457,63396,57791],[22,49802,30742,26887],[23,24098,12654,9516],
+];
+
+/* B: paid jet orders by payment_method_id, 2–22 Azar 1405 (server, toman).
+   [id, name, orders, avg toman, median toman] */
+const B_RANGE = '۲ تا ۲۲ آذر (۳ هفته)';
+const B_MISSING = 27656;
+const B = [
+  ['1','پرداخت اینترنتی', 828775, 502152, 307236],
+  ['6','اعتباری دیجی‌پی', 509832, 816584, 514267],
+  ['3','کیف پول دیجی‌پی',  73868, 520705, 292887],
+  ['10','اوانو',           30950,1369432, 602800],
+  ['23','وایب (بانک رفاه)', 4222,1196427, 667135],
+  ['25','روبیکا',           3483, 478093, 238585],
+  ['27','اعتباری بلو',      2138,1137441, 562500],
+  ['29','فیروزه',             52,1484974, 816238],
+];
+const B_MAIN = ['1','6','27'];  /* shown on the page up front (checked 23 Azar) */
+const B_HIDDEN = ['3','10','23','29'];  /* behind «مشاهده سایر روش‌ها» (checked 23 Azar); روبیکا was not on the page */
+/* DigiPay credit (id 6) per Tehran day from 2 Azar: [orders, of which < 500k toman] */
+const B_DAILY = [[17787,8138],[28382,13145],[26774,12686],[44878,23018],[31461,14582],[25463,13118],[23072,11160],
+  [21602,11178],[22105,11718],[23661,12339],[21937,11552],[27702,14708],[21375,10965],[18259,8923],
+  [21028,10080],[23126,11796],[24092,12691],[28288,14850],[23407,11741],[21355,7747],[14078,0]];
+const B_DAILY_START = 2;      /* 2 Azar */
+const B_RULE_DAY = 21;        /* minimum applied from 21 Azar */
+
+/* A5 decision time (seconds), 2–22 Azar 1405, one row per press of the pay button.
+   [group, n presses, no payment view in 30 min, p25, p50, p75, p90, median last-view→press, <15s, 15–30, 30–60, 1–2m, 2–5m, ≥5m, avg payment views] */
+const A5_RANGE = '۲ تا ۲۲ آذر (۳ هفته)';
+/* payment-page views 2–22 Azar: 10,176,496 logged, 7,477,484 left after dropping same user + same URL within 3 s of the previous view */
+const A5_DEDUP = 7477484 / 10176496;
+const A5 = [
+  ['همه',            1806672,51337, 66,108,203,568, 66, 38719,94523,255603,602895,446515,317080, 3.72],
+  ['کاربر قدیمی',    1305777,39080, 63,106,194,512, 69, 29545,70784,189498,444005,316594,216271, 3.23],
+  ['کاربر جدید',      165599, 3204, 74,121.5,262,639, 71, 2637,7046,20332,50253,46674,35453, 5.17],
+  ['پرداخت شد',      1480444,43499, 66,109,202,528, 70, 0,0,0,0,0,0, 0],
+  ['پرداخت نشد',      326228, 7838, 67,112,234,631, 52, 0,0,0,0,0,0, 0],
+  ['اینترنتی',        828323,20365, 63,108,210,558, 70, 0,0,0,0,0,0, 3.46],
+  ['اعتباری دیجی‌پی', 509802,17298, 63,106,185,502, 69, 0,0,0,0,0,0, 3.34],
+  ['کیف پول',          73862, 3831, 73,116,223,577, 71, 0,0,0,0,0,0, 0],
+];
+
+/* A3: paid amount per complete week (rial) from order · paid payable_price */
+const A3_WEEK_PAID = [['۹ آذر', 2789617292670], ['۱۶ آذر', 3001744406667]];
+
+/* B7/B11/A4 from Dim.payments (jet-sql-server), payment_date 2–22 Azar 1405, user_paid, user-selectable methods.
+   [id, attempts, accepted, failed, incomplete, orders (by first method), orders paid, orders with >1 attempt, orders that switched method, first attempt not accepted, of those paid later] */
+const B7_RANGE = '۲ تا ۲۲ آذر (۳ هفته)';
+const B7 = [
+  ['1', 1296318,909859,72879,313580, 1116211,926910,152042,42555,309456,120155],
+  ['6',  817089,583626,128264,105199, 687955,570669,86473,28094,179491,62205],
+  ['3',  122508,82690,4495,35323, 94324,78648,14827,6452,26855,11179],
+  ['10',  37187,35589,279,1319, 34128,33176,2531,2409,1239,287],
+  ['23',  15390,4805,315,10270, 10150,4944,2791,1175,6467,1261],
+  ['25',   8334,3562,583,4189, 6511,3598,1174,71,3512,599],
+  ['29',   2989,59,1,2929, 1710,343,578,535,1664,297],
+  ['27',   2909,2173,1,735, 2464,2121,307,163,569,226],
+];
+const B7_ALL = [2302724,1622363,206817,473544, 1953453,1620409,260723,81454,529253,196209];
+/* switches: [first method, final method, orders, of which paid] */
+const B11_TR = [['1','6',29099,24245],['6','1',15966,10585],['1','3',8263,6621],['6','6',7295,5253],['3','1',3672,2927],['6','3',2887,1523],['1','10',1676,1670],['3','6',1616,1153]];
+
+/* C13: 2–22 Azar 1405. Paid jet orders from Fact.orders (is_gross = 1), rial.
+   [orders, with voucher, voucher sum, with coupon, coupon sum, with kalabarg, kalabarg credit sum, with any of the three, GMV] */
+const C13_RANGE = '۲ تا ۲۲ آذر (۳ هفته)';
+const C13_PAID = [1499913, 423824,781142043410, 160972,40415138741, 46701,329138771299, 560229, 11192683380579];
+/* unpaid jet orders (is_gross = 0): [orders, voucher, coupon, kalabarg, any] */
+const C13_UNPAID = [295995, 47609, 34469, 2360, 77209];
+/* Dim.payments, accepted user_paid, whole platform: [orders with any accepted payment, super coin orders, super coin avg rial, gift card orders] */
+const C13_PAY = [1656958, 122329, 426676, 2392 + 10];
+
+/* status: done | check | queue | gap | drop */
+const METRICS = [
+  {g:'الف) متریک‌های اصلی', items:[
+    ['الف۱','کانورژن مرحله‌ی پرداخت','بازدید صفحه‌ی پرداخت ← خرید','done'],
+    ['الف۱+','الف۱ به تفکیک ساعت روز','آیا پیش‌سفارش شبانه ریزش را توضیح می‌دهد؟','done'],
+    ['الف۲','نشت بعد از زدن دکمه‌ی پرداخت','سفارش ساخته‌شده‌ای که پرداخت نشد · server_entity_action · ۳ هفته','done'],
+    ['الف۳','درآمد در معرض ریزش','سقف ارزش و حساسیت هر واحد درصد · از الف۱، الف۲ و ب۸ بدون کوئری جدید','done'],
+    ['الف۴','تلاش دوباره','۱۳٪ سفارش‌ها بیش از یک تلاش پرداخت دارند · از Dim.payments','done'],
+    ['الف۵','زمان تصمیم‌گیری','از اولین بازدید صفحه‌ی پرداخت تا زدن دکمه · ۳ هفته','done'],
+  ]},
+  {g:'ب) تعدد روش‌های پرداخت', items:[
+    ['ب۶','سهم هر روش پرداخت','سهم از سفارش‌ها و مبلغ · «ماندن روی پیش‌فرض» ترک نمی‌شود','done'],
+    ['ب۷','نرخ موفقیت هر روش','موفق، ردشده، رهاشده در درگاه · از Dim.payments (کل پلتفرم)','done'],
+    ['ب۸','ارزش سبد در هر روش','میانه‌ی سبد اعتباری دیجی‌پی حدود ۱٫۷ برابر آنلاین','done'],
+    ['ب۹','حداقل ۵۰۰ هزار برای اعتباری','از ۲۱ آذر؛ قبلش نیمی از سفارش‌های اعتباری زیر ۵۰۰ هزار بود · اثر بعد از یک هفته دوباره','done'],
+    ['ب۱۰','روش‌های پنهان','کیف پول دیجی‌پی، اوانو، وایب و فیروزه · ۷٫۵٪ سفارش‌ها','done'],
+    ['ب۱۱','عوض کردن روش','بین تلاش‌ها اندازه‌گیری شد · عوض کردن روی صفحه قبل از دکمه هنوز ترک نمی‌شود','done'],
+  ]},
+  {g:'ج) بقیه‌ی صفحه', items:[
+    ['ج۱۲','برگشت از صفحه','بیشتر به سبد و پروژه‌ی آدرس مربوط است تا روش پرداخت','drop'],
+    ['ج۱۳','کدها و کوین','میزان استفاده از سفارش‌ها و پرداخت‌ها؛ کلیک روی آن‌ها ترک نمی‌شود','done'],
+  ]},
+  {g:'د) کیفیت دیتا', items:[
+    ['د۱۴','thank-you بیشتر از پرداخت','الف۱ و الف۲ به صفحه‌ی تشکر تکیه ندارند؛ دیگر لازم نیست','drop'],
+  ]},
+];
+
+const COVERAGE = [
+  ['purchase_qcommerce','خریدها','۳۰ شهریور','حدود ۱۲ هفته'],
+  ['page_view_qcommerce','بازدید صفحه‌ها','۱ مهر','حدود ۱۲ هفته'],
+  ['jet_fact_sessions_full','سشن‌ها','۲۵ مهر','حدود ۸ هفته'],
+  ['server_entity_action_qcommerce','ثبت و پرداخت سفارش','۲۵ مهر','حدود ۸ هفته'],
+  ['view_qcommerce','نمایش‌ها','۲۵ مهر','حدود ۸ هفته'],
+  ['element_clicked_qcommerce','کلیک‌ها (المان‌های صفحه‌ی پرداخت ثبت نمی‌شوند)','۲۴ آبان','حدود ۴ هفته'],
+  ['Dim.payments (jet-sql-server)','تلاش‌های پرداخت، همه‌ی روش‌ها و وضعیت‌ها','—','به‌روزرسانی روزانه؛ اینجا ۳ هفته'],
+];
+
+/* ---------- helpers ---------- */
+const fa = (n, d=0) => Number(n).toLocaleString('fa-IR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct = (n, d=1) => fa(n, d) + '٪';
+const kfa = n => n >= 1000 ? fa(Math.round(n/1000)) + ' هزار' : fa(n);
+const el = (tag, cls, text) => { const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; };
+const SVGNS = 'http://www.w3.org/2000/svg';
+const sv = (tag, attrs) => { const e=document.createElementNS(SVGNS,tag); for(const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+
+/* ---------- A1 derived ---------- */
+const rows = A1.map(r => ({iso:r[0], lab:r[1], ud:r[2], udp:r[3], ps:r[4], psp:r[5],
+  u: r[3]/r[2]*100, s: r[5]/r[4]*100, lost: r[2]-r[3]}));
+const sum = k => rows.reduce((a,r)=>a+r[k],0);
+const uAvg = sum('udp')/sum('ud')*100, sAvg = sum('psp')/sum('ps')*100;
+const last = rows[rows.length-1];
+const uMin = Math.min(...rows.map(r=>r.u)), uMax = Math.max(...rows.map(r=>r.u));
+
+document.getElementById('updated').textContent = UPDATED;
+document.getElementById('a1range').textContent = rows[0].lab + ' تا ' + A1_END;
+document.getElementById('a1hero').textContent = pct(100-uAvg, 0);
+
+const tiles = [
+  ['کانورژن کاربر-روز', pct(uAvg), 'هفته‌ی آخر ' + pct(last.u)],
+  ['کانورژن سشن', pct(sAvg), 'هفته‌ی آخر ' + pct(last.s)],
+  ['کاربر بدون خرید، هفته‌ی آخر', kfa(last.lost), 'حدود ' + kfa(last.lost/7) + ' در روز'],
+  ['بازه‌ی ۱۱ هفته (کاربر-روز)', pct(uMin,0) + ' تا ' + pct(uMax,0), 'ریزش موقتی نیست'],
+];
+const tbox = document.getElementById('a1tiles');
+tiles.forEach(t => { const d=el('div','tile'); d.append(el('div','l',t[0]), el('div','v',t[1]), el('div','d',t[2])); tbox.append(d); });
+
+/* findings */
+const F = [
+  'حدود ' + pct(100-uAvg,0) + ' کسانی که به صفحه‌ی پرداخت می‌رسند همان روز خرید نمی‌کنند؛ هفته‌ی آخر حدود ' + kfa(last.lost) + ' کاربر.',
+  'این عدد در ۱۱ هفته بین ' + pct(uMin) + ' و ' + pct(uMax) + ' مانده؛ مشکل ثابت است، نه موقتی.',
+  'افت حدود ۶ واحدی هفته‌ی ۲۷ مهر از سمت درگاه بود: همان روز رها کردن درگاه اینترنتی از ۲۳٫۶٪ به ۲۷٫۹٪ رسید (جزئیات در الف۱).',
+  '__HR__',
+  '__A2__',
+  '__A3__',
+  '__A5__',
+  '__B__',
+  '__B7__',
+  '__C13__',
+];
+const fbox = document.getElementById('findings');
+F.forEach(t => fbox.append(el('li',null,t)));
+
+/* table */
+(() => {
+  const t = document.getElementById('a1table');
+  const h = t.insertRow(); ['هفته از','کاربر-روز به پرداخت','خرید کرد','کانورژن کاربر-روز','سشن به پرداخت','کانورژن سشن'].forEach(x=>h.append(el('th',null,x)));
+  rows.forEach(r => { const tr=t.insertRow(); [r.lab, fa(r.ud), fa(r.udp), pct(r.u), fa(r.ps), pct(r.s)].forEach((x,i)=>tr.append(el('td', i? 'n':null, x))); });
+})();
+
+/* ---------- A1 chart ---------- */
+function drawA1(){
+  const box = document.getElementById('a1chart');
+  box.textContent = '';
+  const W = Math.max(320, box.clientWidth), H = 300;
+  const m = {t:16, r:112, b:30, l:40};
+  const y0 = 45, y1 = 70;
+  const X = i => m.l + i*(W-m.l-m.r)/(rows.length-1);
+  const Y = v => m.t + (y1-v)/(y1-y0)*(H-m.t-m.b);
+  const svg = sv('svg',{viewBox:`0 0 ${W} ${H}`, width:W, height:H});
+  for(let v=y0; v<=y1; v+=5){
+    svg.append(sv('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke: v===y0?'var(--axis)':'var(--grid)','stroke-width':1}));
+    const t = sv('text',{x:m.l-8,y:Y(v)+4,'text-anchor':'end'}); t.textContent = fa(v)+'٪'; svg.append(t);
+  }
+  const step = W < 560 ? 2 : 1;
+  rows.forEach((r,i)=>{ if(i%step) return; const t=sv('text',{x:X(i),y:H-8,'text-anchor':'middle'}); t.textContent=r.lab; svg.append(t); });
+  A1_MARKS.forEach(mk=>{
+    const i = rows.findIndex(r=>r.iso===mk.week); if(i<0) return;
+    svg.append(sv('line',{x1:X(i),x2:X(i),y1:m.t,y2:H-m.b,stroke:'var(--ink3)','stroke-width':1.5,'stroke-dasharray':'6 4'}));
+    const t=sv('text',{x:X(i)+6,y:m.t+10,'text-anchor':'end',direction:'rtl'}); t.textContent=mk.label; svg.append(t);
+  });
+  const series = [{k:'u',c:'var(--s1)',n:'کاربر-روز'},{k:'s',c:'var(--s2)',n:'سشن'}];
+  series.forEach(s=>{
+    const d = rows.map((r,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(r[s.k]).toFixed(1)).join(' ');
+    svg.append(sv('path',{d,fill:'none',stroke:s.c,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'}));
+    const li = rows.length-1;
+    svg.append(sv('circle',{cx:X(li),cy:Y(rows[li][s.k]),r:4.5,fill:s.c,stroke:'var(--surface)','stroke-width':2}));
+    const t = sv('text',{x:X(li)+10,y:Y(rows[li][s.k])+4,'text-anchor':'end',direction:'rtl',class:'end'});
+    t.textContent = s.n + ' ' + pct(rows[li][s.k]); svg.append(t);
+  });
+  /* hover layer */
+  const cross = sv('line',{y1:m.t,y2:H-m.b,stroke:'var(--axis)','stroke-width':1,opacity:0});
+  const dots = series.map(s=>{ const c=sv('circle',{r:4.5,fill:s.c,stroke:'var(--surface)','stroke-width':2,opacity:0}); return c; });
+  svg.append(cross, ...dots);
+  const hit = sv('rect',{x:m.l-10,y:m.t,width:W-m.l-m.r+20,height:H-m.t-m.b,fill:'transparent',tabindex:0});
+  svg.append(hit);
+  box.append(svg);
+  const tip = el('div','tip'); box.append(tip);
+  let cur = -1;
+  const show = i => {
+    if(i===cur) return; cur=i; const r=rows[i];
+    cross.setAttribute('x1',X(i)); cross.setAttribute('x2',X(i)); cross.setAttribute('opacity',1);
+    series.forEach((s,j)=>{ dots[j].setAttribute('cx',X(i)); dots[j].setAttribute('cy',Y(r[s.k])); dots[j].setAttribute('opacity',1); });
+    tip.textContent='';
+    tip.append(el('div','h','هفته از ' + r.lab));
+    [[series[0], r.u, fa(r.udp)+' از '+fa(r.ud)+' کاربر-روز'],[series[1], r.s, fa(r.psp)+' از '+fa(r.ps)+' سشن']].forEach(([s,v,sub])=>{
+      const row=el('div','r'); const k=el('span','k'); const i2=el('i'); i2.style.background=s.c; k.append(i2, document.createTextNode(s.n));
+      row.append(k, el('b',null,pct(v))); tip.append(row, el('div','sub',sub));
+    });
+    const bw = box.clientWidth, scale = bw / W;
+    let left = X(i)*scale + 14; if(left + 210 > bw) left = X(i)*scale - 214;
+    tip.style.left = Math.max(0,left)+'px'; tip.style.top = '8px'; tip.style.opacity = 1;
+  };
+  const hide = () => { cur=-1; cross.setAttribute('opacity',0); dots.forEach(d=>d.setAttribute('opacity',0)); tip.style.opacity=0; };
+  hit.addEventListener('pointermove', e => {
+    const rect = svg.getBoundingClientRect(); const x = (e.clientX-rect.left) * W / rect.width;
+    let i = Math.round((x-m.l)/((W-m.l-m.r)/(rows.length-1))); show(Math.max(0,Math.min(rows.length-1,i)));
+  });
+  hit.addEventListener('pointerleave', hide);
+  hit.addEventListener('focus', ()=>show(rows.length-1));
+  hit.addEventListener('blur', hide);
+  hit.addEventListener('keydown', e => {
+    if(e.key==='ArrowLeft') show(Math.max(0,(cur<0?rows.length:cur)-1));
+    if(e.key==='ArrowRight') show(Math.min(rows.length-1,(cur<0?-1:cur)+1));
+  });
+}
+drawA1();
+let rz; addEventListener('resize', ()=>{ clearTimeout(rz); rz=setTimeout(drawA1, 120); });
+
+/* ---------- A1 by hour ---------- */
+const hr = HOURLY.map(([h,n,c,sd]) => ({h, n, c, sd, v: c/n*100, night: NIGHT(h)}));
+const hsum = (f, k) => hr.filter(f).reduce((a,r)=>a+r[k],0);
+const ALLf = () => true, DAYf = r => !r.night, NGTf = r => r.night;
+const hAll = hsum(ALLf,'c')/hsum(ALLf,'n')*100;
+const hDay = hsum(DAYf,'c')/hsum(DAYf,'n')*100;
+const hNgt = hsum(NGTf,'c')/hsum(NGTf,'n')*100;
+const ngtShareVisitors = hsum(NGTf,'n')/hsum(ALLf,'n')*100;
+const ngtShareLost = (hsum(NGTf,'n')-hsum(NGTf,'c'))/(hsum(ALLf,'n')-hsum(ALLf,'c'))*100;
+document.getElementById('hrRange').textContent = HOURLY_RANGE;
+document.getElementById('hrSame').textContent = pct(hsum(ALLf,'sd')/hsum(ALLf,'n')*100);
+[
+  ['روز (۷ تا ۲۲)', pct(hDay), 'ریزش ' + pct(100-hDay,0)],
+  ['شب (۲۳ تا ۶)', pct(hNgt), 'ریزش ' + pct(100-hNgt,0)],
+  ['سهم شب از بازدیدکنندگان', pct(ngtShareVisitors,0), 'از همه‌ی کاربر-روزها'],
+  ['سهم شب از ریزش', pct(ngtShareLost,0), 'بقیه در ساعت‌های عادی روز'],
+].forEach(t => { const d=el('div','tile'); d.append(el('div','l',t[0]), el('div','v',t[1]), el('div','d',t[2])); document.getElementById('hrTiles').append(d); });
+{
+  const li = [...document.querySelectorAll('#findings li')].find(x => x.textContent === '__HR__');
+  li.textContent = 'پیش‌سفارش شبانه ریزش را توضیح نمی‌دهد: شب‌ها فقط ' + pct(ngtShareVisitors,0) + ' بازدیدکنندگان و ' + pct(ngtShareLost,0) + ' ریزش است. در ساعت‌های عادی روز هم حدود ' + pct(100-hDay,0) + ' تا ۲۴ ساعت بعد خرید نمی‌کنند.';
+}
+(() => {
+  const t = document.getElementById('hrTable');
+  const h = t.insertRow(); ['ساعت','کاربر-روز به پرداخت','خرید تا ۲۴ ساعت','کانورژن'].forEach(x=>h.append(el('th',null,x)));
+  hr.forEach(r => { const tr=t.insertRow(); [fa(r.h)+':۰۰' + (r.night?' (شب)':''), fa(r.n), fa(r.c), pct(r.v)].forEach((x,i)=>tr.append(el('td', i?'n':null, x))); });
+})();
+function drawHours(){
+  const box = document.getElementById('hrChart');
+  box.textContent = '';
+  const W = Math.max(320, box.clientWidth), H = 260;
+  const m = {t:22, r:12, b:28, l:40};
+  const yMax = 80;
+  const band = (W-m.l-m.r)/hr.length;
+  const bw = Math.min(24, band*0.66);
+  const X = i => m.l + band*i + band/2;
+  const Y = v => m.t + (yMax-v)/yMax*(H-m.t-m.b);
+  const svg = sv('svg',{viewBox:`0 0 ${W} ${H}`, width:W, height:H});
+  for(let v=0; v<=yMax; v+=20){
+    svg.append(sv('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke: v===0?'var(--axis)':'var(--grid)','stroke-width':1}));
+    const t = sv('text',{x:m.l-8,y:Y(v)+4,'text-anchor':'end'}); t.textContent = fa(v)+'٪'; svg.append(t);
+  }
+  /* average reference line (day hours) */
+  svg.append(sv('line',{x1:m.l,x2:W-m.r,y1:Y(hDay),y2:Y(hDay),stroke:'var(--ink3)','stroke-width':1.5,'stroke-dasharray':'6 4'}));
+  const rl = sv('text',{x:W-m.r,y:Y(hDay)-6,'text-anchor':'start',direction:'rtl'}); rl.textContent='میانگین روز ' + pct(hDay); svg.append(rl);
+  const bars = hr.map((r,i) => {
+    const x = X(i)-bw/2, y = Y(r.v), h = Y(0)-y, rr = Math.min(4, h);
+    const d = `M${x},${Y(0)} V${y+rr} Q${x},${y} ${x+rr},${y} H${x+bw-rr} Q${x+bw},${y} ${x+bw},${y+rr} V${Y(0)} Z`;
+    const b = sv('path',{d, fill:'var(--s1)', 'fill-opacity': r.night ? .38 : 1, class:'bar-c'});
+    svg.append(b);
+    if(i % (W < 560 ? 3 : 1) === 0){ const t=sv('text',{x:X(i),y:H-8,'text-anchor':'middle'}); t.textContent=fa(r.h); svg.append(t); }
+    return b;
+  });
+  const nl = sv('text',{x:X(3),y:m.t-8,'text-anchor':'middle',direction:'rtl'}); nl.textContent='شب'; svg.append(nl);
+  const hits = hr.map((r,i) => { const h = sv('rect',{x:X(i)-band/2,y:m.t,width:band,height:H-m.t-m.b,fill:'transparent',tabindex:0}); svg.append(h); return h; });
+  box.append(svg);
+  const tip = el('div','tip'); box.append(tip);
+  const show = i => {
+    const r = hr[i];
+    bars.forEach((b,j)=>b.classList.toggle('dim', j!==i));
+    tip.textContent='';
+    tip.append(el('div','h','ساعت ' + fa(r.h) + ':۰۰' + (r.night ? ' · شب' : '')));
+    const row=el('div','r'); const k=el('span','k'); const ki=el('i'); ki.style.background='var(--s1)'; k.append(ki, document.createTextNode('کانورژن تا ۲۴ ساعت'));
+    row.append(k, el('b',null,pct(r.v))); tip.append(row, el('div','sub', fa(r.c)+' از '+fa(r.n)+' کاربر-روز'));
+    const bwid = box.clientWidth, sc = bwid / W;
+    let left = X(i)*sc + 14; if(left + 210 > bwid) left = X(i)*sc - 214;
+    tip.style.left = Math.max(0,left)+'px'; tip.style.top='8px'; tip.style.opacity=1;
+  };
+  const hide = () => { bars.forEach(b=>b.classList.remove('dim')); tip.style.opacity=0; };
+  hits.forEach((h,i) => { h.addEventListener('pointerenter', ()=>show(i)); h.addEventListener('focus', ()=>show(i)); h.addEventListener('blur', hide); });
+  svg.addEventListener('pointerleave', hide);
+}
+drawHours();
+addEventListener('resize', ()=>{ clearTimeout(window.__rzh); window.__rzh=setTimeout(drawHours, 120); });
+
+/* ---------- A2 ---------- */
+{
+  const a = A2.map(r => ({lab:r[1], o:r[2], op:r[3], ud:r[4], udp:r[5], pre:r[6], prep:r[7], sh:r[8], rt:r[9], rtp:r[10], pv:r[11]}));
+  const S = k => a.reduce((x,r)=>x+r[k],0);
+  const orderPaid = S('op')/S('o')*100;
+  const udPaid = S('udp')/S('ud')*100;
+  const prePaid = S('prep')/S('pre')*100;
+  const normPaid = (S('op')-S('prep'))/(S('sh')-S('pre'))*100;
+  const unpaidWeek = (S('o')-S('op'))/a.length;
+  const pressed = S('ud')/S('pv')*100, paidOfPv = S('udp')/S('pv')*100;
+  const dropBefore = 100-pressed, dropAfter = pressed-paidOfPv;
+  const shareBefore = dropBefore/(dropBefore+dropAfter)*100;
+  document.getElementById('a2range').textContent = A2_RANGE;
+  document.getElementById('a2retry').textContent = pct(S('rt')/S('sh')*100);
+  document.getElementById('a2end').textContent = pct(paidOfPv,0);
+  [
+    ['سفارش‌های پرداخت‌نشده', pct(100-orderPaid), 'حدود ' + kfa(unpaidWeek) + ' سفارش در هفته'],
+    ['کاربرانی که دکمه را زدند ولی نخریدند', pct(100-udPaid), 'کاربر-روز، بدون هیچ پرداخت موفق'],
+    ['پرداخت پیش‌سفارش', pct(prePaid), 'در برابر ' + pct(normPaid) + ' سفارش عادی'],
+    ['سهم ریزش قبل از دکمه‌ی پرداخت', pct(shareBefore,0), 'بقیه بعد از زدن دکمه'],
+  ].forEach(t => { const d=el('div','tile'); d.append(el('div','l',t[0]), el('div','v',t[1]), el('div','d',t[2])); document.getElementById('a2tiles').append(d); });
+
+  const steps = [
+    ['رسیدن به صفحه‌ی پرداخت', 'بازدید صفحه', 100, S('pv')],
+    ['زدن دکمه‌ی پرداخت', 'ساخت سفارش', pressed, S('ud')],
+    ['پرداخت موفق', 'پرداخت سفارش', paidOfPv, S('udp')],
+  ];
+  const fb = document.getElementById('a2funnel');
+  steps.forEach((st,i) => {
+    if(i){ fb.append(el('div','fdrop', '↓ ریزش ' + pct(steps[i-1][2]-st[2]) + (i===1 ? ' — روی خود صفحه' : ' — بعد از زدن دکمه'))); }
+    const row = el('div','frow'); const l = el('div','fl', st[0]); l.append(el('small',null, kfa(st[3]/a.length) + ' کاربر-روز در هفته'));
+    const tr = el('div','ftrack'); const b = el('div','fbar'); b.style.width = (st[2]*0.82)+'%';
+    tr.append(b, el('span','fval', pct(st[2],0))); row.append(l, tr); fb.append(row);
+  });
+
+  const t = document.getElementById('a2table');
+  const h = t.insertRow(); ['هفته از','سفارش ساخته‌شده','پرداخت‌شده','نرخ پرداخت سفارش','کاربر-روز با سفارش','نرخ پرداخت کاربر-روز'].forEach(x=>h.append(el('th',null,x)));
+  a.forEach(r => { const tr=t.insertRow(); [r.lab, fa(r.o), fa(r.op), pct(r.op/r.o*100), fa(r.ud), pct(r.udp/r.ud*100)].forEach((x,i)=>tr.append(el('td', i?'n':null, x))); });
+
+  const li = [...document.querySelectorAll('#findings li')].find(x => x.textContent === '__A2__');
+  li.textContent = 'حدود ' + pct(shareBefore,0) + ' ریزش روی خود صفحه‌ی پرداخت است (کاربر دکمه‌ی پرداخت را نمی‌زند)، نه در درگاه. از کسانی که دکمه را می‌زنند ' + pct(udPaid,0) + ' موفق می‌شوند.';
+}
+
+/* ---------- A3 ---------- */
+{
+  const bn = t => fa(t/1e9, 1) + ' میلیارد';
+  const nW = A2.length;
+  const pv = A2.reduce((a,r)=>a+r[11],0)/nW, ud = A2.reduce((a,r)=>a+r[4],0)/nW, udp = A2.reduce((a,r)=>a+r[5],0)/nW;
+  const paidOrders = A2.reduce((a,r)=>a+r[3],0)/nW;
+  const aov = B.reduce((a,r)=>a+r[2]*r[3],0) / B.reduce((a,r)=>a+r[2],0);
+  const onPage = (pv-ud)*aov, afterBtn = (ud-udp)*aov;
+  const perPp = pv/100*aov;
+  const lastWeek = A3_WEEK_PAID[A3_WEEK_PAID.length-1];
+  document.getElementById('a3range').textContent = A2_RANGE;
+  document.getElementById('a3aov').textContent = fa(Math.round(aov/1000)) + ' هزار تومان';
+  document.getElementById('a3opd').textContent = fa(paidOrders/udp, 1);
+  [
+    ['هر ۱ واحد درصد کانورژن بیشتر', bn(perPp), 'تومان در هفته؛ حدود ' + bn(perPp*30/7) + ' در ماه'],
+    ['سقف ارزش در معرض ریزش', bn(onPage+afterBtn), 'تومان در هفته'],
+    ['روی خود صفحه (قبل از دکمه)', bn(onPage), pct(onPage/(onPage+afterBtn)*100,0) + ' سقف'],
+    ['مبلغ پرداختی هفته‌ی ' + lastWeek[0], bn(lastWeek[1]/10), 'تومان؛ برای مقایسه'],
+  ].forEach(t => { const d=el('div','tile'); d.append(el('div','l',t[0]), el('div','v',t[1]), el('div','d',t[2])); document.getElementById('a3tiles').append(d); });
+
+  const box = document.getElementById('a3stage');
+  const mx = onPage + afterBtn;
+  [['کل', mx, fa(Math.round((pv-udp)/1000)) + ' هزار کاربر-روز در هفته'],
+   ['روی خود صفحه', onPage, 'دکمه‌ی پرداخت را نزدند · ' + fa(Math.round((pv-ud)/1000)) + ' هزار'],
+   ['بعد از زدن دکمه', afterBtn, 'پرداخت موفق نشد · ' + fa(Math.round((ud-udp)/1000)) + ' هزار']].forEach(([n,v,sub]) => {
+    const row = el('div','frow'); const l = el('div','fl', n); l.append(el('small',null, sub));
+    const tr = el('div','ftrack'); const b = el('div','fbar'); b.style.width = (v/mx*70)+'%';
+    tr.append(b, el('span','fval', bn(v))); row.append(l, tr); box.append(row);
+  });
+
+  const t = document.getElementById('a3sens');
+  const h = t.insertRow(); ['بهبود','خرید بیشتر در هفته (کاربر-روز)','تومان در هفته','تومان در ماه'].forEach(x=>h.append(el('th',null,x)));
+  [[1,'+۱ واحد درصد'],[3,'+۳ واحد درصد'],[5,'+۵ واحد درصد']].forEach(([k,lab]) => {
+    const tr=t.insertRow(); [lab, fa(Math.round(pv/100*k)), bn(perPp*k), bn(perPp*k*30/7)].forEach((x,i)=>tr.append(el('td', i?'n':null, x)));
+  });
+  const rec = (pv-ud)*0.10;
+  const tr=t.insertRow(); ['۱۰٪ ریزش روی صفحه برگردد', fa(Math.round(rec)), bn(rec*aov), bn(rec*aov*30/7)].forEach((x,i)=>tr.append(el('td', i?'n':null, x)));
+
+  const li = [...document.querySelectorAll('#findings li')].find(x => x.textContent === '__A3__');
+  li.textContent = 'هر ۱ واحد درصد بهبود کانورژن صفحه‌ی پرداخت حدود ' + bn(perPp) + ' تومان در هفته (حدود ' + bn(perPp*30/7) + ' در ماه) خرید بیشتر است. سقف ارزش در معرض ریزش حدود ' + bn(onPage+afterBtn) + ' تومان در هفته است که ' + pct(onPage/(onPage+afterBtn)*100,0) + ' آن روی خود صفحه است.';
+}
+
+/* ---------- A5 ---------- */
+{
+  const dur = sec => { sec = Math.round(sec); const m = Math.floor(sec/60), s2 = sec%60; return m ? fa(m) + ':' + fa(s2).padStart(2,'۰') + ' دقیقه' : fa(s2) + ' ثانیه'; };
+  const by = g => A5.find(r=>r[0]===g);
+  const all = by('همه'), old = by('کاربر قدیمی'), nw = by('کاربر جدید');
+  const withPv = r => r[1]-r[2];
+  const ge5 = r => r[13]/withPv(r)*100;
+  document.getElementById('a5range').textContent = A5_RANGE;
+  document.getElementById('a5nopv').textContent = pct(all[2]/all[1]*100);
+  document.getElementById('a5on').textContent = dur(by('اینترنتی')[4]);
+  document.getElementById('a5cr').textContent = dur(by('اعتباری دیجی‌پی')[4]);
+  document.getElementById('a5views').textContent = fa(all[14],1) + ' بار (کاربر جدید ' + fa(nw[14],1) + '، قدیمی ' + fa(old[14],1) + ')';
+  document.getElementById('a5views2').textContent = fa(all[14]*A5_DEDUP,1) + ' بار (کاربر جدید ' + fa(nw[14]*A5_DEDUP,1) + '، قدیمی ' + fa(old[14]*A5_DEDUP,1) + ')';
+  [
+    ['میانه‌ی زمان تصمیم‌گیری', dur(all[4]), 'نیمی از کاربران بیشتر از این'],
+    ['یک‌چهارم کندترها بیشتر از', dur(all[5]), '۱۰٪ بیشتر از ' + dur(all[6])],
+    ['بیشتر از ۵ دقیقه', pct(ge5(all),0), 'کاربر جدید ' + pct(ge5(nw),0) + '، قدیمی ' + pct(ge5(old),0)],
+    ['میانه‌ی کاربر جدید', dur(nw[4]), 'کاربر قدیمی ' + dur(old[4])],
+  ].forEach(t => { const d=el('div','tile'); d.append(el('div','l',t[0]), el('div','v',t[1]), el('div','d',t[2])); document.getElementById('a5tiles').append(d); });
+
+  const labels = ['کمتر از ۱۵ ثانیه','۱۵ تا ۳۰ ثانیه','۳۰ تا ۶۰ ثانیه','۱ تا ۲ دقیقه','۲ تا ۵ دقیقه','۵ دقیقه و بیشتر'];
+  const tot = withPv(all), vals = all.slice(8,14), mx = Math.max(...vals);
+  const box = document.getElementById('a5dist');
+  vals.forEach((v,i) => {
+    const row = el('div','frow'); const l = el('div','fl', labels[i]); l.append(el('small',null, kfa(v) + ' بار'));
+    const tr = el('div','ftrack'); const b = el('div','fbar'); b.style.width = (v/mx*70)+'%';
+    tr.append(b, el('span','fval', pct(v/tot*100,0))); row.append(l, tr); box.append(row);
+  });
+
+  const t = document.getElementById('a5table');
+  const h = t.insertRow(); ['گروه','دفعات زدن دکمه','میانه','چارک سوم','۹۰٪','آخرین بازدید تا دکمه (میانه)'].forEach(x=>h.append(el('th',null,x)));
+  A5.forEach(r => { const tr=t.insertRow(); [r[0], fa(r[1]), dur(r[4]), dur(r[5]), dur(r[6]), dur(r[7])].forEach((x,i)=>tr.append(el('td', i?'n':null, x))); });
+
+  const li = [...document.querySelectorAll('#findings li')].find(x => x.textContent === '__A5__');
+  li.textContent = 'تصمیم‌گیری در صفحه‌ی پرداخت به‌طور میانه ' + dur(all[4]) + ' طول می‌کشد و ' + pct(ge5(all),0) + ' کاربران بیش از ۵ دقیقه در این مرحله می‌مانند؛ کاربر جدید کندتر است (' + dur(nw[4]) + ' در برابر ' + dur(old[4]) + ').';
+}
+
+/* ---------- B ---------- */
+function drawDaily(){
+  const box = document.getElementById('bDaily');
+  box.textContent = '';
+  const rows = B_DAILY.map(([n,lt],i) => ({day: B_DAILY_START+i, lt, ge: n-lt}));
+  const lab = d => fa(d) + ' آذر';
+  const W = Math.max(320, box.clientWidth), H = 260;
+  const m = {t:20, r:118, b:30, l:52};
+  const yMax = 25000;
+  const X = i => m.l + i*(W-m.l-m.r)/(rows.length-1);
+  const Y = v => m.t + (yMax-v)/yMax*(H-m.t-m.b);
+  const svg = sv('svg',{viewBox:`0 0 ${W} ${H}`, width:W, height:H});
+  for(let v=0; v<=yMax; v+=5000){
+    svg.append(sv('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke: v===0?'var(--axis)':'var(--grid)','stroke-width':1}));
+    const t = sv('text',{x:m.l-8,y:Y(v)+4,'text-anchor':'end'}); t.textContent = v ? fa(v/1000)+' هزار' : fa(0); svg.append(t);
+  }
+  const step = W < 560 ? 5 : 3;
+  rows.forEach((r,i)=>{ if(i%step) return; const t=sv('text',{x:X(i),y:H-8,'text-anchor':'middle'}); t.textContent=lab(r.day); svg.append(t); });
+  const ri = rows.findIndex(r=>r.day===B_RULE_DAY);
+  svg.append(sv('line',{x1:X(ri),x2:X(ri),y1:m.t,y2:H-m.b,stroke:'var(--ink3)','stroke-width':1.5,'stroke-dasharray':'6 4'}));
+  const ml = sv('text',{x:X(ri)-6,y:m.t-6,'text-anchor':'start',direction:'rtl'}); ml.textContent='حداقل ۵۰۰ هزار · ' + lab(B_RULE_DAY); svg.append(ml);
+  const series = [{k:'ge',c:'var(--s1)',n:'۵۰۰ هزار و بیشتر'},{k:'lt',c:'var(--s2)',n:'زیر ۵۰۰ هزار'}];
+  series.forEach(s=>{
+    const d = rows.map((r,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(r[s.k]).toFixed(1)).join(' ');
+    svg.append(sv('path',{d,fill:'none',stroke:s.c,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'}));
+    const li = rows.length-1;
+    svg.append(sv('circle',{cx:X(li),cy:Y(rows[li][s.k]),r:4.5,fill:s.c,stroke:'var(--surface)','stroke-width':2}));
+    const t = sv('text',{x:X(li)+10,y:Y(rows[li][s.k])+4,'text-anchor':'end',direction:'rtl',class:'end'});
+    t.textContent = s.n + ' ' + fa(rows[li][s.k]); svg.append(t);
+  });
+  const cross = sv('line',{y1:m.t,y2:H-m.b,stroke:'var(--axis)','stroke-width':1,opacity:0});
+  const dots = series.map(s=>sv('circle',{r:4.5,fill:s.c,stroke:'var(--surface)','stroke-width':2,opacity:0}));
+  svg.append(cross, ...dots);
+  const hit = sv('rect',{x:m.l-10,y:m.t,width:W-m.l-m.r+20,height:H-m.t-m.b,fill:'transparent',tabindex:0});
+  svg.append(hit); box.append(svg);
+  const tip = el('div','tip'); box.append(tip);
+  let cur=-1;
+  const show = i => {
+    if(i===cur) return; cur=i; const r=rows[i];
+    cross.setAttribute('x1',X(i)); cross.setAttribute('x2',X(i)); cross.setAttribute('opacity',1);
+    series.forEach((s,j)=>{ dots[j].setAttribute('cx',X(i)); dots[j].setAttribute('cy',Y(r[s.k])); dots[j].setAttribute('opacity',1); });
+    tip.textContent=''; tip.append(el('div','h', lab(r.day) + ' · ' + fa(r.lt+r.ge) + ' سفارش'));
+    series.forEach(s=>{ const row=el('div','r'); const k=el('span','k'); const ki=el('i'); ki.style.background=s.c; k.append(ki, document.createTextNode(s.n)); row.append(k, el('b',null,fa(r[s.k]))); tip.append(row); });
+    const bw = box.clientWidth, sc = bw / W;
+    let left = X(i)*sc + 14; if(left + 210 > bw) left = X(i)*sc - 214;
+    tip.style.left = Math.max(0,left)+'px'; tip.style.top='8px'; tip.style.opacity=1;
+  };
+  const hide = () => { cur=-1; cross.setAttribute('opacity',0); dots.forEach(d=>d.setAttribute('opacity',0)); tip.style.opacity=0; };
+  hit.addEventListener('pointermove', e => { const rect=svg.getBoundingClientRect(); const x=(e.clientX-rect.left)*W/rect.width; show(Math.max(0,Math.min(rows.length-1,Math.round((x-m.l)/((W-m.l-m.r)/(rows.length-1)))))); });
+  hit.addEventListener('pointerleave', hide);
+  hit.addEventListener('focus', ()=>show(rows.length-1)); hit.addEventListener('blur', hide);
+  hit.addEventListener('keydown', e => { if(e.key==='ArrowLeft') show(Math.max(0,(cur<0?rows.length:cur)-1)); if(e.key==='ArrowRight') show(Math.min(rows.length-1,(cur<0?-1:cur)+1)); });
+}
+{
+  const tot = B.reduce((a,r)=>a+r[2],0);
+  const amt = B.reduce((a,r)=>a+r[2]*r[3],0);
+  const by = id => B.find(r=>r[0]===id);
+  const cr = by('6'), on = by('1');
+  const tail = B.filter(r=>B_HIDDEN.includes(r[0])).reduce((a,r)=>a+r[2],0);
+  document.getElementById('bRange').textContent = B_RANGE;
+  document.getElementById('bMissing').textContent = fa(B_MISSING);
+  document.getElementById('bTail').textContent = pct(tail/tot*100);
+  document.getElementById('bTailW').textContent = kfa(tail/3);
+  document.getElementById('bWallet').textContent = pct(by('3')[2]/tot*100);
+  document.getElementById('bBlu').textContent = pct(by('27')[2]/tot*100,2);
+  document.getElementById('bRub').textContent = pct(by('25')[2]/tot*100,2);
+  document.getElementById('bRatio').textContent = fa(cr[4]/on[4],1);
+  [
+    ['سهم اعتباری دیجی‌پی از سفارش‌ها', pct(cr[2]/tot*100), 'آنلاین ' + pct(on[2]/tot*100)],
+    ['سهم اعتباری دیجی‌پی از مبلغ پرداختی', pct(cr[2]*cr[3]/amt*100), 'آنلاین ' + pct(on[2]*on[3]/amt*100)],
+    ['میانه‌ی سبد اعتباری دیجی‌پی', kfa(cr[4]) + ' تومان', 'آنلاین ' + kfa(on[4]) + ' تومان'],
+    ['اعتباری زیر ۵۰۰ هزار تا ۲۰ آذر', '', ''],
+  ].forEach((t,i) => { const d=el('div','tile'); d.append(el('div','l',t[0]), el('div','v',t[1]), el('div','d',t[2])); if(i===3) d.id='bPreTile'; document.getElementById('bTiles').append(d); });
+
+  /* share bars */
+  const sb = document.getElementById('bShare');
+  const maxShare = B[0][2]/tot*100;
+  B.forEach(r => {
+    const sh = r[2]/tot*100;
+    const row = el('div','frow'); const l = el('div','fl', r[1]); l.append(el('small',null, fa(r[2]) + ' سفارش' + (B_HIDDEN.includes(r[0]) ? ' · پشت «سایر روش‌ها»' : '')));
+    const tr = el('div','ftrack'); const b = el('div','fbar'); b.style.width = Math.max(.3, sh/maxShare*82)+'%';
+    tr.append(b, el('span','fval', sh < .01 ? 'کمتر از ' + pct(.01,2) : sh < 1 ? pct(sh,2) : pct(sh))); row.append(l, tr); sb.append(row);
+  });
+
+  const t = document.getElementById('bTable');
+  const h = t.insertRow(); ['روش','شناسه','سفارش','سهم سفارش','سهم مبلغ','میانگین سبد (تومان)','میانه‌ی سبد (تومان)'].forEach(x=>h.append(el('th',null,x)));
+  B.forEach(r => { const tr=t.insertRow(); [r[1], fa(r[0]), fa(r[2]), pct(r[2]/tot*100,2), pct(r[2]*r[3]/amt*100,1), fa(r[3]), fa(r[4])].forEach((x,i)=>tr.append(el('td', i?'n':null, x))); });
+
+  /* B9 */
+  const preDays = B_DAILY.slice(0, B_RULE_DAY - B_DAILY_START);
+  const preN = preDays.reduce((a,r)=>a+r[0],0), preLt = preDays.reduce((a,r)=>a+r[1],0);
+  const preShare = preLt/preN*100, preDay = preLt/preDays.length;
+  document.getElementById('bPre').textContent = pct(preShare,0);
+  document.getElementById('bPreDay').textContent = kfa(preDay);
+  const pt = document.getElementById('bPreTile');
+  pt.querySelector('.v').textContent = pct(preShare,0);
+  pt.querySelector('.d').textContent = 'حدود ' + kfa(preDay) + ' سفارش در روز؛ از ۲۲ آذر صفر';
+  const last = B_DAILY[B_DAILY.length-1][0], prevSun = B_DAILY[B_DAILY.length-8][0];
+  document.getElementById('bPost').textContent = 'سفارش اعتباری دیجی‌پی ' + fa(last) + ' بود در برابر ' + fa(prevSun) + ' (' + pct((last/prevSun-1)*100,0).replace('-','−') + ')';
+  const dt = document.getElementById('bDailyTable');
+  const hh = dt.insertRow(); ['روز','سفارش اعتباری دیجی‌پی','زیر ۵۰۰ هزار','سهم زیر ۵۰۰ هزار'].forEach(x=>hh.append(el('th',null,x)));
+  B_DAILY.forEach(([n,lt],i) => { const tr=dt.insertRow(); [fa(B_DAILY_START+i)+' آذر', fa(n), fa(lt), pct(lt/n*100,0)].forEach((x,j)=>tr.append(el('td', j?'n':null, x))); });
+
+  const li = [...document.querySelectorAll('#findings li')].find(x => x.textContent === '__B__');
+  li.textContent = 'اعتباری دیجی‌پی ' + pct(cr[2]/tot*100,0) + ' سفارش‌ها ولی ' + pct(cr[2]*cr[3]/amt*100,0) + ' مبلغ پرداختی است. از ۲۱ آذر حداقل ۵۰۰ هزار تومان دارد؛ قبلش ' + pct(preShare,0) + ' سفارش‌هایش زیر این مبلغ بود، پس حالا بخش بزرگی از کاربران اعتباری گزینه‌ی غیرفعال می‌بینند. انتخاب روش روی صفحه هم ترک نمی‌شود.';
+  const li2 = el('li', null, 'ترتیب روش‌ها با استفاده جور نیست: ' + pct(tail/tot*100) + ' سفارش‌ها (کیف پول دیجی‌پی به‌تنهایی ' + pct(by('3')[2]/tot*100) + ') با روش‌هایی است که پشت «مشاهده سایر روش‌ها» پنهان‌اند، در حالی که بلو با ' + pct(by('27')[2]/tot*100,2) + ' بالای فهرست است؛ و دو گزینه‌ی «پرداخت اینترنتی» یکسان دیده می‌شوند.');
+  li.after(li2);
+}
+drawDaily();
+addEventListener('resize', ()=>{ clearTimeout(window.__rzb); window.__rzb=setTimeout(drawDaily, 120); });
+
+/* ---------- B7 / B11 / A4 ---------- */
+{
+  const nm = id => (B.find(r=>r[0]===id)||[id,'#'+id])[1];
+  const A = B7_ALL;
+  const one = B7.find(r=>r[0]==='1'), cr = B7.find(r=>r[0]==='6');
+  document.getElementById('b7range').textContent = B7_RANGE;
+  document.getElementById('b7ok').textContent = fa(A[5]);
+  [
+    ['موفقیت هر تلاش پرداخت', pct(A[1]/A[0]*100), 'رد شد ' + pct(A[2]/A[0]*100) + ' · رها در درگاه ' + pct(A[3]/A[0]*100)],
+    ['ردشدن در اعتباری دیجی‌پی', pct(cr[3]/cr[1]*100), 'در برابر ' + pct(one[3]/one[1]*100) + ' اینترنتی'],
+    ['رها کردن درگاه اینترنتی', pct(one[4]/one[1]*100), 'از هر ۴ تلاش حدود ۱ تلاش'],
+    ['سفارش‌هایی که در آخر پرداخت شدند', pct(A[5]/A[4]*100), 'از ' + fa(A[4]) + ' سفارش'],
+  ].forEach(t => { const d=el('div','tile'); d.append(el('div','l',t[0]), el('div','v',t[1]), el('div','d',t[2])); document.getElementById('b7tiles').append(d); });
+
+  const bars = document.getElementById('b7bars');
+  B7.forEach(r => {
+    const v = r[2]/r[1]*100;
+    const row = el('div','frow'); const l = el('div','fl', nm(r[0])); l.append(el('small',null, fa(r[1]) + ' تلاش'));
+    const tr = el('div','ftrack'); const b = el('div','fbar'); b.style.width = (v*0.8)+'%';
+    tr.append(b, el('span','fval', pct(v,0) + ' موفق')); row.append(l, tr); bars.append(row);
+  });
+
+  const t = document.getElementById('b7table');
+  const h = t.insertRow(); ['روش','تلاش','موفق','رد شد','رها در درگاه','سفارش (روش اول)','سفارش پرداخت‌شده','بیش از یک تلاش','عوض کردن روش'].forEach(x=>h.append(el('th',null,x)));
+  [...B7, ['همه', ...A]].forEach(r => { const tr=t.insertRow(); [r[0]==='همه' ? 'همه' : nm(r[0]), fa(r[1]), pct(r[2]/r[1]*100), pct(r[3]/r[1]*100), pct(r[4]/r[1]*100), fa(r[5]), pct(r[6]/r[5]*100), pct(r[7]/r[5]*100), pct(r[8]/r[5]*100)].forEach((x,i)=>tr.append(el('td', i?'n':null, x))); });
+
+  [
+    ['سفارش با بیش از یک تلاش (الف۴)', pct(A[6]/A[4]*100), 'حدود ' + kfa(A[6]/3) + ' سفارش در هفته'],
+    ['اولین تلاش ناموفق', pct(A[8]/A[4]*100), 'از این‌ها ' + pct(A[9]/A[8]*100,0) + ' بعداً پرداخت شدند'],
+    ['عوض کردن روش بعد از تلاش', pct(A[7]/A[4]*100), 'حدود ' + kfa(A[7]/3) + ' سفارش در هفته'],
+    ['رایج‌ترین جابه‌جایی', nm(B11_TR[0][0]) + ' ← ' + nm(B11_TR[0][1]).replace('اعتباری ',''), pct(B11_TR[0][2]/A[7]*100,0) + ' همه‌ی جابه‌جایی‌ها'],
+  ].forEach(t => { const d=el('div','tile'); d.append(el('div','l',t[0]), el('div','v',t[1]), el('div','d',t[2])); document.getElementById('b11tiles').append(d); });
+
+  const sb = document.getElementById('b11bars'); const mx = B11_TR[0][2];
+  B11_TR.forEach(([a,b2,n,ok]) => {
+    const row = el('div','frow'); const l = el('div','fl', nm(a) + ' ← ' + (a===b2 ? 'دوباره ' + nm(b2) : nm(b2)));
+    l.append(el('small',null, pct(ok/n*100,0) + ' پرداخت شد'));
+    const tr = el('div','ftrack'); const bb = el('div','fbar'); bb.style.width = (n/mx*70)+'%';
+    tr.append(bb, el('span','fval', fa(n))); row.append(l, tr); sb.append(row);
+  });
+
+  const li = [...document.querySelectorAll('#findings li')].find(x => x.textContent === '__B7__');
+  li.textContent = 'بعد از زدن دکمه: از هر ۱۰ تلاش پرداخت ۳ تلاش موفق نیست. اعتباری دیجی‌پی بیشتر رد می‌شود (' + pct(cr[3]/cr[1]*100,0) + ' در برابر ' + pct(one[3]/one[1]*100,0) + ' اینترنتی) و درگاه اینترنتی بیشتر رها می‌شود (' + pct(one[4]/one[1]*100,0) + '). ' + pct(A[7]/A[4]*100) + ' سفارش‌ها بعد از تلاش ناموفق روش را عوض می‌کنند؛ رایج‌ترین: اینترنتی ← اعتباری دیجی‌پی. وایب، روبیکا و فیروزه بیشتر از نصف تلاش‌هایشان رها می‌شود (فیروزه فقط ' + pct(B7.find(r=>r[0]==='29')[2]/B7.find(r=>r[0]==='29')[1]*100,0) + ' موفق).';
+}
+
+/* ---------- metric list ---------- */
+const SLAB = {done:'اندازه‌گیری شد', check:'نیاز به تأیید', queue:'در صف', gap:'ترک نمی‌شود', drop:'کنار گذاشته شد'};
+const ml = document.getElementById('mlist');
+let nDone = 0, nAll = 0;
+METRICS.forEach(g => {
+  ml.append(el('div','grp',g.g));
+  g.items.forEach(([id,t,s,st]) => {
+    if(st!=='drop') nAll++; if(st==='done') nDone++;
+    const row = el('div','row' + (st==='drop' ? ' dropped' : '')); const mid = el('div');
+    mid.append(el('div','t',t), el('div','s',s));
+    row.append(el('div','id',id), mid, el('span','tag '+st, SLAB[st])); ml.append(row);
+  });
+});
+document.getElementById('pbar').style.width = (nDone/nAll*100)+'%';
+document.getElementById('ptxt').textContent = fa(nDone) + ' از ' + fa(nAll) + ' متریک اندازه‌گیری شده';
+
+/* coverage */
+(() => {
+  const t = document.getElementById('cov');
+  const h = t.insertRow(); ['جدول','محتوا','داده از','تا امروز'].forEach(x=>h.append(el('th',null,x)));
+  COVERAGE.forEach(r => { const tr=t.insertRow(); const c=el('td'); c.append(el('code',null,r[0])); tr.append(c); r.slice(1).forEach(x=>tr.append(el('td',null,x))); });
+})();
+/* ---------- C13 ---------- */
+{
+  const P = C13_PAID, U = C13_UNPAID, Q = C13_PAY;
+  const tt = r => fa(Math.round(r/10/1000)) + ' هزار تومان';
+  document.getElementById('c13range').textContent = C13_RANGE;
+  document.getElementById('c13n').textContent = fa(P[0]);
+  document.getElementById('c13unpaid').textContent = 'کد تخفیف ' + pct(U[1]/U[0]*100,0) + ' در برابر ' + pct(P[1]/P[0]*100,0) + '؛ هر کدام از سه مورد ' + pct(U[4]/U[0]*100,0) + ' در برابر ' + pct(P[7]/P[0]*100,0);
+  [
+    ['کد تخفیف، کوپن یا کالابرگ', pct(P[7]/P[0]*100), 'از سفارش‌های پرداخت‌شده'],
+    ['کد تخفیف', pct(P[1]/P[0]*100), 'میانگین ' + tt(P[2]/P[1]) + ' · ' + pct(P[2]/P[8]*100) + ' ارزش سبدها'],
+    ['سوپرکوین', pct(Q[1]/Q[0]*100), 'میانگین ' + tt(Q[2])],
+    ['کالابرگ', pct(P[5]/P[0]*100), 'میانگین اعتبار ' + tt(P[6]/P[5])],
+  ].forEach(t => { const d=el('div','tile'); d.append(el('div','l',t[0]), el('div','v',t[1]), el('div','d',t[2])); document.getElementById('c13tiles').append(d); });
+  const box = document.getElementById('c13bars');
+  const items = [['کد تخفیف', P[1]/P[0]*100, 'میانگین ' + tt(P[2]/P[1])], ['کوپن', P[3]/P[0]*100, 'میانگین ' + tt(P[4]/P[3])],
+    ['سوپرکوین', Q[1]/Q[0]*100, 'کل پلتفرم'], ['کالابرگ', P[5]/P[0]*100, 'میانگین ' + tt(P[6]/P[5])], ['کارت هدیه', Q[3]/Q[0]*100, 'کل پلتفرم']];
+  items.forEach(([n,v,sub]) => {
+    const row = el('div','frow'); const l = el('div','fl', n); l.append(el('small',null, sub));
+    const tr = el('div','ftrack'); const b = el('div','fbar'); b.style.width = Math.max(v*2.4, .4)+'%';
+    tr.append(b, el('span','fval', pct(v, v < 1 ? 2 : 1))); row.append(l, tr); box.append(row);
+  });
+  const li = [...document.querySelectorAll('#findings li')].find(x => x.textContent === '__C13__');
+  li.textContent = pct(P[7]/P[0]*100,0) + ' سفارش‌های پرداخت‌شده کد تخفیف، کوپن یا کالابرگ دارند و ' + pct(Q[1]/Q[0]*100,0) + ' سوپرکوین. این‌ها حذف‌شدنی نیستند؛ ری‌دیزاین باید جایشان را کنار روش‌ها مرتب کند، نه این‌که برای توجه با روش پرداخت رقابت کنند.';
+}
+
+/* ---------- executive summary (every number from the constants above) ---------- */
+{
+  const bn = t => fa(t/1e9, 1) + ' میلیارد';
+  const nW = A2.length, SA = i => A2.reduce((a,r)=>a+r[i],0);
+  const pv = SA(11), ud = SA(4), udp = SA(5);
+  const shareOnPage = (pv-ud)/(pv-udp)*100;
+  const aov = B.reduce((a,r)=>a+r[2]*r[3],0) / B.reduce((a,r)=>a+r[2],0);
+  const perPp = pv/nW/100*aov;
+  const a5 = A5.find(r=>r[0]==='همه'), a5n = A5.find(r=>r[0]==='کاربر جدید');
+  const mmss = sec => { const m=Math.floor(sec/60), x=Math.round(sec%60); return fa(m)+':'+fa(x).padStart(2,'۰'); };
+  const over5 = a5[13]/(a5[1]-a5[2])*100;
+  const bTot = B.reduce((a,r)=>a+r[2],0), hid = B.filter(r=>B_HIDDEN.includes(r[0])).reduce((a,r)=>a+r[2],0);
+  const blu = B.find(r=>r[0]==='27');
+  const pre = B_DAILY.slice(0, B_RULE_DAY - B_DAILY_START);
+  const under = pre.reduce((a,r)=>a+r[1],0)/pre.reduce((a,r)=>a+r[0],0)*100;
+  const A = B7_ALL, cr = B7.find(r=>r[0]==='6'), one = B7.find(r=>r[0]==='1');
+  const night = HOURLY.filter(r=>NIGHT(r[0])), nightN = night.reduce((a,r)=>a+r[1],0), allN = HOURLY.reduce((a,r)=>a+r[1],0);
+  const nightLost = night.reduce((a,r)=>a+r[1]-r[2],0) / HOURLY.reduce((a,r)=>a+r[1]-r[2],0)*100;
+
+  document.getElementById('exLead').textContent =
+    'بیش از یک‌سوم کسانی که به صفحه‌ی پرداخت جت می‌رسند (' + pct(100-uAvg,0) + ') همان روز خرید نمی‌کنند، و ' + pct(shareOnPage,0) + ' این ریزش روی خود صفحه است، قبل از زدن دکمه‌ی پرداخت.';
+  document.getElementById('exLead2').textContent =
+    'این عدد در ۱۱ هفته ثابت مانده و با شب، پیش‌سفارش یا درگاه توضیح داده نمی‌شود. هر ۱ واحد بهبود کانورژن حدود ' + bn(perPp*30/7) + ' تومان خرید بیشتر در ماه است.';
+
+  [
+    ['ریزش صفحه‌ی پرداخت', pct(100-uAvg,0), 'حدود ' + kfa(last.lost) + ' کاربر در هفته'],
+    ['ریزش روی خود صفحه', pct(shareOnPage,0), 'بقیه بعد از زدن دکمه'],
+    ['ارزش هر ۱ واحد کانورژن', bn(perPp), 'تومان در هفته · ' + bn(perPp*30/7) + ' در ماه'],
+    ['میانه‌ی زمان تصمیم‌گیری (دقیقه)', mmss(a5[4]), pct(over5,0) + ' بیش از ۵ دقیقه'],
+  ].forEach(t => { const d=el('div','tile'); d.append(el('div','l',t[0]), el('div','v',t[1]), el('div','d',t[2])); document.getElementById('exTiles').append(d); });
+
+  const li = (box, html) => { const e = el('li'); e.innerHTML = html; document.getElementById(box).append(e); };
+  li('exProb', '<b>ترتیب و تعداد روش‌ها با رفتار کاربر جور نیست.</b> ' + pct(hid/bTot*100) + ' سفارش‌ها با روش‌هایی است که پشت «مشاهده سایر روش‌ها» پنهان‌اند، در حالی که بلو با ' + pct(blu[2]/bTot*100,2) + ' بالای فهرست است. دو گزینه‌ی «پرداخت اینترنتی» هم یکسان دیده می‌شوند.');
+  li('exProb', '<b>کاربر نمی‌داند کدام روش برایش کار می‌کند.</b> اعتباری دیجی‌پی از ۲۱ آذر زیر ۵۰۰ هزار تومان غیرفعال است (قبلش ' + pct(under,0) + ' سفارش‌هایش زیر این مبلغ بود). وقتی انتخاب می‌شود، ' + pct(cr[3]/cr[1]*100,0) + ' تلاش‌هایش رد می‌شود؛ نزدیک سه برابر اینترنتی.');
+  li('exProb', '<b>انتخاب کند و پرهزینه است.</b> نصف کاربران بیش از ' + mmss(a5[4]) + ' دقیقه در این مرحله‌اند و کاربر جدید کندتر (' + mmss(a5n[4]) + ').');
+  li('exProb', '<b>بعد از دکمه هم بیراهه زیاد است.</b> ' + pct(A[8]/A[4]*100,0) + ' سفارش‌ها در اولین تلاش موفق نمی‌شوند و ' + pct(A[6]/A[4]*100,0) + ' بیش از یک تلاش دارند. حدود ' + kfa(A[7]/3) + ' سفارش در هفته بعد از شکست روش را عوض می‌کنند.');
+
+  li('exNot', '<b>شب و پیش‌سفارش:</b> فقط ' + pct(nightN/allN*100,0) + ' بازدیدکنندگان و ' + pct(nightLost,0) + ' ریزش.');
+  li('exNot', '<b>افت ۲۷ مهر:</b> از درگاه بانکی بود، نه صفحه.');
+  li('exNot', '<b>رها کردن درگاه بانک</b> (' + pct(one[4]/one[1]*100,0) + ' تلاش‌های اینترنتی) بیرون از صفحه‌ی ماست.');
+  li('exNot', '<b>بخشی از بازدیدکنندگان</b> فقط برای دیدن مبلغ نهایی می‌آیند؛ برای همین هدف را واحد درصد بهبود گذاشته‌ایم، نه صفر کردن ریزش.');
+
+  li('exGoal', 'هدف پیشنهادی: <b>+۳ واحد</b> کانورژن صفحه‌ی پرداخت، حدود ' + bn(perPp*3*30/7) + ' تومان در ماه.');
+  li('exGoal', 'متریک اصلی: سهم کاربر-روزهایی که دکمه‌ی پرداخت را می‌زنند (الان ' + pct(ud/pv*100,0) + '). مراقب: موفقیت اولین تلاش و زمان تصمیم‌گیری.');
+  li('exGoal', 'پیش‌نیاز: ترک کردن انتخاب و عوض کردن روش روی صفحه، روش‌های غیرفعال دیده‌شده و باز کردن «سایر روش‌ها»، قبل از عرضه.');
+}
+</script>
+</body>
+</html>
