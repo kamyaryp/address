@@ -17,11 +17,11 @@ function chipsHTML(){return ask.chips.map(function(c){return '<button type="butt
 function askSet(d){ask={title:d.title,word:d.word,chips:d.chips,sel:d.sel,mgr:d.mgr};aqBusy=0;document.documentElement.classList.add('ask');
   if(d.line){title=d.line;apply();}   /* the collapsed header shows the default address while the card is up */
   var el=aq();if(!el){el=aqEl=document.createElement('div');el.className='aq';el.__grow=1;el.addEventListener('click',onAq);}
-  el.innerHTML='<span class="aq__map"></span><span class="aq__wash"></span>'
+  el.innerHTML='<span class="aq__map"></span><span class="aq__wash"></span><span class="aq__shim"><i></i></span>'
     +'<span class="aq__mp"><span class="aq__ring"></span>'+MPIN+'</span>'
     +'<div class="aq__top">'+PIN+'<span class="aq__t">'+(ask.word!=null?'<span class="aq__tq">تحویل به</span> <span class="aq__tw">'+esc(ask.word)+'؟</span>':esc(ask.title))+'</span><button type="button" class="aq__edit" aria-label="افزودن آدرس جدید">'+PEN+'</button></div>'
     +'<div class="aq__row">'+chipsHTML()+(ask.mgr?'<span class="aq__dv"></span><button type="button" class="aq__mgr"><span class="aq__mi">'+BPIN+'</span><span class="aq__ml">'+esc(ask.mgr)+'</span><span class="aq__mc">'+CHEV+'</span></button>':'')+'</div><span class="aq__veil"></span>'
-    +'<span class="aq__edge"></span>';
+    +'<span class="aq__pshim"><i></i></span><span class="aq__edge"></span>';
   place(el);el.querySelector('.aq__row').addEventListener('scroll',rowSync,{passive:true});rowSync();chk();}
 function rowSync(){var el=aq();if(!el)return;var r=el.querySelector('.aq__row');if(!r)return;
   var x=Math.abs(r.scrollLeft),m=r.scrollWidth-r.clientWidth;
@@ -74,7 +74,7 @@ function askFold(id,delay,isTitle){var el=aq();ask=null;
       if(!fold){plain();return;}
       fold.onfinish=function(){ok?shared():plain();};
       if(!ok){anim(el,[{opacity:1},{opacity:0}],{duration:400,easing:EASE,fill:'forwards'});return;}
-      var kids=el.querySelectorAll('.aq__top > svg, .aq__tw, .aq__edit, .aq__mp, .aq__row, .aq__veil');   /* the card's content clears first, out of the ghosts' way */
+      var kids=el.querySelectorAll('.aq__top > svg, .aq__tw, .aq__edit, .aq__mp, .aq__row, .aq__veil, .aq__shim, .aq__pshim');   /* the card's content clears first, out of the ghosts' way */
       for(var i=0;i<kids.length;i++)anim(kids[i],[{opacity:1},{opacity:0}],{duration:90,easing:'ease-out',fill:'forwards'});
       anim(el,[{opacity:1},{opacity:0}],{duration:240,delay:40,easing:'ease-out',fill:'forwards'});
       var g1=ghost(tn.textContent,'700 15px/24px',t);ghosts[0]=g1;tn.style.visibility='hidden';
