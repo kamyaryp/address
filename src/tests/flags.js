@@ -19,10 +19,13 @@ out.blockedShortTel = await p.evaluate(()=>__app.S.mode+','+document.querySelect
 await p.evaluate(()=>{const t=document.querySelector('#inRcvTel'); t.value='09123456789'; t.dispatchEvent(new Event('input'));});
 await p.evaluate(()=>document.querySelector('#cta').click()); await p.waitForTimeout(1800);
 out.saved = await p.evaluate(()=>{const a=__app.ALL ? null : null; const all=__app.ADDR.concat(__app.HIST); const r=all.find(x=>x.rcv); return __app.S.mode+','+(r?r.rcv.name+'/'+r.rcv.tel:'none')});
-// recipient off by default
+// recipient: on by default, ?recv=0 hides it
 await p.goto(ROOT+'index.html?open');await p.waitForFunction(()=>window.READY);await p.waitForTimeout(2500);
 await p.evaluate(()=>__app.openForm('new')); await p.waitForTimeout(900);
-out.offByDefault = await p.evaluate(()=>document.querySelector('#fx4').hidden);
+out.onByDefault = await p.evaluate(()=>!document.querySelector('#fx4').hidden);
+await p.goto(ROOT+'index.html?open&recv=0');await p.waitForFunction(()=>window.READY);await p.waitForTimeout(2500);
+await p.evaluate(()=>__app.openForm('new')); await p.waitForTimeout(900);
+out.offWithRecv0 = await p.evaluate(()=>document.querySelector('#fx4').hidden);
 // 2) quick chip
 await p.goto(ROOT+'index.html?open&quick=1');await p.waitForFunction(()=>window.READY);await p.waitForTimeout(2800);
 const t0=Date.now(); await p.evaluate(()=>document.querySelectorAll('#items .it')[1].click());
