@@ -768,14 +768,14 @@ function setModalLive(on) { modal.inert = !on; modal.classList.toggle('live', on
 const EZ_IN = 'cubic-bezier(.32,.72,0,1)', EZ_OUT = 'cubic-bezier(.32,0,.67,0)';
 /* home ⇄ picker as a vertical expand: the picker opens as a window that grows out of what was tapped — the «تحویل به …؟» card
    or the «تحویل به» line — up and down to the full page (and out to the sides from the home's 16px margins), its corners easing
-   from the card's 36px to the phone's. It fades in over the first stretch, so the card hands over to the picker instead of
+   from the card's 24px to the phone's. It fades in over the first stretch, so the card hands over to the picker instead of
    popping; closing is the same in reverse, back into the card / line, fading out at the end. clip-path + opacity only, all
    cancelled when it finishes (a clip left on the picker breaks Safari's blur masks). */
 const MORPH_IN = 550, MORPH_OUT = 450, EZ_EXP = 'cubic-bezier(.2,0,0,1)', EZ_COL = 'cubic-bezier(.2,0,0,1)';   /* Material container transform: «emphasized» easing, 550 ms in / 450 ms out — slow enough to read as one shape opening */
 function pageMorph(r, opening, done) {
   morphA.forEach(a => a.cancel()); morphA = [];
   const Wm = modal.offsetWidth, Hm = modal.offsetHeight, R = IS_MOB ? 0 : 48;
-  const t = clamp(r.t, 0, Hm - 1), b = clamp(Hm - r.b, 0, Hm - t - 1), x = 16, rad = Math.min(36, Math.max(8, (r.b - r.t) / 2));
+  const t = clamp(r.t, 0, Hm - 1), b = clamp(Hm - r.b, 0, Hm - t - 1), x = 16, rad = Math.min(24, Math.max(8, (r.b - r.t) / 2));   /* the card's own radius */
   const small = `inset(${t.toFixed(1)}px ${x}px ${b.toFixed(1)}px ${x}px round ${rad.toFixed(1)}px)`, full = `inset(0px 0px 0px 0px round ${R}px)`;
   /* the bottom edge has the longer way to go, so it (and the sides) docks at the screen edge at 90% while the top finishes —
      otherwise a strip of the home lingers under the picker for the last third */

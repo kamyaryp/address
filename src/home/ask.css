@@ -8,7 +8,7 @@ html.ask .home__searchBlock{pointer-events:none}
 html.ask .sh__field,html.ask .sh:not(.is-collapsed) .sh__mic{pointer-events:auto}
 html.ask .home[data-mode=top] .home__headerBg{transform:translate3d(0,calc(var(--blk-y) + 76px - var(--safe-top) - 260px),0)!important}
 
-.aq{position:relative;margin:-52px 16px 0;height:132px;border-radius:36px;overflow:hidden;isolation:isolate;direction:rtl;font-family:Digikala,system-ui,sans-serif;background:#f5f5f5}
+.aq{position:relative;margin:-52px 16px 0;height:132px;border-radius:24px;overflow:hidden;isolation:isolate;direction:rtl;font-family:Digikala,system-ui,sans-serif;background:#f5f5f5}
 /* map, then the light wash (Figma: −30.9°) */
 .aq__map,.aq__wash,.aq__edge{position:absolute;inset:0;pointer-events:none}
 .aq__map{background:url(__HOMEMAP__) 0 -236.5px/358px auto no-repeat}
