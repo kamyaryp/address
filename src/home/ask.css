@@ -16,16 +16,16 @@ html.ask .home[data-mode=top] .home__headerBg{transform:translate3d(0,calc(var(-
 /* border = the search field's own; inner shadow: light at the top, a soft dark at the bottom */
 .aq__edge{z-index:3;border-radius:inherit;box-shadow:inset 0 5px 10px rgba(255,255,255,.85),inset 0 -6px 12px -2px rgba(0,0,0,.06),inset 0 0 0 1px #d6d6d6}
 
-/* shimmer: a soft diagonal sheen sweeps right → left (reading direction) over the map, every 5 s.
+/* shimmer: a soft diagonal sheen sweeps right → left (reading direction) over the map: a 2.8 s sweep every 7 s, soft (peak 50 %, pin 35 %).
    It sits above the map but under the pin, title, chips and buttons; a second copy of the same sweep, masked to the
    title's location pin (right 16 / top 26, 24px), makes the pin catch the light as the sheen passes it — same keyframes,
    same timing, so the two stay in step. Transform only. */
 .aq__shim,.aq__pshim{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .aq__pshim{z-index:2;-webkit-mask:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzAwMCIgZD0iTTExLjk5IDIuMDAxMjJDMTYuNjUgMi4wMDEyMiAyMC41IDUuNzIxMjIgMjAuNSAxMC4zMjEyQzIwLjUgMTIuNjQxMiAxOS42NiAxNC43OTEyIDE4LjI3IDE2LjYxMTJDMTYuNzQgMTguNjIxMiAxNC44NSAyMC4zNzEyIDEyLjczIDIxLjc1MTJDMTIuMjQgMjIuMDcxMiAxMS44MSAyMi4wOTEyIDExLjI3IDIxLjc1MTJDOS4xMyAyMC4zNzEyIDcuMjUgMTguNjIxMiA1LjczIDE2LjYxMTJDNC4zNCAxNC43OTEyIDMuNSAxMi42MzEyIDMuNSAxMC4zMjEyQzMuNSA1LjcyMTIyIDcuMzQgMi4wMDEyMiAxMS45OSAyLjAwMTIyWk0xMS45OSA3Ljc4MTIyQzEwLjQ1IDcuNzgxMjIgOS4xOSA5LjA1MTIyIDkuMTkgMTAuNTgxMkM5LjE5IDEyLjExMTIgMTAuNDUgMTMuMzMxMiAxMS45OSAxMy4zMzEyQzEzLjUzIDEzLjMzMTIgMTQuOCAxMi4xMjEyIDE0LjggMTAuNTgxMkMxNC44IDkuMDQxMjIgMTMuNTMgNy43ODEyMiAxMS45OSA3Ljc4MTIyWiIvPjwvc3ZnPg==) no-repeat right 16px top 26px/24px 24px;mask:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzAwMCIgZD0iTTExLjk5IDIuMDAxMjJDMTYuNjUgMi4wMDEyMiAyMC41IDUuNzIxMjIgMjAuNSAxMC4zMjEyQzIwLjUgMTIuNjQxMiAxOS42NiAxNC43OTEyIDE4LjI3IDE2LjYxMTJDMTYuNzQgMTguNjIxMiAxNC44NSAyMC4zNzEyIDEyLjczIDIxLjc1MTJDMTIuMjQgMjIuMDcxMiAxMS44MSAyMi4wOTEyIDExLjI3IDIxLjc1MTJDOS4xMyAyMC4zNzEyIDcuMjUgMTguNjIxMiA1LjczIDE2LjYxMTJDNC4zNCAxNC43OTEyIDMuNSAxMi42MzEyIDMuNSAxMC4zMjEyQzMuNSA1LjcyMTIyIDcuMzQgMi4wMDEyMiAxMS45OSAyLjAwMTIyWk0xMS45OSA3Ljc4MTIyQzEwLjQ1IDcuNzgxMjIgOS4xOSA5LjA1MTIyIDkuMTkgMTAuNTgxMkM5LjE5IDEyLjExMTIgMTAuNDUgMTMuMzMxMiAxMS45OSAxMy4zMzEyQzEzLjUzIDEzLjMzMTIgMTQuOCAxMi4xMjEyIDE0LjggMTAuNTgxMkMxNC44IDkuMDQxMjIgMTMuNTMgNy43ODEyMiAxMS45OSA3Ljc4MTIyWiIvPjwvc3ZnPg==) no-repeat right 16px top 26px/24px 24px}
-.aq__shim i,.aq__pshim i{position:absolute;top:0;bottom:0;left:0;width:100%;will-change:transform;transform:translate3d(110%,0,0);animation:aqShim 5s cubic-bezier(.45,0,.25,1) 1.2s infinite}
-.aq__shim i{background:linear-gradient(105deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.035) 39%,rgba(255,255,255,.95) 50%,rgba(0,0,0,.035) 61%,rgba(0,0,0,0) 70%)}
-.aq__pshim i{background:linear-gradient(105deg,rgba(255,255,255,0) 36%,rgba(255,255,255,.75) 50%,rgba(255,255,255,0) 64%)}
-@keyframes aqShim{0%{transform:translate3d(110%,0,0)}34%{transform:translate3d(-110%,0,0)}100%{transform:translate3d(-110%,0,0)}}
+.aq__shim i,.aq__pshim i{position:absolute;top:0;bottom:0;left:0;width:100%;will-change:transform;transform:translate3d(110%,0,0);animation:aqShim 7s cubic-bezier(.4,0,.6,1) 1.2s infinite}
+.aq__shim i{background:linear-gradient(105deg,rgba(0,0,0,0) 28%,rgba(0,0,0,.02) 38%,rgba(255,255,255,.5) 50%,rgba(0,0,0,.02) 62%,rgba(0,0,0,0) 72%)}
+.aq__pshim i{background:linear-gradient(105deg,rgba(255,255,255,0) 34%,rgba(255,255,255,.35) 50%,rgba(255,255,255,0) 66%)}
+@keyframes aqShim{0%{transform:translate3d(110%,0,0)}40%{transform:translate3d(-110%,0,0)}100%{transform:translate3d(-110%,0,0)}}
 @media (prefers-reduced-motion:reduce){.aq__shim i,.aq__pshim i{animation:none;opacity:0}}
 
 /* a quiet map pin, like a low-importance place on the map */
