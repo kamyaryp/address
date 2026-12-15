@@ -4,7 +4,7 @@ const $ = s => document.querySelector(s);
 /* ---- usability-test switches: edit the defaults here, or flip them per link with ?recv=1 / ?quick=1 (=0 turns one off) ---- */
 const FLAG = (k, def) => { const m = location.search.match(new RegExp('[?&]' + k + '=([01])')); return m ? m[1] === '1' : def; };
 const FEAT = {
-  recipient: FLAG('recv', false),   /* details sheet: «گیرنده شخص دیگری است» → name + mobile, both required */
+  recipient: FLAG('recv', true),    /* details sheet: «گیرنده شخص دیگری است» → name + mobile, both required (on by default; ?recv=0 hides it) */
   quickChip: FLAG('quick', false),  /* tapping an address chip picks it and closes the picker — no «تایید آدرس» */
 };
 const fa = s => String(s).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -726,7 +726,7 @@ addEventListener('message', e => {
   else if (d.t === 'pick' && S && S.mode === 'closed') { const a = ALL().find(x => String(x.id) === String(d.id)); if (a) { S.homeId = a.id; ASK = false; rollHome(homeLabel(a), 70, a.id); } }
   else if (d.t === 'shown') hideSplash();
   else if (d.t === 'open' && S && S.mode === 'closed' && !S.busy) openModal(d.add);
-  else if (d.t === 'mgr' && S && S.mode === 'closed' && !S.busy) { openModal(); setTimeout(() => openMgr(), 590); }   /* the card's «آدرس‌های من»: the picker, then its list */
+  else if (d.t === 'mgr' && S && S.mode === 'closed' && !S.busy) { openModal(); setTimeout(() => openMgr(), 690); }   /* the card's «آدرس‌های من»: the picker, then its list */
 });
 homeFrame.addEventListener('load', () => setHomeAddr(homeTitle));
 const splashT0 = performance.now();
@@ -753,9 +753,9 @@ function openModal(add) {
   csS.snap(0); if (ai >= 0) { ensureChipVisible(ai); csS.snap(csS.t); }
   sy.snap(YCOL); ls = 0; lsS.snap(0); formS.snap(0);
   S.entT0 = 0;
-  setTimeout(() => lift.set(0, 620, 30), 300);        // the pin lands once the page is mostly open
-  setTimeout(() => { ringT0 = performance.now(); }, 530);
-  setTimeout(() => { bs.set(1, 380, 24); S.busy = false; }, 570);
+  setTimeout(() => lift.set(0, 620, 30), 380);        // the pin lands once the page is mostly open
+  setTimeout(() => { ringT0 = performance.now(); }, 610);
+  setTimeout(() => { bs.set(1, 380, 24); S.busy = false; }, 670);
   gpsCard.classList.remove('on'); if (JAM) setTimeout(() => { if (JAM && S.mode !== 'closed') gpsCard.classList.add('on'); }, 820);
   if (!S.hinted) { S.hinted = true; S.panHint = true; setBubble(); }
   pageMorph(r, true, () => { home.style.visibility = 'hidden'; });
@@ -771,7 +771,7 @@ const EZ_IN = 'cubic-bezier(.32,.72,0,1)', EZ_OUT = 'cubic-bezier(.32,0,.67,0)';
    from the card's 24px to the phone's. It fades in over the first stretch, so the card hands over to the picker instead of
    popping; closing is the same in reverse, back into the card / line, fading out at the end. clip-path + opacity only, all
    cancelled when it finishes (a clip left on the picker breaks Safari's blur masks). */
-const MORPH_IN = 550, MORPH_OUT = 450, EZ_EXP = 'cubic-bezier(.2,0,0,1)', EZ_COL = 'cubic-bezier(.2,0,0,1)';   /* Material container transform: «emphasized» easing, 550 ms in / 450 ms out — slow enough to read as one shape opening */
+const MORPH_IN = 650, MORPH_OUT = 500, EZ_EXP = 'cubic-bezier(.4,0,.2,1)', EZ_COL = 'cubic-bezier(.4,0,.2,1)';   /* Material «standard» ease-in-out: the motion is spread over the whole run, so the expand reads as one shape opening (the decelerating curves did most of it in ~200 ms) */
 function pageMorph(r, opening, done) {
   morphA.forEach(a => a.cancel()); morphA = [];
   const Wm = modal.offsetWidth, Hm = modal.offsetHeight, R = IS_MOB ? 0 : 48;
@@ -784,7 +784,7 @@ function pageMorph(r, opening, done) {
   modal.style.opacity = '1';
   morphA = [
     modal.animate(opening ? [{ clipPath: small }, { clipPath: dock, offset: .9 }, { clipPath: full }] : [{ clipPath: full }, { clipPath: dock, offset: .1 }, { clipPath: small }], { duration: dur, easing: opening ? EZ_EXP : EZ_COL, fill: 'both' }),
-    modal.animate(opening ? [{ opacity: 0 }, { opacity: 1, offset: .35 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 1, offset: .55 }, { opacity: 0 }], { duration: dur, easing: 'linear', fill: 'both' }),
+    modal.animate(opening ? [{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 1, offset: .55 }, { opacity: 0 }], { duration: dur, easing: 'linear', fill: 'both' }),
     homeDim.animate(opening ? [{ opacity: 0 }, { opacity: .28 }] : [{ opacity: .28 }, { opacity: 0 }], { duration: dur, easing: opening ? EZ_EXP : EZ_COL, fill: 'both' })
   ];
   morphA[0].onfinish = () => { if (opening) { morphA[0].cancel(); morphA[1].cancel(); } if (done) done(); };

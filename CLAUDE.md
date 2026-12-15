@@ -74,7 +74,7 @@ node flow7.js                        # each test prints [] (= no page errors) at
 
 ## Usability-test flags
 
-`FEAT` at the top of `app.js`. Change the default there, or per link: `?recv=1`, `?quick=1` (`=0` turns one off). Both are off by default.
+`FEAT` at the top of `app.js`. Change the default there, or per link: `?recv=1`, `?quick=1` (`=0` turns one off). **`recv` is on by default**, `quick` is off.
 On the desktop stage there is also a «Usability flags» panel under «GPS jamming» (`#ffs`, `setFeat()`) that flips them live. It's hidden on phones, where the link is the switch.
 
 | Flag | URL | What it does |
@@ -128,13 +128,13 @@ On the desktop stage there is also a «Usability flags» panel under «GPS jammi
   - **عنوان:** chips خانه / محل کار / «سایر». Tapping «سایر» reveals a free-text field between the «عنوان» label and the chips (no icon), and **باشگاه takes «سایر»'s place**. Tapping the selected chip clears it.
   - **No placeholders** in the details fields (پلاک / طبقه / واحد / عنوان / recipient). Example values mean nothing; a field shows only what's really known (e.g. نشانی from the pin).
   - **Nothing is required** — except the recipient fields below, once their box is ticked.
-  - **Recipient (flag `recv`):** checkbox «گیرنده شخص دیگری است» → «نام و نام خانوادگی گیرنده» + «شماره همراه گیرنده» (digits only, must be `09` + 9 digits). Both required: «تایید آدرس» shows inline errors and doesn't save until they're filled. Saved as `a.rcv = {name, tel}`.
+  - **Recipient (flag `recv`, on by default):** checkbox «گیرنده شخص دیگری است» → «نام و نام خانوادگی گیرنده» + «شماره همراه گیرنده» (digits only, must be `09` + 9 digits). Both required: «تایید آدرس» shows inline errors and doesn't save until they're filled. Saved as `a.rcv = {name, tel}`.
 - **Keyboard:**
   - **Phones (touch, iOS / Android): the phone's own keyboard** (`NATIVE_KB`, `body.nkb`). Inputs get real `inputmode`s (پلاک = `numeric`), focus happens inside the tap (iOS ignores later focus), and the CTA / search list ride above it using `visualViewport` (`VV_KB`). Enter moves to the next field.
   - **Desktop frame: the in-app keyboard** (`#kb`, inputs `inputmode="none"`). It only shows when the search sheet is really up, or a form field has focus. Its **suggestion bar opens only once typing has started** and there is something to suggest (`predSync`, `#kb.nopred`).
   - `?kb=app` forces the in-app keyboard on a phone (tests `form2`, `lc`, `kbbug4` use it; `kbn` covers the native path).
 - **Motion:**
-  - **Home ⇄ picker is a vertical expand** out of what was tapped (the «تحویل به …؟» card or the «تحویل به» line): a window grows from that rect up and down to the full page (and out from the 16 px margins), corners 24 → the phone's; the picker fades in over the first 35 %. **Material container-transform timing**: open 550 ms, close 450 ms, both «emphasized» `cubic-bezier(.2,0,0,1)` (440 ms with a quick ease-out was too fast to read); the bottom edge and sides **dock at 90 %** while the top finishes (otherwise a strip of the home lingers at the bottom). Close is the reverse, back into the card / line, fading out over the last 45 %. The pin lands at 300 ms, `S.busy` clears at 570 ms.
+  - **Home ⇄ picker is a vertical expand** out of what was tapped (the «تحویل به …؟» card or the «تحویل به» line): a window grows from that rect up and down to the full page (and out from the 16 px margins), corners 24 → the phone's; the picker fades in over the first 30 %. **Open 650 ms, close 500 ms, both Material «standard» `cubic-bezier(.4,0,.2,1)`**: an ease-in-out spreads the motion over the whole run. Decelerating curves (440 ms quick ease-out, then 550 ms «emphasized» `(.2,0,0,1)`) did most of the move in ~200 ms and read as too fast; the bottom edge and sides **dock at 90 %** while the top finishes (otherwise a strip of the home lingers at the bottom). Close is the reverse, back into the card / line, fading out over the last 45 %. The pin lands at 380 ms, `S.busy` clears at 670 ms.
   - «آدرس‌های من» still enters and leaves as a **bottom sheet with rounded top corners while moving**. The home behind only dims and **never scales**.
   - The pin landing is light (small bounce, almost no squash), with a small, **thin, solid** ring ripple (no blur).
   - Chips ⇄ search: the card grows to full page and shrinks back smoothly from every side.
