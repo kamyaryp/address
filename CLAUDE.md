@@ -134,7 +134,8 @@ On the desktop stage there is also a «Usability flags» panel under «GPS jammi
   - **Desktop frame: the in-app keyboard** (`#kb`, inputs `inputmode="none"`). It only shows when the search sheet is really up, or a form field has focus. Its **suggestion bar opens only once typing has started** and there is something to suggest (`predSync`, `#kb.nopred`).
   - `?kb=app` forces the in-app keyboard on a phone (tests `form2`, `lc`, `kbbug4` use it; `kbn` covers the native path).
 - **Motion:**
-  - The picker and «آدرس‌های من» enter and leave as **bottom sheets with rounded top corners while moving**. The home behind only dims and **never scales**.
+  - **Home ⇄ picker is a vertical expand** out of what was tapped (the «تحویل به …؟» card or the «تحویل به» line): a window grows from that rect up and down to the full page (and out from the 16 px margins), corners 36 → the phone's; the picker fades in over the first 28 %. Open 440 ms `cubic-bezier(.25,1,.5,1)`; the bottom edge and sides **dock at 90 %** while the top finishes (otherwise a strip of the home lingers at the bottom). Close is the reverse, 340 ms `cubic-bezier(.3,.3,0,1)`, back into the card / line, fading out over the last 40 %.
+  - «آدرس‌های من» still enters and leaves as a **bottom sheet with rounded top corners while moving**. The home behind only dims and **never scales**.
   - The pin landing is light (small bounce, almost no squash), with a small, **thin, solid** ring ripple (no blur).
   - Chips ⇄ search: the card grows to full page and shrinks back smoothly from every side.
 - **Frame:**
@@ -164,7 +165,7 @@ On the desktop stage there is also a «Usability flags» panel under «GPS jammi
     - reports `ready` / `rect` / `shown`;
     - receives the title (+roll animation) and `bump`;
   - owns the «تحویل به …؟» card (`.aq`, `html.ask`): `{t:'ask', title, chips, sel}` builds it, `{t:'pick', id}` comes back from a chip, a `title` with `roll` folds it first. App side: `ASK`, `sendAsk()`, `homeLabel()`.
-- **Home ⇄ picker:** `pageMorph()` runs WAAPI animations — a modal slide, a home dim, and a border-radius on the modal while it moves. **All of them are cancelled when it finishes.**
+- **Home ⇄ picker:** `pageMorph(r, opening)` runs WAAPI animations on `#modal` — `clip-path: inset(… round …)` from the source rect (`locRect()`, i.e. the bridge's `rect()`: the card while it's up, else the line) to full, an opacity crossfade, and the home dim (`MORPH_IN` / `MORPH_OUT`, `EZ_EXP` / `EZ_COL`). **All of them are cancelled when it finishes.** Frame times match the old slide (`openperf.js`).
   - The picker stays painted while closed (`opacity:0` + `inert`), so opening never repaints the map from scratch.
 - **Search:** a JS-driven sheet tween (`sheetTo` / `sheetTick`) from `cardBox()` to `fullBox`.
 - **Manager:** `#mgr`, opened by `openMgr()` / `closeMgr()` and animated by `slideSheet()`. Rows are reordered by pointer-dragging the grip.

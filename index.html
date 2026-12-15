@@ -1604,23 +1604,28 @@ let morphA = [];
 /* the picker stays painted (opacity 0, inert) while closed, so opening never has to paint + rasterize the whole map from scratch */
 function setModalLive(on) { modal.inert = !on; modal.classList.toggle('live', on); }
 const EZ_IN = 'cubic-bezier(.32,.72,0,1)', EZ_OUT = 'cubic-bezier(.32,0,.67,0)';
+/* home ⇄ picker as a vertical expand: the picker opens as a window that grows out of what was tapped — the «تحویل به …؟» card
+   or the «تحویل به» line — up and down to the full page (and out to the sides from the home's 16px margins), its corners easing
+   from the card's 36px to the phone's. It fades in over the first stretch, so the card hands over to the picker instead of
+   popping; closing is the same in reverse, back into the card / line, fading out at the end. clip-path + opacity only, all
+   cancelled when it finishes (a clip left on the picker breaks Safari's blur masks). */
+const MORPH_IN = 440, MORPH_OUT = 340, EZ_EXP = 'cubic-bezier(.25,1,.5,1)', EZ_COL = 'cubic-bezier(.3,.3,0,1)';   /* open: quick out, short tail (the bottom edge lands with the top); close: moves at once, lands softly in the card */
 function pageMorph(r, opening, done) {
   morphA.forEach(a => a.cancel()); morphA = [];
-  const down = `translate3d(0,${Math.ceil(H + 2)}px,0)`, up = 'translate3d(0,0,0)';
-  const dur = (opening ? 500 : 360) * TS(), easing = opening ? EZ_IN : EZ_OUT;
-  const kf = (a, b) => opening ? [a, b] : [b, a];
+  const Wm = modal.offsetWidth, Hm = modal.offsetHeight, R = IS_MOB ? 0 : 48;
+  const t = clamp(r.t, 0, Hm - 1), b = clamp(Hm - r.b, 0, Hm - t - 1), x = 16, rad = Math.min(36, Math.max(8, (r.b - r.t) / 2));
+  const small = `inset(${t.toFixed(1)}px ${x}px ${b.toFixed(1)}px ${x}px round ${rad.toFixed(1)}px)`, full = `inset(0px 0px 0px 0px round ${R}px)`;
+  /* the bottom edge has the longer way to go, so it (and the sides) docks at the screen edge at 90% while the top finishes —
+     otherwise a strip of the home lingers under the picker for the last third */
+  const dock = `inset(${(t * .1).toFixed(1)}px 0px 0px 0px round ${(rad + (R - rad) * .9).toFixed(1)}px)`;
+  const dur = (opening ? MORPH_IN : MORPH_OUT) * TS();
   modal.style.opacity = '1';
   morphA = [
-    modal.animate(kf({ transform: down }, { transform: up }), { duration: dur, easing, fill: 'both' }),
-    homeDim.animate(kf({ opacity: 0 }, { opacity: .28 }), { duration: dur, easing, fill: 'both' })
+    modal.animate(opening ? [{ clipPath: small }, { clipPath: dock, offset: .9 }, { clipPath: full }] : [{ clipPath: full }, { clipPath: dock, offset: .1 }, { clipPath: small }], { duration: dur, easing: opening ? EZ_EXP : EZ_COL, fill: 'both' }),
+    modal.animate(opening ? [{ opacity: 0 }, { opacity: 1, offset: .28 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 1, offset: .6 }, { opacity: 0 }], { duration: dur, easing: 'linear', fill: 'both' }),
+    homeDim.animate(opening ? [{ opacity: 0 }, { opacity: .28 }] : [{ opacity: .28 }, { opacity: 0 }], { duration: dur, easing: opening ? EZ_EXP : EZ_COL, fill: 'both' })
   ];
-  /* rounded top while it travels (a sheet), squared off only as it settles. A separate animation, so the slide itself stays on
-     the compositor; the corners only change in the last stretch, when the sheet is already at rest. Removed when the open
-     finishes — a rounded clip left on the picker breaks Safari's blur masks. */
-  const R = IS_MOB ? 40 : 48, round = `${R}px ${R}px 0 0`, rest = IS_MOB ? '0px 0px 0 0' : round;
-  morphA.push(modal.animate(opening ? [{ borderRadius: round }, { borderRadius: round, offset: .8 }, { borderRadius: rest }]
-                                    : [{ borderRadius: rest }, { borderRadius: round, offset: .15 }, { borderRadius: round }], { duration: dur, easing: 'linear', fill: 'both' }));
-  morphA[0].onfinish = () => { if (opening) { morphA[0].cancel(); morphA[2].cancel(); } if (done) done(); };
+  morphA[0].onfinish = () => { if (opening) { morphA[0].cancel(); morphA[1].cancel(); } if (done) done(); };
 }
 function morphEnd() { morphA.forEach(a => a.cancel()); morphA = []; modal.style.opacity = ''; }
 function confirmSel() {
