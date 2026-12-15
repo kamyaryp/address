@@ -1564,7 +1564,7 @@ addEventListener('message', e => {
   else if (d.t === 'pick' && S && S.mode === 'closed') { const a = ALL().find(x => String(x.id) === String(d.id)); if (a) { S.homeId = a.id; ASK = false; rollHome(homeLabel(a), 70, a.id); } }
   else if (d.t === 'shown') hideSplash();
   else if (d.t === 'open' && S && S.mode === 'closed' && !S.busy) openModal(d.add);
-  else if (d.t === 'mgr' && S && S.mode === 'closed' && !S.busy) { openModal(); setTimeout(() => openMgr(), 690); }   /* the card's «آدرس‌های من»: the picker, then its list */
+  else if (d.t === 'mgr' && S && S.mode === 'closed' && !S.busy) { openModal(); setTimeout(() => openMgr(), 550); }   /* the card's «آدرس‌های من»: the picker, then its list */
 });
 homeFrame.addEventListener('load', () => setHomeAddr(homeTitle));
 const splashT0 = performance.now();
@@ -1591,9 +1591,9 @@ function openModal(add) {
   csS.snap(0); if (ai >= 0) { ensureChipVisible(ai); csS.snap(csS.t); }
   sy.snap(YCOL); ls = 0; lsS.snap(0); formS.snap(0);
   S.entT0 = 0;
-  setTimeout(() => lift.set(0, 620, 30), 380);        // the pin lands once the page is mostly open
-  setTimeout(() => { ringT0 = performance.now(); }, 610);
-  setTimeout(() => { bs.set(1, 380, 24); S.busy = false; }, 670);
+  setTimeout(() => lift.set(0, 620, 30), 300);        // the pin lands once the page is mostly open
+  setTimeout(() => { ringT0 = performance.now(); }, 500);
+  setTimeout(() => { bs.set(1, 380, 24); S.busy = false; }, 530);
   gpsCard.classList.remove('on'); if (JAM) setTimeout(() => { if (JAM && S.mode !== 'closed') gpsCard.classList.add('on'); }, 820);
   if (!S.hinted) { S.hinted = true; S.panHint = true; setBubble(); }
   pageMorph(r, true, () => { home.style.visibility = 'hidden'; });
@@ -1609,7 +1609,7 @@ const EZ_IN = 'cubic-bezier(.32,.72,0,1)', EZ_OUT = 'cubic-bezier(.32,0,.67,0)';
    from the card's 24px to the phone's. It fades in over the first stretch, so the card hands over to the picker instead of
    popping; closing is the same in reverse, back into the card / line, fading out at the end. clip-path + opacity only, all
    cancelled when it finishes (a clip left on the picker breaks Safari's blur masks). */
-const MORPH_IN = 650, MORPH_OUT = 500, EZ_EXP = 'cubic-bezier(.4,0,.2,1)', EZ_COL = 'cubic-bezier(.4,0,.2,1)';   /* Material «standard» ease-in-out: the motion is spread over the whole run, so the expand reads as one shape opening (the decelerating curves did most of it in ~200 ms) */
+const MORPH_IN = 500, MORPH_OUT = 400, EZ_EXP = 'cubic-bezier(.4,0,.2,1)', EZ_COL = 'cubic-bezier(.4,0,.2,1)';   /* Material «standard» ease-in-out: the motion is spread over the whole run, so the expand reads as one shape opening (the decelerating curves did most of it in ~200 ms) */
 function pageMorph(r, opening, done) {
   morphA.forEach(a => a.cancel()); morphA = [];
   const Wm = modal.offsetWidth, Hm = modal.offsetHeight, R = IS_MOB ? 0 : 48;
