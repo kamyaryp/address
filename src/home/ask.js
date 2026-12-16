@@ -7,7 +7,7 @@ var ask=null,aqBusy=0,aqEl=null,
   BPIN='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2.00122C16.65 2.00122 20.5 5.72122 20.5 10.3212C20.5 12.6412 19.66 14.7912 18.27 16.6112C16.74 18.6212 14.85 20.3712 12.73 21.7512C12.24 22.0712 11.81 22.0912 11.27 21.7512C9.13 20.3712 7.25 18.6212 5.73 16.6112C4.34 14.7912 3.5 12.6312 3.5 10.3212C3.5 5.72122 7.34 2.00122 11.99 2.00122ZM11.99 7.78122C10.45 7.78122 9.19 9.05122 9.19 10.5812C9.19 12.1112 10.45 13.3312 11.99 13.3312C13.53 13.3312 14.8 12.1212 14.8 10.5812C14.8 9.04122 13.53 7.78122 11.99 7.78122Z"/></svg>',
   CHEV='<svg viewBox="0 0 24 24" fill="none"><path d="M14.5 6.5 9 12l5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   MPIN='<svg viewBox="0 0 36 39.6"><path fill="#ED1944" d="M36 17.9965C36 26.276 30.4053 33.2581 22.7782 35.3505C21.6083 35.673 20.5658 36.3555 19.8759 37.3604L18.5335 39.3178C18.2785 39.6928 17.7235 39.6928 17.461 39.3178L16.1786 37.4504C15.4811 36.4305 14.4537 35.688 13.2613 35.358C5.0192 33.1231 -0.875472 25.1586 0.106974 16.0016C1.00692 7.72203 7.64406 1.0474 15.9236 0.117451C26.7905 -1.10498 36 7.37705 36 18.004V17.9965Z"/><circle cx="18" cy="18" r="7" fill="#fff"/></svg>',
-  EASE='cubic-bezier(.32,.72,0,1)',FD=360,OUT='cubic-bezier(.22,1,.36,1)',H=132,HB=52;
+  EASE='cubic-bezier(.4,0,.2,1)',GO=500,FD=400,OUT='cubic-bezier(.22,1,.36,1)',H=132,HB=52;
 document.documentElement.classList.add('ask');
 (function(){var st=document.createElement('style');st.textContent=__ASK_CSS__;(document.head||document.documentElement).appendChild(st);})();
 function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -41,18 +41,19 @@ function ghost(text,font,r,fromSource){var g=document.createElement('p');g.class
 function anim(n,kf,o){if(n&&n.animate)return n.animate(kf,o);}
 /* one-shot fades on the home's own line: cancelled once done, so nothing lingers on those elements */
 function once(n,kf,o){var a=anim(n,kf,o);if(a)a.addEventListener('finish',function(){try{a.cancel();}catch(e){}});return a;}
-/* entrance: the card grows open (content below slides down), then title, chips and the pin come in */
+/* entrance = the home → picker expand, in small: the card opens as a vertical window out of the line's spot (52 → 132,
+   overflow hidden, so the content is revealed, never squashed, and the home below slides down), Material «standard»
+   ease-in-out over 500 ms, fading in over the first 30 %. The quiet map pin lands at 300 ms, like the picker's pin. */
 function askEnter(){var el=aq();if(!el||!el.animate)return;
-  if(el.__grow){el.__grow=0;anim(el,[{height:HB+'px',opacity:0},{height:H+'px',opacity:1}],{duration:460,easing:EASE,fill:'backwards'});}
-  else anim(el,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:420,easing:OUT,fill:'backwards'});
-  anim(el.querySelector('.aq__top'),[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:460,delay:90,easing:OUT,fill:'backwards'});
-  var c=el.querySelectorAll('.aq__chip');for(var i=0;i<c.length&&i<4;i++)anim(c[i],[{opacity:0,transform:'translateX(-14px)'},{opacity:1,transform:'none'}],{duration:460,delay:160+i*55,easing:OUT,fill:'backwards'});
-  anim(el.querySelector('.aq__mp'),[{opacity:0,transform:'translateY(-8px)'},{opacity:.6,transform:'none'}],{duration:480,delay:340,easing:'cubic-bezier(.34,1.3,.64,1)',fill:'backwards'});}
+  var g=el.__grow;el.__grow=0;
+  if(g)anim(el,[{height:HB+'px'},{height:H+'px'}],{duration:GO,easing:EASE,fill:'backwards'});
+  anim(el,[{opacity:0},{opacity:1,offset:.3},{opacity:1}],{duration:GO,easing:'linear',fill:'backwards'});
+  anim(el.querySelector('.aq__mp'),[{opacity:0,transform:'translateY(-8px)'},{opacity:.6,transform:'none'}],{duration:480,delay:300,easing:'cubic-bezier(.34,1.3,.64,1)',fill:'backwards'});}
 /* state B → A: tapping the «تحویل به» line asks again. The home scrolls back to the top first (the card lives there,
    and inserting it under a scrolled page would make the content jump), the line fades out, and the card grows open. */
 function askAgain(d){var s=document.querySelector('.home__scroller'),t0=Date.now();
   function go(){var l=document.querySelectorAll('.sh:not(.is-collapsed) .sh__loc');askSet(d);
-    for(var i=0;i<l.length;i++)once(l[i],[{opacity:1},{opacity:0}],{duration:160,easing:'ease-out'});
+    for(var i=0;i<l.length;i++)once(l[i],[{opacity:1},{opacity:0}],{duration:100,easing:'ease-out'});
     askEnter();post({t:'rect',rect:rect()});}
   if(s&&s.scrollTop>2){try{s.scrollTo({top:0,behavior:'smooth'});}catch(e){s.scrollTop=0;}
     (function w(){if(s.scrollTop<=1||Date.now()-t0>700){s.scrollTop=0;requestAnimationFrame(go);}else requestAnimationFrame(w);})();}
@@ -87,10 +88,10 @@ function askFold(id,delay,isTitle){var el=aq();ask=null;
       var fold=anim(el,[{height:H+'px'},{height:HB+'px'}],{duration:FD,easing:EASE,fill:'forwards'});
       if(!fold){plain();return;}
       fold.onfinish=function(){ok?shared():plain();};
-      if(!ok){anim(el,[{opacity:1},{opacity:0}],{duration:400,easing:EASE,fill:'forwards'});return;}
+      if(!ok){anim(el,[{opacity:1},{opacity:1,offset:.55},{opacity:0}],{duration:FD,easing:'linear',fill:'forwards'});return;}
       var kids=el.querySelectorAll('.aq__top > svg, .aq__tw, .aq__edit, .aq__mp, .aq__row, .aq__veil, .aq__shim, .aq__pshim');   /* the card's content clears first, out of the ghosts' way */
       for(var i=0;i<kids.length;i++)anim(kids[i],[{opacity:1},{opacity:0}],{duration:90,easing:'ease-out',fill:'forwards'});
-      anim(el,[{opacity:1},{opacity:0}],{duration:240,delay:40,easing:'ease-out',fill:'forwards'});
+      anim(el,[{opacity:1},{opacity:1,offset:.55},{opacity:0}],{duration:FD,easing:'linear',fill:'forwards'});   /* the emptied card folds like the picker closes: fading over the last 45 % */
       var g1=ghost(tn.textContent,'700 15px/24px',t);ghosts[0]=g1;tn.style.visibility='hidden';
       var sx=s.right-t.right,sy=(s.top+s.height/2)-(t.top+t.height/2);
       anim(g1,[{transform:'translate('+sx+'px,'+sy+'px)'},{transform:'none'}],{duration:FD,easing:EASE,fill:'backwards'});
