@@ -694,6 +694,7 @@ addEventListener('message',function(e){var d=e.data;if(!d||!d.__addr)return;
  if(d.t==='ask')askSet(d);
  else if(d.t==='noask')askFold(null,0,false);
  else if(d.t==='askIn')askEnter();
+ else if(d.t==='reask')askAgain(d);
  else if(d.t==='title'&&d.roll&&(ask||aq())){title=d.title;askFold(d.id,d.delay||0,true);}
  else if(d.t==='title'){title=d.title;apply();if(d.roll){var l=document.querySelectorAll(TXT);for(var i=0;i<l.length;i++)if(l[i].animate)l[i].animate([{transform:'translateY(16px)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});bump();}}
  else if(d.t==='bump')bump(d.dur);
@@ -706,13 +707,16 @@ var shown=false;function chk(){if(!shown&&(btn()||(aq()&&aq().isConnected))){sho
 let homeTitle = 'محل کار', homeBtn = null;
 let ASK = true;   /* the home asks «تحویل به …؟» on every app start (and from the stage's «Ask for address» button) until a chip or the picker answers */
 const homeLabel = a => `${a.title}، ${distOf(a)}`;   /* «محل کار، پونک شمالی» — starts with the chip's title, so the picked title can fly straight into it */
-function sendAsk() {
+let ASKSEL = null;   /* the card's selected address: null = the first one (app start); the current one when the line asked again */
+function sendAsk(t) {
   const L = ALL().slice(0, CHIP_MAX), s0 = L[0];
   if (!s0) { ASK = false; toHome({ t: 'noask' }); return; }
-  ASK = true; if (S.mode === 'closed') S.homeId = s0.id;   /* the suggestion is what the picker opens on */
-  toHome({ t: 'ask', title: `تحویل به ${s0.title}؟`, word: s0.title, line: homeLabel(s0), mgr: hasMgr() ? MGR_T : '', sel: s0.id, chips: L.map(a => ({ id: a.id, title: a.title, dist: distOf(a), icon: ic(iconOf(a)), w: chipW(a) })) });   /* the picker chips' own data: icon + title + (neighbourhood) */
+  const cur = (ASKSEL != null && ALL().find(a => String(a.id) === String(ASKSEL))) || s0;
+  ASK = true; if (S.mode === 'closed') S.homeId = cur.id;   /* the suggestion is what the picker opens on */
+  toHome({ t: t || 'ask', title: `تحویل به ${cur.title}؟`, word: cur.title, line: homeLabel(cur), mgr: hasMgr() ? MGR_T : '', sel: cur.id, chips: L.map(a => ({ id: a.id, title: a.title, dist: distOf(a), icon: ic(iconOf(a)), w: chipW(a) })) });   /* the picker chips' own data: icon + title + (neighbourhood) */
 }
-window.__sendAsk = () => { if (ASK && S) sendAsk(); };   /* buildItems → keeps the card's title and chips in step with the address flow (rename, add, delete, reorder) */
+window.__sendAsk = () => { if (ASK && S) sendAsk(); };
+function reAsk() { ASKSEL = S.homeId; sendAsk('reask'); }   /* state B: the «تحویل به» line brings the card back, on the current address */   /* buildItems → keeps the card's title and chips in step with the address flow (rename, add, delete, reorder) */
 const toHome = m => { try { m.__addr = 1; homeFrame.contentWindow.postMessage(m, '*'); } catch (e) {} };
 function locRect() {                             // the home's address button, in phone coordinates
   const f = rel(homeFrame); if (!homeBtn) return f;
@@ -725,7 +729,7 @@ addEventListener('message', e => {
   if (d.t === 'ready') { setHomeAddr(homeTitle); if (ASK && S) sendAsk(); }
   else if (d.t === 'pick' && S && S.mode === 'closed') { const a = ALL().find(x => String(x.id) === String(d.id)); if (a) { S.homeId = a.id; ASK = false; rollHome(homeLabel(a), 70, a.id); } }
   else if (d.t === 'shown') hideSplash();
-  else if (d.t === 'open' && S && S.mode === 'closed' && !S.busy) openModal(d.add);
+  else if (d.t === 'open' && S && S.mode === 'closed' && !S.busy) { if (!ASK && !d.add && ALL().length) reAsk(); else openModal(d.add); }   /* the line asks again; the card's ＋ (or the collapsed line while the card is up) opens the picker */
   else if (d.t === 'mgr' && S && S.mode === 'closed' && !S.busy) { openModal(); setTimeout(() => openMgr(), 550); }   /* the card's «آدرس‌های من»: the picker, then its list */
 });
 homeFrame.addEventListener('load', () => setHomeAddr(homeTitle));
@@ -1503,7 +1507,7 @@ function reset() {
   S = { mode: 'closed', sel: -1, homeId: 2, geo: null, moving: false, geoPending: false, busy: false, entT0: 0, hinted: false };
   setModalLive(false); morphEnd(); home.style.visibility = ''; modal.classList.remove('form', 'listing');
   resetSearch(); toastEl.classList.remove('on'); formS.snap(0); hintEl.classList.remove('on'); cta.classList.remove('done');
-  setHomeAddr('محل کار');
+  setHomeAddr('محل کار'); ASKSEL = null;
   buildItems(false); buildPins(); sendAsk(); if (!$('#splash')) toHome({ t: 'askIn' });
   ctaCur = ''; ctaL.textContent = 'تایید آدرس';
 }

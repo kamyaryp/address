@@ -45,7 +45,7 @@ node flow7.js                        # each test prints [] (= no page errors) at
 | `fk`, `kbbug4`, `kbn` | keyboard (in-app; `kbn` = phones' own keyboard) |
 | `v29`, `fit` | frame sizing |
 | `home` | home → picker → title written back |
-| `ask` | home «تحویل به …؟» card: start, chip pick, Replay, ＋, «آدرس‌های من», collapsed header, ✕, confirm, every way back |
+| `ask` | home «تحویل به …؟» card: start, chip pick, Replay, ＋, «آدرس‌های من», collapsed header, ✕, confirm, every way back, state B line → card again (also scrolled) |
 | `srow` | search rows' ⋮ (edit / delete) |
 | `jank` | mobile drags / resize / ✕ |
 | `mgr`, `mgr2`, `empty` | «آدرس‌های من» |
@@ -65,7 +65,7 @@ node flow7.js                        # each test prints [] (= no page errors) at
 ### Motion QA
 
 - `SLOW=10 N=24 node film.js mob open [tag]` films a transition in slow motion.
-  - Actions: `open`, `close`, `search`, `unsearch`, `form`, `unform`, `chip`, `mgr`, `unmgr`, `pan` (drags the map), `ask` (taps a chip on the home card), `askin` (Replay → the card's entrance).
+  - Actions: `open`, `close`, `search`, `unsearch`, `form`, `unform`, `chip`, `mgr`, `unmgr`, `pan` (drags the map), `ask` (taps a chip on the home card), `askin` (Replay → the card's entrance), `reask` (state B line → the card again).
   - It patches `performance.now` / `setTimeout` and slows CSS/WAAPI animations through CDP.
 - Then:
   - `python3 sheet.py mob_open[tag]` makes a contact sheet;
@@ -103,6 +103,7 @@ On the desktop stage there is also a «Usability flags» panel under «GPS jammi
   - Title and chips stay in sync with the address flow: `buildItems()` → `window.__sendAsk` re-sends them while the card is up (rename, add, delete, reorder), and closing the picker with ✕ re-sends too.
   - Tapping a chip picks it **at once** (no picker): the chip turns red, then the card folds away and the usual «تحویل به / {title}، {neighbourhood}» line (state B, Figma 899:12612) rolls in. Confirming in the picker does the same. ✕ in the picker keeps the card.
   - The picker opens on the suggested address; tapping the chip already under the pin still counts as a choice (ends the pan hint, CTA shows).
+  - **State B → card again:** tapping the «تحویل به» line (open or collapsed header) **doesn't open the picker; it brings the card back** (`reAsk()` → `{t:'reask'}` → `askAgain()`), on the **current** address: its title «تحویل به {current}؟», its chip selected and scrolled fully into view (clear of the left fade). If the home is scrolled it first scrolls smoothly to the top (the card lives there; inserting it under a scrolled page made the content jump), then the line fades out and the card grows open with its usual entrance. From there a chip answers it, ＋ opens the picker, ✕ in the picker keeps the card on that address (`ASKSEL`; Replay resets it to the first address). With no addresses, the line opens the picker directly.
   - With no addresses at all there is no card.
 - **Picker card title:** «انتخاب آدرس» (`#cTitle`) under the grabber, above the search (`TT` = 34 px pushes the search and chips down; the search sheet carries the same title and fades it as it opens).
 - **Centre pin:** its red head widens into a capsule that holds the label **inside the pin** («ارسال به خانه» next to its icon; for a bare map point the street / alley / square name from `geocode().short`, like a past delivery, with no dot). While the map is moving it shrinks back to a circle. **Before the first pan** the pin is black, with no glyph, and its label is only «برای تغییر محل، نقشه را بکشید» (`#cpin.hint`, `S.panHint`); there is no separate hint toast. There is no separate bubble (`#bubble` is hidden). `#cpPill` / `#cpT` are written from `frame()` by the `pillS` spring, which widens evenly on both sides with a plain ease-out (critically damped, **no bounce**).
@@ -161,7 +162,7 @@ On the desktop stage there is also a «Usability flags» panel under «GPS jammi
 - **Embedded home:** a `srcdoc` iframe, reached **only through `postMessage`**.
   - doclib serves pages sandboxed (opaque origin), so `contentDocument` is null there.
   - `HOME_BRIDGE` (injected into the home's `<head>`):
-    - intercepts «تحویل به» → `{t:'open'}`;
+    - intercepts «تحویل به» → `{t:'open'}` (the app answers with `reask` in state B, or opens the picker while the card is up);
     - reports `ready` / `rect` / `shown`;
     - receives the title (+roll animation) and `bump`;
   - owns the «تحویل به …؟» card (`.aq`, `html.ask`): `{t:'ask', title, chips, sel}` builds it, `{t:'pick', id}` comes back from a chip, a `title` with `roll` folds it first. App side: `ASK`, `sendAsk()`, `homeLabel()`.

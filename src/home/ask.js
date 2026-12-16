@@ -43,6 +43,17 @@ function askEnter(){var el=aq();if(!el||!el.animate)return;
   anim(el.querySelector('.aq__top'),[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:460,delay:90,easing:OUT,fill:'backwards'});
   var c=el.querySelectorAll('.aq__chip');for(var i=0;i<c.length&&i<4;i++)anim(c[i],[{opacity:0,transform:'translateX(-14px)'},{opacity:1,transform:'none'}],{duration:460,delay:160+i*55,easing:OUT,fill:'backwards'});
   anim(el.querySelector('.aq__mp'),[{opacity:0,transform:'translateY(-8px)'},{opacity:.6,transform:'none'}],{duration:480,delay:340,easing:'cubic-bezier(.34,1.3,.64,1)',fill:'backwards'});}
+/* state B → A: tapping the «تحویل به» line asks again. The home scrolls back to the top first (the card lives there,
+   and inserting it under a scrolled page would make the content jump), the line fades out, and the card grows open. */
+function askAgain(d){var s=document.querySelector('.home__scroller'),t0=Date.now();
+  function go(){var l=document.querySelectorAll('.sh:not(.is-collapsed) .sh__loc');askSet(d);
+    try{var el=aq(),row=el.querySelector('.aq__row'),c=el.querySelector('.aq__chip.on');   /* the current address's chip fully in view, clear of the left fade */
+      if(row&&c){var rr=row.getBoundingClientRect(),cr=c.getBoundingClientRect();if(cr.left<rr.left+48){row.scrollLeft+=cr.left-(rr.left+48);rowSync();}}}catch(e){}
+    for(var i=0;i<l.length;i++)once(l[i],[{opacity:1},{opacity:0}],{duration:160,easing:'ease-out'});
+    askEnter();post({t:'rect',rect:rect()});}
+  if(s&&s.scrollTop>2){try{s.scrollTo({top:0,behavior:'smooth'});}catch(e){s.scrollTop=0;}
+    (function w(){if(s.scrollTop<=1||Date.now()-t0>700){s.scrollTop=0;requestAnimationFrame(go);}else requestAnimationFrame(w);})();}
+  else go();}
 function unask(){var el=aq();if(el){el.remove();aqEl=null;}document.documentElement.classList.remove('ask');aqBusy=0;post({t:'rect',rect:rect()});}
 function lineIn(withText){var q=withText?'.sh__label, .sh__address':'.sh__label';var l=document.querySelectorAll(q);
   for(var i=0;i<l.length;i++)once(l[i],[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:withText?200:260,delay:l[i].classList.contains('sh__label')?40:0,easing:OUT,fill:'backwards'});}

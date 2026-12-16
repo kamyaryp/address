@@ -56,7 +56,25 @@ const STRICT = () => { const A = Element.prototype.animate; window.__strict = 1;
   await fresh(); await open(); await p.evaluate(()=>__app.openSearch()); await p.waitForTimeout(900); await p.evaluate(()=>document.querySelector('.s-row[data-saved="1"]').click()); await p.waitForTimeout(1800); await cta(); await back('search row','محل کار، پونک شمالی');
   await fresh(); await open(); { const bb=await (await p.$('#phone')).boundingBox(); const x=bb.x+bb.width/2,y=bb.y+bb.height*.3; await p.mouse.move(x,y); await p.mouse.down(); for(let i=1;i<=12;i++){ await p.mouse.move(x-i*12,y+i*6); await p.waitForTimeout(16);} await p.mouse.up(); await p.waitForTimeout(2200); await cta(); await p.waitForTimeout(1500); await cta(); } await back('bare map point → details → save');
   await fresh('?quick=1'); await open(); await p.evaluate(()=>document.querySelectorAll('#items .it')[1].click()); await back('quick chip in the picker','محل کار، پونک شمالی');
-  await fresh(); await press('.aq__chip',1); await p.waitForTimeout(1200); await open(); await p.evaluate(()=>__app.selectSaved(0)); await p.waitForTimeout(1500); await cta(); await back('state B → reopen → pick','خانه، شهران');
+  // state B: the «تحویل به» line asks again (on the current address) instead of opening the picker
+  const lineHidden=()=>F().evaluate(()=>+getComputedStyle(document.querySelector('.sh__loc')).opacity<.01);
+  await fresh(); await press('.aq__chip',1); await p.waitForTimeout(1200); await settle('محل کار، پونک شمالی');
+  await press('html:not(.ask) .sh__locBtn'); await p.waitForTimeout(1000);
+  s=await st(); ok(s.card&&s.ask&&s.t==='تحویل به محل کار؟'&&s.on==='محل کار'&&s.n===5&&await p.evaluate(()=>__app.S.mode==='closed'&&__app.S.homeId===2)&&await lineHidden(), dev+' line → card again '+JSON.stringify(s));
+  ok(await F().evaluate(()=>{const r=document.querySelector('.aq__row').getBoundingClientRect(), c=document.querySelector('.aq__chip.on').getBoundingClientRect(); return c.left>=r.left+40&&c.right<=r.right;}), dev+' re-asked chip fully in view');
+  await press('.aq__chip',0); await back('B → card → chip','خانه، شهران');
+  await press('html:not(.ask) .sh__locBtn'); await p.waitForTimeout(1000);
+  s=await st(); ok(s.card&&s.t==='تحویل به خانه؟'&&s.on==='خانه', dev+' line → card on the new address '+JSON.stringify(s));
+  await press('.aq__edit'); await p.waitForTimeout(1500);
+  { const r=await p.evaluate(()=>[__app.S.mode, document.querySelector('#cTitle').textContent]); ok(r[0]==='select'&&r[1]==='افزودن آدرس جدید', dev+' B → card → ＋ '+r); }
+  await p.evaluate(()=>document.querySelector('#navClose').click()); await p.waitForTimeout(1200);
+  s=await st(); ok(s.card&&s.on==='خانه', dev+' ✕ keeps the re-asked card on its address '+JSON.stringify(s));
+  await press('.aq__edit'); await p.waitForTimeout(1500); await p.evaluate(()=>__app.selectSaved(1)); await p.waitForTimeout(1500); await cta(); await back('B → card → ＋ → confirm','محل کار، پونک شمالی');
+  // scrolled state B: the collapsed line scrolls the home back to the top, then asks
+  await F().evaluate(()=>{document.querySelector('.home__scroller').scrollTop=600}); await p.waitForTimeout(900);
+  await press('.sh__locBtn'); await p.waitForTimeout(1800);
+  { const r=await F().evaluate(()=>{const a=document.querySelector('.aq'); return [document.querySelector('.home__scroller').scrollTop, !!a, a?Math.round(a.getBoundingClientRect().height):0, document.querySelector('.sh').classList.contains('is-collapsed')];}); ok(r[0]===0&&r[1]&&r[2]===132&&!r[3]&&await p.evaluate(()=>__app.S.mode==='closed'), dev+' scrolled B: line → top + card '+r); }
+  await press('.aq__chip',1); await back('scrolled B → card → chip','محل کار، پونک شمالی');
   // ＋ opens the picker as «افزودن آدرس جدید»; the card's «آدرس‌های من» opens the list (and stays reachable at the row end)
   await fresh(); await press('.aq__edit'); await p.waitForTimeout(1500);
   { const r=await p.evaluate(()=>[__app.S.mode, document.querySelector('#cTitle').textContent]); ok(r[0]==='select'&&r[1]==='افزودن آدرس جدید', dev+' plus → add '+r); }

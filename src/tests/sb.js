@@ -11,4 +11,6 @@ await p.evaluate(()=>document.querySelectorAll('#items .it')[0].click()); await 
 await p.evaluate(()=>document.querySelector('#cta').click()); await p.waitForTimeout(2500);
 console.log('mode after confirm:', await p.evaluate(()=>__app.S.mode), 'home text now:', await fr.locator('.sh__addressText, .home__locPlace').first().textContent());
 await fr.locator('.aq__edit, html:not(.ask) .sh__locBtn, html:not(.ask) .home__loc').locator('visible=true').first().click(); await p.waitForTimeout(1200);
-console.log('reopen mode:', await p.evaluate(()=>__app.S.mode), 'errors', JSON.stringify(errs)); await ctx.close(); } await b.close();})();
+console.log('line → card again:', await fr.locator('.aq').count()===1 && await p.evaluate(()=>__app.S.mode)==='closed');
+await fr.locator('.aq__edit').click(); await p.waitForTimeout(1200);
+console.log('reopen mode (via ＋):', await p.evaluate(()=>__app.S.mode), 'errors', JSON.stringify(errs)); await ctx.close(); } await b.close();})();
