@@ -61,11 +61,13 @@ const STRICT = () => { const A = Element.prototype.animate; window.__strict = 1;
   await fresh(); await press('.aq__chip',1); await p.waitForTimeout(1200); await settle('محل کار، پونک شمالی');
   await press('html:not(.ask) .sh__locBtn'); await p.waitForTimeout(1000);
   s=await st(); ok(s.card&&s.ask&&s.t==='تحویل به محل کار؟'&&s.on==='محل کار'&&s.n===5&&await p.evaluate(()=>__app.S.mode==='closed'&&__app.S.homeId===2)&&await lineHidden(), dev+' line → card again '+JSON.stringify(s));
-  ok(await F().evaluate(()=>{const r=document.querySelector('.aq__row').getBoundingClientRect(), c=document.querySelector('.aq__chip.on').getBoundingClientRect(); return c.left>=r.left+40&&c.right<=r.right;}), dev+' re-asked chip fully in view');
-  await press('.aq__chip',0); await back('B → card → chip','خانه، شهران');
+  ok(await F().evaluate(()=>document.querySelector('.aq__chip').classList.contains('on')&&document.querySelector('.aq__row').scrollLeft===0), dev+' re-asked: selected chip leads the row');
+  await press('.aq__chip',1); await back('B → card → chip','خانه، شهران');
   await press('html:not(.ask) .sh__locBtn'); await p.waitForTimeout(1000);
-  s=await st(); ok(s.card&&s.t==='تحویل به خانه؟'&&s.on==='خانه', dev+' line → card on the new address '+JSON.stringify(s));
+  s=await st(); ok(s.card&&s.t==='تحویل به خانه؟'&&s.on==='خانه'&&s.txt[0].trim().startsWith('خانه'), dev+' line → card on the new address '+JSON.stringify(s));
+  await F().evaluate(()=>{document.querySelector('.aq__row').scrollLeft=-9999}); await p.waitForTimeout(200);
   await press('.aq__edit'); await p.waitForTimeout(1500);
+  ok(await F().evaluate(()=>document.querySelector('.aq__row').scrollLeft===0), dev+' ＋ resets the chip scroll');
   { const r=await p.evaluate(()=>[__app.S.mode, document.querySelector('#cTitle').textContent]); ok(r[0]==='select'&&r[1]==='افزودن آدرس جدید', dev+' B → card → ＋ '+r); }
   await p.evaluate(()=>document.querySelector('#navClose').click()); await p.waitForTimeout(1200);
   s=await st(); ok(s.card&&s.on==='خانه', dev+' ✕ keeps the re-asked card on its address '+JSON.stringify(s));
@@ -74,7 +76,10 @@ const STRICT = () => { const A = Element.prototype.animate; window.__strict = 1;
   await F().evaluate(()=>{document.querySelector('.home__scroller').scrollTop=600}); await p.waitForTimeout(900);
   await press('.sh__locBtn'); await p.waitForTimeout(1800);
   { const r=await F().evaluate(()=>{const a=document.querySelector('.aq'); return [document.querySelector('.home__scroller').scrollTop, !!a, a?Math.round(a.getBoundingClientRect().height):0, document.querySelector('.sh').classList.contains('is-collapsed')];}); ok(r[0]===0&&r[1]&&r[2]===132&&!r[3]&&await p.evaluate(()=>__app.S.mode==='closed'), dev+' scrolled B: line → top + card '+r); }
-  await press('.aq__chip',1); await back('scrolled B → card → chip','محل کار، پونک شمالی');
+  await press('.aq__chip',1); await back('scrolled B → card → chip','خانه، شهران');
+  // a hand scroll glides back to the start once it has rested for 5 s
+  await fresh(); await F().evaluate(()=>{const r=document.querySelector('.aq__row'); r.scrollLeft=-150; r.dispatchEvent(new Event('scroll'));}); await p.waitForTimeout(400);
+  { const a=await F().evaluate(()=>document.querySelector('.aq__row').scrollLeft); await p.waitForTimeout(6000); const z=await F().evaluate(()=>document.querySelector('.aq__row').scrollLeft); ok(a<-100&&z===0, dev+' idle chip scroll resets '+[a,z]); }
   // ＋ opens the picker as «افزودن آدرس جدید»; the card's «آدرس‌های من» opens the list (and stays reachable at the row end)
   await fresh(); await press('.aq__edit'); await p.waitForTimeout(1500);
   { const r=await p.evaluate(()=>[__app.S.mode, document.querySelector('#cTitle').textContent]); ok(r[0]==='select'&&r[1]==='افزودن آدرس جدید', dev+' plus → add '+r); }

@@ -22,15 +22,20 @@ function askSet(d){ask={title:d.title,word:d.word,chips:d.chips,sel:d.sel,mgr:d.
     +'<div class="aq__top">'+PIN+'<span class="aq__t">'+(ask.word!=null?'<span class="aq__tq">تحویل به</span> <span class="aq__tw">'+esc(ask.word)+'؟</span>':esc(ask.title))+'</span><button type="button" class="aq__edit" aria-label="افزودن آدرس جدید">'+PEN+'</button></div>'
     +'<div class="aq__row">'+chipsHTML()+(ask.mgr?'<span class="aq__dv"></span><button type="button" class="aq__mgr"><span class="aq__mi">'+BPIN+'</span><span class="aq__ml">'+esc(ask.mgr)+'</span><span class="aq__mc">'+CHEV+'</span></button>':'')+'</div><span class="aq__veil"></span>'
     +'<span class="aq__pshim"><i></i></span><span class="aq__edge"></span>';
-  place(el);el.querySelector('.aq__row').addEventListener('scroll',rowSync,{passive:true});rowSync();chk();}
+  place(el);var row=el.querySelector('.aq__row');row.scrollLeft=0;row.addEventListener('scroll',rowSync,{passive:true});row.addEventListener('scroll',rowIdle,{passive:true});rowSync();chk();}
+/* the chip row always comes back to its start: at once after any action on the card (＋, «آدرس‌های من», a rebuild),
+   and with a soft glide once a hand scroll has rested for 5 s (like the picker's chips) */
+function rowHome(smooth){clearTimeout(rowHome.t);var el=aq(),r=el&&el.querySelector('.aq__row');if(!r||!r.scrollLeft)return;
+  if(smooth){try{r.scrollTo({left:0,behavior:'smooth'});return;}catch(e){}}r.scrollLeft=0;rowSync();}
+function rowIdle(){clearTimeout(rowHome.t);rowHome.t=setTimeout(function(){rowHome(true);},5000);}
 function rowSync(){var el=aq();if(!el)return;var r=el.querySelector('.aq__row');if(!r)return;
   var x=Math.abs(r.scrollLeft),m=r.scrollWidth-r.clientWidth;
   el.classList.toggle('s',x>2);el.classList.toggle('e',x>=m-2);}
 function mark(id){var l=aq().querySelectorAll('.aq__chip');for(var i=0;i<l.length;i++)l[i].classList.toggle('on',l[i].getAttribute('data-id')==id);}
 function onAq(e){var c=e.target.closest('.aq__chip');
   if(c){if(aqBusy)return;aqBusy=1;mark(c.getAttribute('data-id'));post({t:'pick',id:c.getAttribute('data-id')});return;}
-  if(e.target.closest('.aq__mgr')){if(!aqBusy)post({t:'mgr',rect:rect()});return;}
-  if(e.target.closest('.aq__edit'))post({t:'open',add:1,rect:rect()});}
+  if(e.target.closest('.aq__mgr')){if(!aqBusy){post({t:'mgr',rect:rect()});setTimeout(rowHome,220);}return;}   /* reset once the picker covers the card */
+  if(e.target.closest('.aq__edit')){post({t:'open',add:1,rect:rect()});setTimeout(rowHome,220);}}
 function ghost(text,font,r,fromSource){var g=document.createElement('p');g.className='aq-ghost';g.textContent=text;g.style.font=font+' Digikala,system-ui,sans-serif';g.style.color='#000';
   g.style.top=r.top+'px';g.style.right=(innerWidth-r.right)+'px';g.style.height=r.height+'px';document.body.appendChild(g);return g;}
 function anim(n,kf,o){if(n&&n.animate)return n.animate(kf,o);}
@@ -47,8 +52,6 @@ function askEnter(){var el=aq();if(!el||!el.animate)return;
    and inserting it under a scrolled page would make the content jump), the line fades out, and the card grows open. */
 function askAgain(d){var s=document.querySelector('.home__scroller'),t0=Date.now();
   function go(){var l=document.querySelectorAll('.sh:not(.is-collapsed) .sh__loc');askSet(d);
-    try{var el=aq(),row=el.querySelector('.aq__row'),c=el.querySelector('.aq__chip.on');   /* the current address's chip fully in view, clear of the left fade */
-      if(row&&c){var rr=row.getBoundingClientRect(),cr=c.getBoundingClientRect();if(cr.left<rr.left+48){row.scrollLeft+=cr.left-(rr.left+48);rowSync();}}}catch(e){}
     for(var i=0;i<l.length;i++)once(l[i],[{opacity:1},{opacity:0}],{duration:160,easing:'ease-out'});
     askEnter();post({t:'rect',rect:rect()});}
   if(s&&s.scrollTop>2){try{s.scrollTo({top:0,behavior:'smooth'});}catch(e){s.scrollTop=0;}

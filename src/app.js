@@ -709,9 +709,10 @@ let ASK = true;   /* the home asks «تحویل به …؟» on every app start 
 const homeLabel = a => `${a.title}، ${distOf(a)}`;   /* «محل کار، پونک شمالی» — starts with the chip's title, so the picked title can fly straight into it */
 let ASKSEL = null;   /* the card's selected address: null = the first one (app start); the current one when the line asked again */
 function sendAsk(t) {
-  const L = ALL().slice(0, CHIP_MAX), s0 = L[0];
+  const s0 = ALL()[0];
   if (!s0) { ASK = false; toHome({ t: 'noask' }); return; }
   const cur = (ASKSEL != null && ALL().find(a => String(a.id) === String(ASKSEL))) || s0;
+  const L = [cur].concat(ALL().filter(a => a !== cur)).slice(0, CHIP_MAX);   /* the selected address always leads the card's row */
   ASK = true; if (S.mode === 'closed') S.homeId = cur.id;   /* the suggestion is what the picker opens on */
   toHome({ t: t || 'ask', title: `تحویل به ${cur.title}؟`, word: cur.title, line: homeLabel(cur), mgr: hasMgr() ? MGR_T : '', sel: cur.id, chips: L.map(a => ({ id: a.id, title: a.title, dist: distOf(a), icon: ic(iconOf(a)), w: chipW(a) })) });   /* the picker chips' own data: icon + title + (neighbourhood) */
 }
