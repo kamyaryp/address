@@ -1537,7 +1537,9 @@ function askFold(id,delay,isTitle){var el=aq();ask=null;
 })();
 
 function btn(){var l=document.querySelectorAll(SEL);for(var i=0;i<l.length;i++){var r=l[i].getBoundingClientRect();if(r.width&&r.height&&getComputedStyle(l[i]).visibility!=='hidden'&&!(document.documentElement.classList.contains('ask')&&l[i].closest('.sh:not(.is-collapsed) .sh__loc')))return l[i];}return null;}
-function rect(){var b=(ask&&aq())||btn();if(!b)return null;var r=b.getBoundingClientRect();return{l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height};}
+function bx(n){var r=n.getBoundingClientRect();return{l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height};}
+function line(){var l=document.querySelectorAll(SEL);for(var i=0;i<l.length;i++){var r=l[i].getBoundingClientRect();if(r.width&&r.height)return bx(l[i]);}return null;}   /* the «تحویل به» line, even while the card hides it */
+function rect(){var b=(ask&&aq())||btn();if(!b)return null;var o=bx(b);o.ln=line();return o;}
 function post(m){m.__addr=1;try{parent.postMessage(m,'*');}catch(e){}}
 function apply(){place();if(title==null)return;var l=document.querySelectorAll(TXT);for(var i=0;i<l.length;i++)if(l[i].textContent!==title)l[i].textContent=title;}
 function bump(d){var b=btn();if(b&&b.animate)b.animate([{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:d||480,easing:'cubic-bezier(.34,1.56,.64,1)',delay:d?0:160});}
@@ -1546,6 +1548,7 @@ new MutationObserver(apply).observe(document.documentElement,{childList:true,sub
 addEventListener('message',function(e){var d=e.data;if(!d||!d.__addr)return;
  if(d.t==='ask')askSet(d);
  else if(d.t==='noask')askFold(null,0,false);
+ else if(d.t==='drop'){ask=null;unask();if(d.title!=null){title=d.title;apply();}}
  else if(d.t==='askIn')askEnter();
  else if(d.t==='reask')askAgain(d);
  else if(d.t==='title'&&d.roll&&(ask||aq())){title=d.title;askFold(d.id,d.delay||0,true);}
@@ -1557,7 +1560,7 @@ addEventListener('scroll',rep,{passive:true,capture:true});addEventListener('res
 addEventListener('load',function(){post({t:'ready'});rep();setTimeout(rep,600);});
 var shown=false;function chk(){if(!shown&&(btn()||(aq()&&aq().isConnected))){shown=true;requestAnimationFrame(function(){requestAnimationFrame(function(){post({t:'shown'});});});}}new MutationObserver(chk).observe(document.documentElement,{childList:true,subtree:true});addEventListener('load',chk);
 })();<\/script>`;
-let homeTitle = 'محل کار', homeBtn = null;
+let homeTitle = 'محل کار', homeBtn = null, homeLine = null;
 let ASK = true;   /* the home asks «تحویل به …؟» on every app start (and from the stage's «Ask for address» button) until a chip or the picker answers */
 const homeLabel = a => `${a.title}، ${distOf(a)}`;   /* «محل کار، پونک شمالی» — starts with the chip's title, so the picked title can fly straight into it */
 let ASKSEL = null;   /* the card's selected address: null = the first one (app start); the current one when the line asked again */
@@ -1579,7 +1582,7 @@ function locRect() {                             // the home's address button, i
 function setHomeAddr(t) { homeTitle = t; toHome({ t: 'title', title: t }); }
 addEventListener('message', e => {
   const d = e.data; if (!d || !d.__addr || e.source !== homeFrame.contentWindow) return;
-  if (d.rect) homeBtn = d.rect;
+  if (d.rect) { homeBtn = d.rect; if (d.rect.ln) homeLine = d.rect.ln; }
   if (d.t === 'ready') { setHomeAddr(homeTitle); if (ASK && S) sendAsk(); }
   else if (d.t === 'pick' && S && S.mode === 'closed') { const a = ALL().find(x => String(x.id) === String(d.id)); if (a) { S.homeId = a.id; ASK = false; rollHome(homeLabel(a), 70, a.id); } }
   else if (d.t === 'shown') hideSplash();
@@ -1656,14 +1659,18 @@ function closeModal(a) {
   if (S.mode === 'closed') return;
   S.busy = true; S.pHold = 0; resetSearch(); hintEl.classList.remove('on'); document.activeElement && document.activeElement.blur && document.activeElement.blur();
   home.style.visibility = '';
-  const r = locRect();
+  let r = locRect(), direct = false;
+  if (a && ASK && homeLine) {   /* an address was chosen: close straight into the «تحویل به» line — the card goes at once, behind the still-full picker, instead of the picker landing in the card and the card then folding into the line */
+    const f = rel(homeFrame); r = { l: f.l + homeLine.l, t: f.t + homeLine.t, r: f.l + homeLine.r, b: f.t + homeLine.b, w: homeLine.w, h: homeLine.h };
+    ASK = false; direct = true; homeTitle = homeLabel(a); toHome({ t: 'drop', title: homeTitle });   /* the line already reads the chosen address as the picker lands in it */
+  }
   if (sy.t < YCOL) sy.set(YCOL, 300, 34);   /* the card rides inside the shrinking page; only an expanded list folds back */
   bs.set(0, 500, 40);
   pageMorph(r, false, () => {
     setModalLive(false); morphEnd();
     modal.classList.remove('form'); formS.snap(0);
     S.mode = 'closed'; S.busy = false; S.fromForm = false; cta.classList.remove('done');
-    if (a) { S.homeId = a.id; ASK = false; rollHome(homeLabel(a), 0, a.id); }
+    if (a) { S.homeId = a.id; ASK = false; if (direct) toHome({ t: 'bump' }); else rollHome(homeLabel(a), 0, a.id); }
     if (S.afterClose) { const f = S.afterClose; S.afterClose = null; f(); }
     if (ASK) sendAsk();   /* closed with ✕: the card suggests the (possibly reordered) first address again */
   }, 60);

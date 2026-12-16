@@ -1,5 +1,5 @@
 const ROOT = 'file://' + require('path').resolve(__dirname, '..', '..') + '/';   // repo root (index.html)
-// slow-motion filmstrip of home → picker (and back). usage: SLOW=12 N=36 node film.js [mob|desk] [open|close|…|pan|ask|askin|reask] [tag]
+// slow-motion filmstrip of home → picker (and back). usage: SLOW=12 N=36 node film.js [mob|desk] [open|close|…|pan|ask|askin|reask|pickclose] [tag]
 const {chromium,devices}=require('playwright'); const fs=require('fs');
 require('fs').mkdirSync('film',{recursive:true});
 const SLOW=Number(process.env.SLOW||12);
@@ -14,9 +14,10 @@ const SLOW=Number(process.env.SLOW||12);
    const raf=window.requestAnimationFrame.bind(window); window.requestAnimationFrame=f=>raf(()=>f(performance.now()));
    const st=window.setTimeout.bind(window); window.setTimeout=(f,d,...a)=>st(f,(d||0)*window.__slow,...a);
  });
- await p.goto(ROOT+(process.env.FILE||'index.html')+(what==='open'||what==='ask'||what==='askin'||what==='reask'?'':'?open')); await p.waitForFunction(()=>window.READY); await p.waitForTimeout(what==='open'||what==='ask'||what==='askin'||what==='reask'?2500:3500);
+ await p.goto(ROOT+(process.env.FILE||'index.html')+(what==='open'||what==='ask'||what==='askin'||what==='reask'||what==='pickclose'?'':'?open')); await p.waitForFunction(()=>window.READY); await p.waitForTimeout(what==='open'||what==='ask'||what==='askin'||what==='reask'||what==='pickclose'?2500:3500);
  const SETUP={unlist:()=>__app.sy.set(__app.YS().YEXP,380,36), unsearch:()=>document.querySelector('#pb').click(), unform:()=>__app.openForm('new'), unmgr:()=>document.querySelector('.mgr-chip').click()};
  if(what==='askin'||what==='reask'){ await p.frameLocator('#homeFrame').locator('.aq__chip').nth(1).evaluate(el=>el.click()); await p.waitForTimeout(1500); }
+ if(what==='pickclose'){ await p.frameLocator('#homeFrame').locator('.aq__edit').evaluate(el=>el.click()); await p.waitForTimeout(1500); await p.evaluate(()=>__app.selectSaved(1)); await p.waitForTimeout(2000); }   /* picker opened from the card, an address chosen; filmed: confirm → straight into the line */
  if(SETUP[what]){ await p.evaluate(SETUP[what]); await p.waitForTimeout(1500); }
  const cdp=await ctx.newCDPSession(p); await cdp.send('Animation.enable');
  await cdp.send('Animation.setPlaybackRate',{playbackRate:1/SLOW});
@@ -26,6 +27,7 @@ const SLOW=Number(process.env.SLOW||12);
  else if(what==='reask') { await p.frameLocator('#homeFrame').locator('html:not(.ask) .sh__locBtn').evaluate(el=>el.click()); }
  else if(what==='askin') { await p.evaluate(()=>document.querySelector('#replay').click()); }
  else if(what==='ask') { await p.frameLocator('#homeFrame').locator('.aq__chip').nth(1).evaluate(el=>el.click()); }
+ else if(what==='pickclose') { await p.evaluate(()=>document.querySelector('#cta').click()); }
  else if(what==='close') { await p.evaluate(()=>document.querySelector('#navClose').click()); }
  else if(what==='list') { await p.evaluate(()=>__app.sy.set(__app.YS().YEXP,380,36)); }
  else if(what==='unlist') { await p.evaluate(()=>document.querySelector('#lhClose').click()); }

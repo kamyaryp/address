@@ -46,7 +46,23 @@ const STRICT = () => { const A = Element.prototype.animate; window.__strict = 1;
   // picker confirm → state B
   await press('.aq__edit'); await p.waitForTimeout(1500);
   await p.evaluate(()=>__app.selectSaved(1)); await p.waitForTimeout(1500); await cta(); await p.waitForTimeout(800);
-  s=await settle(); ok(!s.card&&s.shown&&!s.ghosts&&s.line==='محل کار، پونک شمالی'&&await p.evaluate(()=>__app.S.mode==='closed'), dev+' confirm → B '+JSON.stringify(s));
+  s=await settle('محل کار، پونک شمالی'); await p.waitForFunction(()=>__app.S.mode==='closed',null,{timeout:3000}).catch(()=>{}); ok(!s.card&&s.shown&&!s.ghosts&&s.line==='محل کار، پونک شمالی'&&await p.evaluate(()=>__app.S.mode==='closed'), dev+' confirm → B '+JSON.stringify(s));
+  // a chosen address closes the picker straight into the «تحویل به» line: the card never shows again on the way
+  /* while the close morph runs (the picker's clip is animating), count frames in which the home still has the card */
+  const watchCard=()=>p.evaluate(()=>{window.__cardSeen=0;window.__clips=[];const m=document.querySelector('#modal'),hd=document.querySelector('#homeFrame').contentDocument;const t0=performance.now();
+    (function f(){const c=getComputedStyle(m).clipPath;if(c&&c!=='none'){window.__clips.push(c);const m=c.match(/inset\(([\d.]+)px/);if(m&&+m[1]>2&&hd.querySelector('.aq'))window.__cardSeen++;}   /* only once the window has shrunk enough to show the home */if(performance.now()-t0<2200)requestAnimationFrame(f);})();});
+  const cardSeen=async()=>{ await p.waitForTimeout(2300); return p.evaluate(()=>window.__cardSeen); };
+  const lastClip=async()=>{};
+  { const ln=async()=>F().evaluate(()=>{const r=document.querySelector('.sh__locBtn').getBoundingClientRect();return [r.top,r.bottom];});
+    for (const [name,go] of [['confirm', async()=>{ await press('.aq__edit'); await p.waitForTimeout(1500); await p.evaluate(()=>__app.selectSaved(1)); await p.waitForTimeout(1500); await watchCard(); await lastClip(); await cta(); }],
+                             ['quick chip', async()=>{ await p.goto(ROOT+(process.env.FILE||'index.html')+'?quick=1'); await p.waitForFunction(()=>window.READY); await p.waitForTimeout(2600); await press('.aq__edit'); await p.waitForTimeout(1500); await watchCard(); await lastClip(); await p.evaluate(()=>document.querySelectorAll('#items .it')[1].click()); }],
+                             ['«آدرس‌های من» row', async()=>{ await F().evaluate(()=>{document.querySelector('.aq__row').scrollLeft=-9999}); await p.waitForTimeout(300); await press('.aq__mgr'); await p.waitForTimeout(1800); await p.evaluate(()=>document.querySelectorAll('#mgr .mg-row, #mgr [data-i]')[1].click()); await p.waitForTimeout(1800); await watchCard(); await lastClip(); await cta(); }]]) {
+      if (name!=='quick chip') { await p.goto(ROOT+(process.env.FILE||'index.html')); await p.waitForFunction(()=>window.READY); await p.waitForTimeout(2600); }
+      await go(); const seen=await cardSeen(); const r=await settle(); const L=await ln(); const fb=await (await p.$('#homeFrame')).boundingBox(); const pb=await (await p.$('#phone')).boundingBox();
+      const cl=await p.evaluate(()=>window.__clips[window.__clips.length-1]||''); const m=cl.match(/inset\(([\d.]+)px/); const top=m?+m[1]:-1; const want=L[0]+(fb.y-pb.y);
+      ok(seen===0&&!r.card&&r.shown&&Math.abs(top-want)<4, dev+' '+name+' → straight to the line '+JSON.stringify({seen,card:r.card,line:r.line,top,want}));
+    }
+  }
   // every other way back from the picker must also leave a visible «تحویل به» line
   const fresh=async(q='')=>{ await p.goto(ROOT+(process.env.FILE||'index.html')+q); await p.waitForFunction(()=>window.READY); await p.waitForTimeout(2600); };
   const open=async()=>{ await F().evaluate(()=>document.querySelector('.aq__edit, .sh__locBtn').click()); await p.waitForTimeout(1600); };
