@@ -45,7 +45,7 @@ node flow7.js                        # each test prints [] (= no page errors) at
 | `fk`, `kbbug4`, `kbn` | keyboard (in-app; `kbn` = phones' own keyboard) |
 | `v29`, `fit` | frame sizing |
 | `home` | home → picker → title written back |
-| `ask` | home «تحویل به …؟» card: start, chip pick, Replay, ＋, «آدرس‌های من», collapsed header, ✕, confirm, every way back, state B line → card again (also scrolled) |
+| `ask` | home «تحویل به …؟» card: start, chip pick, Replay, ＋, «آدرس‌های من», collapsed header, ✕, confirm, every way back, state B line → card again (also scrolled), a chosen address closes straight into the line (no card frame) |
 | `srow` | search rows' ⋮ (edit / delete) |
 | `jank` | mobile drags / resize / ✕ |
 | `mgr`, `mgr2`, `empty` | «آدرس‌های من» |
@@ -65,7 +65,7 @@ node flow7.js                        # each test prints [] (= no page errors) at
 ### Motion QA
 
 - `SLOW=10 N=24 node film.js mob open [tag]` films a transition in slow motion.
-  - Actions: `open`, `close`, `search`, `unsearch`, `form`, `unform`, `chip`, `mgr`, `unmgr`, `pan` (drags the map), `ask` (taps a chip on the home card), `askin` (Replay → the card's entrance), `reask` (state B line → the card again).
+  - Actions: `open`, `close`, `search`, `unsearch`, `form`, `unform`, `chip`, `mgr`, `unmgr`, `pan` (drags the map), `ask` (taps a chip on the home card), `askin` (Replay → the card's entrance), `reask` (state B line → the card again), `pickclose` (picker opened from the card, address chosen, confirm → straight into the line; use `N=110`, the close starts 520 ms after the tap).
   - It patches `performance.now` / `setTimeout` and slows CSS/WAAPI animations through CDP.
 - Then:
   - `python3 sheet.py mob_open[tag]` makes a contact sheet;
@@ -102,6 +102,7 @@ On the desktop stage there is also a «Usability flags» panel under «GPS jammi
   - **The card's open and fold follow the home → picker vertical expand:** Material «standard» `cubic-bezier(.4,0,.2,1)`, **open 500 ms (`GO`), fold 400 ms (`FD`)**. Open (`{t:'askIn'}`, sent when the splash goes, on Replay and on the line's re-ask): a vertical window out of the line's spot, 52 → 132 with `overflow:hidden` (content revealed in place, never squashed; the home below slides down), fading in over the first 30 %; no separate title/chip entrances; the quiet map pin lands at 300 ms like the picker's pin. On re-ask the line fades out in 100 ms first.
   - **Card → address** (`askFold`): the question turns into the answer. The card's content clears (90 ms), «تحویل به» from its title shrinks into the line's small grey label, and the picked chip's title flies into the address (bold 15, same size, so it lands pixel-identical); the card folds away underneath (`FD` = 400 ms, standard curve, the emptied card fading over the last 45 % like the picker's close; the pick starts it after 70 ms — about 0.5 s from tap to done). The real line fades in under the ghosts, then they go. It falls back to a plain fold + roll if the chip is out of view or the home is scrolled. The state-B line is always «title، neighbourhood» (`homeLabel`), so it starts with the chip's title. Every step is guarded and a 1.4 s watchdog finishes the fold, so **the line always comes back**; keyframes are always complete (Safari throws on partial ones).
   - Title and chips stay in sync with the address flow: `buildItems()` → `window.__sendAsk` re-sends them while the card is up (rename, add, delete, reorder), and closing the picker with ✕ re-sends too.
+  - **Choosing an address in the picker closes it straight into the «تحویل به» line, never back into the card first** (confirm, a saved form, the quick chip, a «آدرس‌های من» row): `closeModal(a)` sends `{t:'drop', title}` — the card goes at once behind the still-full picker and the line already reads the new address — and the window shrinks into the line's own rect (`homeLine`, the bridge's `rect().ln`, measured even while the card hides the line), then the line bumps. Only ✕ closes back into the card.
   - Tapping a chip picks it **at once** (no picker): the chip turns red, then the card folds away and the usual «تحویل به / {title}، {neighbourhood}» line (state B, Figma 899:12612) rolls in. Confirming in the picker does the same. ✕ in the picker keeps the card.
   - The picker opens on the suggested address; tapping the chip already under the pin still counts as a choice (ends the pan hint, CTA shows).
   - **State B → card again:** tapping the «تحویل به» line (open or collapsed header) **doesn't open the picker; it brings the card back** (`reAsk()` → `{t:'reask'}` → `askAgain()`), on the **current** address: its title «تحویل به {current}؟», its chip selected and first in the row. If the home is scrolled it first scrolls smoothly to the top (the card lives there; inserting it under a scrolled page made the content jump), then the line fades out and the card grows open with its usual entrance. From there a chip answers it, ＋ opens the picker, ✕ in the picker keeps the card on that address (`ASKSEL`; Replay resets it to the first address). With no addresses, the line opens the picker directly.
